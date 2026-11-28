@@ -8039,10 +8039,10 @@
     {
       "id": "WTR-MIGRATION-RECOVERY-006R4Q",
       "title": "R4 WSL qualification and incident containment",
-      "summary": "Executor-reported Linux kernel fixture result 3 PASS / 3 FAIL / 1 ERROR / 0 skipped. INTERLOCK_RECOVERY_REQUIRED. Protected-state incident confirmed in the executor report.",
+      "summary": "Executor-reported Linux kernel fixture result 3 PASS / 3 FAIL / 1 ERROR / 0 skipped. INTERLOCK_RECOVERY_REQUIRED. Protected-state incident confirmed in the executor report. Work reported a corrected fixture; Cloud isolation preflight blocked before any kernel test.",
       "status": "BLOCKED",
       "kind": "migration",
-      "checkedOn": "2026-11-28",
+      "checkedOn": "2026-11-29",
       "historical": false,
       "sourceBranch": "codex/dev-recovery-contract-v2",
       "workingBranch": "UNKNOWN",
@@ -8061,11 +8061,13 @@
       ],
       "evidence": [
         "https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228",
-        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q"
+        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q",
+        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#post-publication-checkpoint"
       ],
       "blockers": [
         "INTERLOCK_RECOVERY_REQUIRED. Protected-state incident confirmed in the executor report. Privilege boundary UNQUALIFIED.",
-        "Renewal lock pending marker preserved. Ledger 4 / 2 / 2. Focused Slot 71 NOT_RUN, Full B2 BLOCKED, I03 OPEN, Builder RCA UNKNOWN."
+        "Renewal lock pending marker preserved. Ledger 4 / 2 / 2. Focused Slot 71 NOT_RUN, Full B2 BLOCKED, I03 OPEN, Builder RCA UNKNOWN.",
+        "Cloud Linux isolation preflight BLOCKED: writable Docker socket; corrected package unavailable in that workspace. All seven kernel tests NOT_RUN."
       ],
       "dependencies": [
         "WTR-MIGRATION-RECOVERY-006R4"
@@ -8083,13 +8085,18 @@
         "reasoningEffort": "UNKNOWN",
         "workingSha": "UNKNOWN"
       },
-      "nextAction": "ChatGPT Work prepares Incident Containment and Fixture Correction for independent review. Codex PC holds without retry. Codex Cloud may qualify only the corrected isolated Linux fixture after explicit Owner authorization.",
-      "handoff": "Main Brain reviews the containment record and corrected synthetic-only fixture. Keep the pending marker and ledger intact. Separate authorization is required for protected-state recovery.",
+      "nextAction": "Main Brain selects and reviews an isolated validation route. Do not retry the rejected Cloud executor or Owner PC. Any new fixture execution or protected-state recovery requires explicit Owner authorization.",
+      "handoff": "Corrected fixture delivery was reported by Work. Cloud preflight was blocked before execution. Keep pending marker and ledger intact; Actual PC Privilege Boundary remains UNQUALIFIED. Resume only through a separately reviewed and authorized validation route.",
       "history": [
         {
           "date": "2026-11-28",
           "status": "BLOCKED",
           "evidence": "https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228"
+        },
+        {
+          "date": "2026-11-29",
+          "status": "BLOCKED",
+          "evidence": "docs/EVIDENCE/WTR-012U-CONTINUITY.md#post-publication-checkpoint"
         }
       ],
       "artifacts": [
@@ -8100,7 +8107,7 @@
           "durableDownload": "NOT_RECOVERED"
         }
       ],
-      "testSummary": "Executor-reported WSL2 kernel fixture 3 PASS / 3 FAIL / 1 ERROR / 0 skipped. First failing kernel assertion was lock custody."
+      "testSummary": "Executor-reported WSL2 kernel fixture 3 PASS / 3 FAIL / 1 ERROR / 0 skipped. First failing kernel assertion was lock custody. Subsequent Cloud Linux preflight blocked; all seven kernel cases NOT_RUN."
     },
     {
       "id": "WTR-MIGRATION-RECOVERY",
@@ -8108,7 +8115,7 @@
       "summary": "Migration is the current critical path. Raw first, read performance non-regression and 100% data preservation. Turso remains default and D1 disabled.",
       "status": "BLOCKED",
       "kind": "migration",
-      "checkedOn": "2026-11-28",
+      "checkedOn": "2026-11-29",
       "historical": false,
       "sourceBranch": "codex/dev-recovery-contract-v2",
       "workingBranch": "UNKNOWN",
@@ -8129,11 +8136,13 @@
         "https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7240005182",
         "docs/EVIDENCE/WTR-012U-CONTINUITY.md",
         "https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228",
-        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q"
+        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q",
+        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#post-publication-checkpoint"
       ],
       "blockers": [
         "INTERLOCK_RECOVERY_REQUIRED. Protected-state incident confirmed in the executor report. Privilege boundary UNQUALIFIED.",
-        "Renewal lock pending marker preserved. Ledger 4 / 2 / 2. Focused Slot 71 NOT_RUN, Full B2 BLOCKED, I03 OPEN, Builder RCA UNKNOWN."
+        "Renewal lock pending marker preserved. Ledger 4 / 2 / 2. Focused Slot 71 NOT_RUN, Full B2 BLOCKED, I03 OPEN, Builder RCA UNKNOWN.",
+        "Cloud Linux isolation preflight BLOCKED: writable Docker socket; corrected package unavailable in that workspace. All seven kernel tests NOT_RUN."
       ],
       "dependencies": [
         "WTR-MIGRATION-RECOVERY-006R4",
@@ -8152,8 +8161,8 @@
         "reasoningEffort": "UNKNOWN",
         "workingSha": "UNKNOWN"
       },
-      "nextAction": "ChatGPT Work prepares Incident Containment and Fixture Correction for independent review. Codex PC holds without retry. Codex Cloud may qualify only the corrected isolated Linux fixture after explicit Owner authorization.",
-      "handoff": "Resume through RECOVERY-006R4Q. Preserve the R4 owner report and prior Full B2 history. Main Brain reviews exact scope before any protected recovery or qualification.",
+      "nextAction": "Main Brain selects and reviews an isolated validation route. Do not retry the rejected Cloud executor or Owner PC. Any new fixture execution or protected-state recovery requires explicit Owner authorization.",
+      "handoff": "Corrected fixture delivery was reported by Work. Cloud preflight was blocked before execution. Keep pending marker and ledger intact; Actual PC Privilege Boundary remains UNQUALIFIED. Resume only through a separately reviewed and authorized validation route.",
       "history": [
         {
           "date": "2026-11-28",
@@ -8164,16 +8173,21 @@
           "date": "2026-11-28",
           "status": "BLOCKED",
           "evidence": "https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228"
+        },
+        {
+          "date": "2026-11-29",
+          "status": "BLOCKED",
+          "evidence": "docs/EVIDENCE/WTR-012U-CONTINUITY.md#post-publication-checkpoint"
         }
       ]
     },
     {
       "id": "WTR-012U",
       "title": "Unified AI continuity and registry sync",
-      "summary": "Local Draft PR candidate on the verified Brain base. Cross-tool claim and execution fields extend the existing registry.",
+      "summary": "Draft PR #130 published on the exact Brain base. Cross-tool continuity records and registry tooling are in independent review.",
       "status": "IN_REVIEW",
       "kind": "governance",
-      "checkedOn": "2026-11-28",
+      "checkedOn": "2026-11-29",
       "historical": false,
       "sourceBranch": "project-brain/wtr",
       "workingBranch": "docs/wtr-012u-unified-continuity",
@@ -8183,16 +8197,20 @@
       "releaseStatus": "NOT_DEPLOYED",
       "runtimeVerification": "NOT_APPLICABLE",
       "workOrders": [],
-      "pullRequests": [],
+      "pullRequests": [
+        "https://github.com/Flashdevnak/waiting-trucks-report/pull/130"
+      ],
       "issues": [],
       "tests": [],
       "evidence": [
         "docs/EVIDENCE/WTR-012U-CONTINUITY.md",
         "https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228",
-        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q"
+        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q",
+        "docs/EVIDENCE/WTR-012U-CONTINUITY.md#post-publication-checkpoint",
+        "https://github.com/Flashdevnak/waiting-trucks-report/pull/130"
       ],
       "blockers": [
-        "Independent review and explicit Owner publication scope are pending. The branch matches a Browser-Test Preview trigger. Zero-cost impact is unverified."
+        "Final trusted validator and focused tests on the exact updated candidate remain pending. Merge requires all gates and the scoped Owner authorization."
       ],
       "dependencies": [],
       "risks": [],
@@ -8206,10 +8224,10 @@
         "tool": "CODEX_CLOUD",
         "model": "UNKNOWN",
         "reasoningEffort": "UNKNOWN",
-        "workingSha": "b8635c5b28e218a5fa60e2832eb88f5009ba489e"
+        "workingSha": "8d9608df5b193750bb84ba5e135e22b0d94c16ce"
       },
-      "nextAction": "Main Brain reviews the exact local candidate and patch. Owner publication approval is required before any push or Draft PR.",
-      "handoff": "Read the local checkpoint and exact commit from the delivery manifest. Recheck the canonical Brain and overlap with PRs 126 and 129 before any approved publication.",
+      "nextAction": "Complete trusted exact-base validation and focused tests, verify branch rules and review exact updated head; merge only into the canonical Brain if all gates pass.",
+      "handoff": "Use Draft PR 130 and exact remote head. Preview exclusions verified by Main Brain. Owner authorized the scoped closure, conditional on all gates; no DEV or Production changes.",
       "history": [
         {
           "date": "2026-11-28",
@@ -8220,6 +8238,11 @@
           "date": "2026-11-28",
           "status": "IN_REVIEW",
           "evidence": "https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228"
+        },
+        {
+          "date": "2026-11-29",
+          "status": "IN_REVIEW",
+          "evidence": "docs/EVIDENCE/WTR-012U-CONTINUITY.md#post-publication-checkpoint"
         }
       ]
     },

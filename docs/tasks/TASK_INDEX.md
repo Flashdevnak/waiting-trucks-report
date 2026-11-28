@@ -1586,11 +1586,11 @@ Next action — Use the protected Brain and existing focused checks for subseque
 
 **Unified AI continuity and registry sync** · IN_REVIEW · NOT_DEPLOYED
 
-Local Draft PR candidate on the verified Brain base. Cross-tool claim and execution fields extend the existing registry.
+Draft PR #130 published on the exact Brain base. Cross-tool continuity records and registry tooling are in independent review.
 
-Next action — Main Brain reviews the exact local candidate and patch. Owner publication approval is required before any push or Draft PR.
+Next action — Complete trusted exact-base validation and focused tests, verify branch rules and review exact updated head; merge only into the canonical Brain if all gates pass.
 
-[Evidence 1](../../docs/EVIDENCE/WTR-012U-CONTINUITY.md) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228) · [Evidence 3](../../docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q)
+[Evidence 1](https://github.com/Flashdevnak/waiting-trucks-report/pull/130) · [Evidence 2](../../docs/EVIDENCE/WTR-012U-CONTINUITY.md) · [Evidence 3](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228)
 
 ## WTR-013
 
@@ -1748,7 +1748,7 @@ Next action — Retain RELEASE HOLD. Reopen only after DEV qualification and sep
 
 Migration is the current critical path. Raw first, read performance non-regression and 100% data preservation. Turso remains default and D1 disabled.
 
-Next action — ChatGPT Work prepares Incident Containment and Fixture Correction for independent review. Codex PC holds without retry. Codex Cloud may qualify only the corrected isolated Linux fixture after explicit Owner authorization.
+Next action — Main Brain selects and reviews an isolated validation route. Do not retry the rejected Cloud executor or Owner PC. Any new fixture execution or protected-state recovery requires explicit Owner authorization.
 
 [Evidence 1](https://github.com/Flashdevnak/waiting-trucks-report/pull/129) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7222051293) · [Evidence 3](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7227685740)
 
@@ -1826,9 +1826,9 @@ Next action — Keep the Owner-reported Windows checkpoint and adapter SHA-256. 
 
 **R4 WSL qualification and incident containment** · BLOCKED · NOT_DEPLOYED
 
-Executor-reported Linux kernel fixture result 3 PASS / 3 FAIL / 1 ERROR / 0 skipped. INTERLOCK_RECOVERY_REQUIRED. Protected-state incident confirmed in the executor report.
+Executor-reported Linux kernel fixture result 3 PASS / 3 FAIL / 1 ERROR / 0 skipped. INTERLOCK_RECOVERY_REQUIRED. Protected-state incident confirmed in the executor report. Work reported a corrected fixture; Cloud isolation preflight blocked before any kernel test.
 
-Next action — ChatGPT Work prepares Incident Containment and Fixture Correction for independent review. Codex PC holds without retry. Codex Cloud may qualify only the corrected isolated Linux fixture after explicit Owner authorization.
+Next action — Main Brain selects and reviews an isolated validation route. Do not retry the rejected Cloud executor or Owner PC. Any new fixture execution or protected-state recovery requires explicit Owner authorization.
 
 [Evidence 1](https://github.com/Flashdevnak/waiting-trucks-report/pull/129) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228) · [Evidence 3](../../docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q)
 

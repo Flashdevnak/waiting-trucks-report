@@ -20,11 +20,11 @@ Next action — Read the linked PR state and SHA. Resolve any higher-level task 
 
 **Unified AI continuity and registry sync** · IN_REVIEW · NOT_DEPLOYED
 
-Local Draft PR candidate on the verified Brain base. Cross-tool claim and execution fields extend the existing registry.
+Draft PR #130 published on the exact Brain base. Cross-tool continuity records and registry tooling are in independent review.
 
-Next action — Main Brain reviews the exact local candidate and patch. Owner publication approval is required before any push or Draft PR.
+Next action — Complete trusted exact-base validation and focused tests, verify branch rules and review exact updated head; merge only into the canonical Brain if all gates pass.
 
-[Evidence 1](../../docs/EVIDENCE/WTR-012U-CONTINUITY.md) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228) · [Evidence 3](../../docs/EVIDENCE/WTR-012U-CONTINUITY.md#recovery-006r4q)
+[Evidence 1](https://github.com/Flashdevnak/waiting-trucks-report/pull/130) · [Evidence 2](../../docs/EVIDENCE/WTR-012U-CONTINUITY.md) · [Evidence 3](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7241029228)
 
 ## WTR-D1-HYBRID-001
 

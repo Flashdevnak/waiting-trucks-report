@@ -56,7 +56,10 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(r4q["dependencies"], [r4["id"]])
         self.assertIn(f"#{r4q['id'].lower()}", route)
         self.assertEqual(r4q["status"], "BLOCKED")
-        self.assertEqual(r4q["history"][-1]["evidence"], source)
+        self.assertIn(source, [event["evidence"] for event in r4q["history"]])
+        self.assertEqual(r4q["history"][-1]["evidence"],
+                         "docs/EVIDENCE/WTR-012U-CONTINUITY.md#post-publication-checkpoint")
+        self.assertIn("all seven kernel cases NOT_RUN", r4q["testSummary"])
         self.assertEqual(r4["history"][-1]["evidence"], source)
         self.assertIn("INTERLOCK_RECOVERY_REQUIRED", r4q["blockers"][0])
         self.assertIn("3 PASS / 3 FAIL / 1 ERROR", r4q["testSummary"])

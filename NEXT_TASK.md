@@ -19,3 +19,7 @@ Raw JSON remains the migration default. Preserve read performance and 100% of da
 3. [WTR-013](docs/tasks/TASK_INDEX.md#wtr-013) — Last in the feature and repair backlog. Resume on separate Owner prioritization. Incident evidence remains private. [Issue #125](https://github.com/Flashdevnak/waiting-trucks-report/issues/125)
 
 Check [active claims](docs/tasks/ACTIVE_TASKS.md) and the [registry](docs/tasks/TASK_REGISTRY.json) before taking work.
+
+## Final scope checkpoint (2026-12-03)
+
+Read [final scope and local evidence](docs/WORK_ORDERS/WTR-FINAL-IMPLEMENTATION-001.md). Main Brain reconciles current migration gates and chooses the next separately authorized isolated action. Old bulk-history import direction is not current. No rejected-executor retry, protected-state recovery, source or provider action by implication. The existing BLOCKED states and Production RELEASE HOLD remain.

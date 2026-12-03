@@ -78,9 +78,9 @@ Next action — Resume through the current WTR-MIGRATION-RECOVERY handoff after 
 
 Readiness gated. No cutover, D1 binding or live DB change is authorized.
 
-Next action — Require Full B2, I03 disposition, certified migration boundary, API and performance parity, replay and rollback evidence, then an exact Owner decision.
+Next action — Require Full B2, I03 disposition, certified migration boundary, API and performance parity, replay and rollback evidence, then an exact Owner decision. Final product scope recorded in docs/WORK_ORDERS/WTR-FINAL-IMPLEMENTATION-001.md; existing blockers and protected-state hold remain. Main Brain reviews the next separately authorized action; no execution authority from this record.
 
-[Evidence 1](https://github.com/Flashdevnak/waiting-trucks-report/pull/129) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7226865872) · [Evidence 3](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7227685740)
+[Evidence 1](../../docs/WORK_ORDERS/WTR-FINAL-IMPLEMENTATION-001.md) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129) · [Evidence 3](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7226865872)
 
 ## WTR-D1-HYBRID-008
 
@@ -98,9 +98,9 @@ Next action — Retain RELEASE HOLD. Reopen only after DEV qualification and sep
 
 Migration is the current critical path. Raw first, read performance non-regression and 100% data preservation. Turso remains default and D1 disabled.
 
-Next action — Main Brain selects and reviews an isolated validation route. Do not retry the rejected Cloud executor or Owner PC. Any new fixture execution or protected-state recovery requires explicit Owner authorization.
+Next action — Main Brain selects and reviews an isolated validation route. Do not retry the rejected Cloud executor or Owner PC. Any new fixture execution or protected-state recovery requires explicit Owner authorization. Final product scope recorded in docs/WORK_ORDERS/WTR-FINAL-IMPLEMENTATION-001.md; existing blockers and protected-state hold remain. Main Brain reviews the next separately authorized action; no execution authority from this record.
 
-[Evidence 1](https://github.com/Flashdevnak/waiting-trucks-report/pull/129) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7222051293) · [Evidence 3](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7227685740)
+[Evidence 1](../../docs/WORK_ORDERS/WTR-FINAL-IMPLEMENTATION-001.md) · [Evidence 2](https://github.com/Flashdevnak/waiting-trucks-report/pull/129) · [Evidence 3](https://github.com/Flashdevnak/waiting-trucks-report/pull/129#issuecomment-7222051293)
 
 ## WTR-MIGRATION-RECOVERY-001
 

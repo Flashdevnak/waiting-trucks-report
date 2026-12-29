@@ -1,0 +1,44 @@
+name: WTR-010 MS009 DEV candidate validation (NO DEPLOY)
+on:
+  push:
+    branches: [feature/wtr-010-ms009-dev-candidate]
+    paths:
+      - '.github/workflows/wtr-010-ms009-validation.yml'
+      - '.github/dev-tools/wtr010-ms009-*'
+      - '.github/dev-tools/wtr010-ms008/**'
+      - '.github/dev-tools/patch-wtr010-ms008-stage.mjs'
+      - '.github/dev-tools/verify-wtr009-dev-identity.mjs'
+      - '.github/workflows/deploy-worker-dev.yml'
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/wtr-010-ms009-dev-candidate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+      - run: npm ci
+        working-directory: worker
+      - run: REQUIRE_NODE22=1 node .github/dev-tools/wtr010-ms009-qualification.mjs
+      - name: Root-owned sealed publisher inspect only (no credentials, no upload)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export WTR_OFFLINE_INSPECT=1
+          export WTR_DEV_IDENTITY_KIND=wtr010
+          export WTR_APPROVED_SOURCE_SHA="$GITHUB_SHA"
+          export WTR_APPROVED_IDENTITY_SHA256="$(sha256sum .github/dev-tools/wtr010-ms009-dev-identity.json | cut -d' ' -f1)"
+          export WTR_APPROVED_PUBLISHER_SCOPE_SHA256="$(sha256sum .github/dev-tools/wtr010-ms009-dev-scope.json | cut -d' ' -f1)"
+          test -z "${CLOUDFLARE_API_TOKEN:-}${CLOUDFLARE_ACCOUNT_ID:-}"
+          keep="WTR_OFFLINE_INSPECT,WTR_DEV_IDENTITY_KIND,WTR_APPROVED_SOURCE_SHA,WTR_APPROVED_IDENTITY_SHA256,WTR_APPROVED_PUBLISHER_SCOPE_SHA256,GITHUB_SHA,GITHUB_REF,GITHUB_EVENT_NAME"
+          launcher=.github/dev-tools/wtr010-ms009-sealed-publisher.mjs
+          capsule="$(sudo --preserve-env="$keep" "$(command -v node)" "$launcher" . prepare-dependencies)"
+          [[ "$capsule" =~ ^/var/lib/wtr011p-locked-npm-[A-Za-z0-9]{6}$ ]]
+          export WTR_TRUSTED_NPM_DIR="$capsule"
+          sudo --preserve-env="$keep,WTR_TRUSTED_NPM_DIR" "$(command -v node)" "$launcher" . inspect

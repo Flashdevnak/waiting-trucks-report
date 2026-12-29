@@ -19,6 +19,7 @@ on:
         options:
           - golden
           - candidate
+          - wtr010
       approved_identity_sha256:
         description: 'Owner-reviewed SHA256 of DEV002 identity manifest; no default'
         required: true
@@ -64,8 +65,8 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs'; import crypto from 'node:crypto';
           const kind=process.env.WTR_DEV_IDENTITY_KIND;
-          if(kind!=='golden'&&kind!=='candidate')throw Error('Unknown DEV identity kind');
-          const file=kind==='candidate'?'.github/dev-tools/wtr011p-dev-candidate-identity.json':'.github/dev-tools/wtr009-dev-identity.json';
+          if(kind!=='golden'&&kind!=='candidate'&&kind!=='wtr010')throw Error('Unknown DEV identity kind');
+          const file=kind==='wtr010'?'.github/dev-tools/wtr010-ms009-dev-identity.json':kind==='candidate'?'.github/dev-tools/wtr011p-dev-candidate-identity.json':'.github/dev-tools/wtr009-dev-identity.json';
           const raw=fs.readFileSync(file);const hash=crypto.createHash('sha256').update(raw).digest('hex');
           if(!/^[a-f0-9]{64}$/.test(process.env.WTR_APPROVED_IDENTITY_SHA256||'')||hash!==process.env.WTR_APPROVED_IDENTITY_SHA256)throw Error('Owner identity pin missing/mismatched');
           const expected=JSON.parse(raw);const name='.github/dev-tools/verify-wtr009-dev-identity.mjs';
@@ -84,7 +85,7 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';import crypto from 'node:crypto';
-          const p='.github/dev-tools/wtr011p-h-only-candidate-scope.json';
+          const p=process.env.WTR_DEV_IDENTITY_KIND==='wtr010'?'.github/dev-tools/wtr010-ms009-dev-scope.json':'.github/dev-tools/wtr011p-h-only-candidate-scope.json';
           const pin=process.env.WTR_APPROVED_PUBLISHER_SCOPE_SHA256||'';
           if(!/^[a-f0-9]{64}$/.test(pin))throw Error('WTR011P_OWNER_SCOPE_PIN_REQUIRED');
           const raw=fs.readFileSync(p);
@@ -158,6 +159,10 @@ jobs:
           cp ../.github/dev-tools/safe-parity.html .dev-assets/safe-parity.html
           node ../.github/dev-tools/stage-dev-runtime.mjs .dev-assets/ms.js .dev-runtime/src/index.js
           node ../.github/dev-tools/patch-dev-origin-manifest-session-v2.mjs .dev-assets/ms.js .dev-runtime/src/origin-manifest-v1.js
+          # WTR-010 MS008: exact, DEV-only source composition; existing owner identity/scope guards remain mandatory.
+          if [[ "${WTR_DEV_IDENTITY_KIND:-}" == wtr010 ]]; then
+            node ../.github/dev-tools/patch-wtr010-ms008-stage.mjs .dev-assets .dev-runtime/src
+          fi
           node --check .dev-assets/admin.js
           node --check .dev-assets/supervisor.js
           node --check .dev-assets/supervisor-context.js
@@ -285,17 +290,18 @@ jobs:
           verifySource('..',identity);
           verifyArtifacts('.dev-assets','.dev-runtime/src',identity);
           await verifyServedProjection('.dev-assets','.dev-runtime/src',identity);
-          console.log('WTR009_EXACT_28_ASSETS_27_RUNTIME=PASS');
+          console.log('WTR_EXACT_28_ASSETS_'+Object.keys(identity.runtime).length+'_RUNTIME=PASS');
           NODE
           node --test ../.github/dev-tools/wtr009-dev-identity.test.mjs
+          if [[ "${WTR_DEV_IDENTITY_KIND:-}" == wtr010 ]]; then node --test ../.github/dev-tools/wtr010-ms009-scope.test.mjs; fi
 
       - name: Prepare DEV sealed publisher dependencies
-        if: ${{ github.event_name == 'workflow_dispatch' && env.WTR_DEV_IDENTITY_KIND == 'candidate' && github.ref == 'refs/heads/codex/dev-recovery-contract-v2' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && (env.WTR_DEV_IDENTITY_KIND == 'candidate' || env.WTR_DEV_IDENTITY_KIND == 'wtr010') && github.ref == 'refs/heads/codex/dev-recovery-contract-v2' }}
         env:
           WTR_APPROVED_SOURCE_SHA: ${{ inputs.approved_source_sha }}
           WTR_APPROVED_IDENTITY_SHA256: ${{ inputs.approved_identity_sha256 }}
           WTR_APPROVED_PUBLISHER_SCOPE_SHA256: ${{ inputs.approved_publisher_scope_sha256 }}
-          WTR_DEV_IDENTITY_KIND: candidate
+          WTR_DEV_IDENTITY_KIND: ${{ inputs.approved_identity_kind }}
           WTR_SEALED_PUBLISHER_MODE: prepare-dependencies
         run: &wtr011p_sealed_launcher |
           set -euo pipefail
@@ -304,7 +310,7 @@ jobs:
           # No raw workspace Wrangler invocation is allowed. Full candidate
           # source and identity gates must pass first, or this never runs.
           launch_sealed_publisher() {
-            local mode="$1" kept="WTR_APPROVED_SOURCE_SHA,WTR_APPROVED_IDENTITY_SHA256,WTR_APPROVED_PUBLISHER_SCOPE_SHA256,WTR_DEV_IDENTITY_KIND,GITHUB_SHA"
+            local mode="$1" kept="WTR_APPROVED_SOURCE_SHA,WTR_APPROVED_IDENTITY_SHA256,WTR_APPROVED_PUBLISHER_SCOPE_SHA256,WTR_DEV_IDENTITY_KIND,GITHUB_SHA,GITHUB_REF,GITHUB_EVENT_NAME"
             if [[ "$mode" == publish ]]; then
               kept+=",CLOUDFLARE_API_TOKEN,CLOUDFLARE_ACCOUNT_ID,WTR_TRUSTED_NPM_DIR"
             fi
@@ -313,9 +319,10 @@ jobs:
           import crypto from 'node:crypto';
           const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
           const scope='../.github/dev-tools/';
-          const raw=fs.readFileSync(scope+'wtr011p-dev-candidate-identity.json');
+          const wtr010=process.env.WTR_DEV_IDENTITY_KIND==='wtr010';
+          const raw=fs.readFileSync(scope+(wtr010?'wtr010-ms009-dev-identity.json':'wtr011p-dev-candidate-identity.json'));
           if(sha(raw)!==process.env.WTR_APPROVED_IDENTITY_SHA256) throw Error('Publisher identity pin mismatch');
-          const name='wtr011p-sealed-publisher.mjs';
+          const name=wtr010?'wtr010-ms009-sealed-publisher.mjs':'wtr011p-sealed-publisher.mjs';
           const code=fs.readFileSync(scope+name);
           const entry=JSON.parse(raw).source?.['.github/dev-tools/'+name];
           if(code.length!==entry?.size||sha(code)!==entry.sha256) throw Error('Publisher launcher bytes mismatch');
@@ -340,12 +347,12 @@ jobs:
           esac
 
       - name: Deploy DEV Worker on Turso via WTR-011P sealed publisher
-        if: ${{ github.event_name == 'workflow_dispatch' && env.WTR_DEV_IDENTITY_KIND == 'candidate' && github.ref == 'refs/heads/codex/dev-recovery-contract-v2' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && (env.WTR_DEV_IDENTITY_KIND == 'candidate' || env.WTR_DEV_IDENTITY_KIND == 'wtr010') && github.ref == 'refs/heads/codex/dev-recovery-contract-v2' }}
         env:
           WTR_APPROVED_SOURCE_SHA: ${{ inputs.approved_source_sha }}
           WTR_APPROVED_IDENTITY_SHA256: ${{ inputs.approved_identity_sha256 }}
           WTR_APPROVED_PUBLISHER_SCOPE_SHA256: ${{ inputs.approved_publisher_scope_sha256 }}
-          WTR_DEV_IDENTITY_KIND: candidate
+          WTR_DEV_IDENTITY_KIND: ${{ inputs.approved_identity_kind }}
           WTR_SEALED_PUBLISHER_MODE: publish
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

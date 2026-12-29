@@ -1,0 +1,246 @@
+// WTR-010 DEV local candidate: passive observation, not an arrival authority.
+// No fetch, DB, timers, auth, or provider configuration in this module.
+import {wtr010ProofState,wtr010NormalizeProof} from "./wtr010-proof-gate-v1.js";
+import {wtr010ProjectRoute,wtr010ExactReview,wtr010PublicReview,wtr010PublicationPreflight} from "./wtr010-live-review-v1.js";
+// Raw Route observations are process-local, never serialized to cache or browser.
+const exactRouteObservations=new WeakMap();
+export const WTR010_SOURCE_EVIDENCE_VERSION = 1;
+export const WTR010_SOURCE_MAX_AGE_MS = 16000;
+const PAGE_SIZE=100, MAX_ROUTE_PAGES=20;
+const iso=(x)=>Number.isFinite(x)&&Math.abs(x)<=8640000000000000?new Date(x).toISOString():"";
+const asTime=(x)=>typeof x==="string"&&x?Date.parse(x):NaN;
+const text=(x)=>String(x??"").trim();
+const cleanHub=(x)=>text(x).toUpperCase();
+const proof=wtr010NormalizeProof;
+const attendance=(x)=>{const s=text(x);return s.includes("จุดดร")?"จุดดรอป":s.includes("ปลายทาง")?"ปลายทาง":s.includes("ต้นทาง")?"ต้นทาง":""};
+const inbound=(r)=>["ปลายทาง","จุดดรอป"].includes(attendance(r?.attendanceType));
+const hasDate=(v)=>Number.isFinite(asTime(v));
+const count=(v)=>Number.isSafeInteger(v)&&v>=0?v:null;
+function explicitTotal(value) {
+  if (typeof value!=="number" && (typeof value!=="string" || !/^\d+$/.test(value))) return null;
+  const parsed=Number(value);return count(parsed);
+}
+export function wtr010FreshObservation(value, now=Date.now()) {
+  const at=asTime(value);
+  return Number.isFinite(at)&&Number.isFinite(now)&&at<=now&&now-at<=WTR010_SOURCE_MAX_AGE_MS;
+}
+export function wtr010PageMeta({page,total,rawItems,responsePage,responseSize,observedAt=Date.now()}) {
+  return {
+    page:Number.isSafeInteger(page)&&page>0?page:null,
+    explicitTotal:explicitTotal(total),
+    responsePaginationVerified:explicitTotal(responsePage)===page&&explicitTotal(responseSize)===PAGE_SIZE,
+    itemCount:Array.isArray(rawItems)?rawItems.length:null,
+    observedAt:iso(observedAt),
+  };
+}
+export function wtr010RouteCoverage({pages,rows,start,end,projectRoute}) {
+  const list=Array.isArray(pages)?pages:[], data=Array.isArray(rows)?rows:[];
+  const total=list[0]?.explicitTotal??null;
+  const wanted=total===null?null:Math.max(1,Math.ceil(total/PAGE_SIZE));
+  const times=list.map(p=>asTime(p?.observedAt));
+  const validTimes=times.length>0&&times.every(Number.isFinite)&&times.every((t,i)=>i===0||t>=times[i-1]);
+  const uniqueIds=new Set();
+  let identitiesComplete=true;
+  for(const row of data) {
+    const id=text(row?.id);
+    if(!id||uniqueIds.has(id)){identitiesComplete=false;break;}
+    uniqueIds.add(id);
+  }
+  const enumerationComplete=Boolean(wanted!==null&&wanted<=MAX_ROUTE_PAGES&&
+    list.length===wanted&&data.length===total&&identitiesComplete&&validTimes&&
+    list.every((p,i)=>p.page===i+1&&p.explicitTotal===total&&
+      p.itemCount===Math.max(0,Math.min(PAGE_SIZE,total-i*PAGE_SIZE))));
+  const coverage={
+    responsePaginationVerified:enumerationComplete&&list.every(p=>p.responsePaginationVerified===true),
+    // Enumeration is not a proof that planned arrivals are all covered; the
+    // provider supplies no atomic multi-page snapshot token or time-field contract.
+    enumerationComplete,
+    singlePage:enumerationComplete&&list.length===1,
+    atomicSnapshotQualified:false,
+    plannedArrivalScopeQualified:false,
+    reportedTotal:total,
+    pagesRead:list.length,
+    pagesExpected:wanted,
+    rowCount:data.length,
+    identitiesComplete,
+    windowStart:iso(start),
+    windowEnd:iso(end),
+    observedAt:validTimes?iso(times[0]):"",
+    lastPageAt:validTimes?iso(times.at(-1)):"",
+  };
+  if(enumerationComplete&&data.length<=MAX_ROUTE_PAGES*PAGE_SIZE&&typeof projectRoute==="function"){
+    try{exactRouteObservations.set(coverage,data.map(raw=>wtr010ProjectRoute(raw,projectRoute)));}catch{}
+  }
+  return coverage;
+}
+export function wtr010BusPage({hub,day,lane,meta,observations,exactRows}) {
+  // Only callers on live P1 hot/background may create this metadata. An
+  // explicit active-only one-page enumeration still does not prove non-arrival.
+  if(!["HOT","BACKGROUND"].includes(lane)||!meta||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!cleanHub(hub)) return null;
+  const byKey=new Map();
+  for(const v of Array.isArray(observations)?observations:[]) {
+    const key=typeof v?.key==="string"?v.key:"";
+    if(!key||key.length>220)continue;
+    if(byKey.has(key))byKey.set(key,"AMBIGUOUS");
+    else byKey.set(key,v.tbrObserved===true?"OBSERVED":"MISSING_UNCONFIRMED");
+  }
+  const singlePage=meta.page===1&&meta.explicitTotal!==null&&meta.explicitTotal<=PAGE_SIZE&&meta.itemCount===meta.explicitTotal;
+  return {
+    hub:cleanHub(hub), day,lane,filter:"ACTIVE_FLEET_ONLY",
+    page:meta.page,reportedTotal:meta.explicitTotal,itemCount:meta.itemCount,
+    singlePageEnumerationComplete:singlePage,
+    responsePaginationVerified:meta.responsePaginationVerified===true,
+    // Bounded internal normalized source fields only. They may transit the
+    // existing optional coordinator Map but never the public allowlist.
+    exactRows:Array.isArray(exactRows)&&exactRows.length<=PAGE_SIZE?exactRows.map(r=>({
+      hub:r.hub,proofId:r.proofId,attendanceType:r.attendanceType,routeName:r.routeName,
+      estimatedArrivalAt:r.estimatedArrivalAt,kit:r.kit,tbr:r.tbr,nextActual:r.nextActual
+    })):null,
+    negativeArrivalQualified:false,
+    observedAt:meta.observedAt,
+    // Internal only: no raw provider row/plate/name/session is retained.
+    observations:[...byKey].slice(0,PAGE_SIZE).map(([key,state])=>({key,state})),
+  };
+}
+function keyFor(row) {
+  const p=proof(row?.proofId), a=attendance(row?.attendanceType);
+  return p&&a?("P:"+p+"|A:"+a):"";
+}
+export function wtr010PositiveProgress(row) {
+  return Boolean(hasDate(row?.actualArrivalAt)||hasDate(row?.scheduleTbrArrivalAt)||
+    hasDate(row?.actualDepartureAt)||row?.queueCancelledAt||
+    [1,2].includes(Number(row?.unloadingState))||
+    hasDate(row?.scheduleUnloadingStartedAt)||hasDate(row?.scheduleUnloadingCompletedAt)||
+    hasDate(row?.unloadingStartedAt)||hasDate(row?.unloadingStartedObservedAt)||
+    hasDate(row?.unloadingCompletedAt));
+}
+function busDiagnostic(bus,hub,rows,now) {
+  const page=bus instanceof Map?bus.wtr010ActivePage:null;
+  if(!page||page.hub!==hub||bus.sourceStale||bus.sourceFailed||bus.sourceCode||!["HOT","BACKGROUND"].includes(page.lane))return null;
+  const fresh=wtr010FreshObservation(page.observedAt,now);
+  const counts=new Map(), idCounts=new Map();
+  for(const r of rows) {
+    if(!inbound(r)||r?.hub&&cleanHub(r.hub)!==hub)continue;
+    const k=keyFor(r), id=text(r?.id);
+    if(k)counts.set(k,(counts.get(k)||0)+1);
+    if(id)idCounts.set(id,(idCounts.get(id)||0)+1);
+  }
+  const byKey=new Map((Array.isArray(page.observations)?page.observations.slice(0,PAGE_SIZE):[]).filter(o=>o&&typeof o.key==="string").map(o=>[o.key,o.state]));
+  let observedMatches=0, missingUnconfirmedMatches=0, ambiguousMatches=0, unmatched=0, excludedNoProof=0, invalidProof=0;
+  for(const row of rows) {
+    if(!inbound(row)||wtr010PositiveProgress(row)||row?.hub&&cleanHub(row.hub)!==hub)continue;
+    const proofState=wtr010ProofState(row.proofId);
+    if(proofState==="BLANK"){excludedNoProof++;continue;}
+    if(proofState!=="PRESENT"){invalidProof++;ambiguousMatches++;continue;}
+    const key=keyFor(row), id=text(row.id);
+    if(!key||!id||counts.get(key)!==1||idCounts.get(id)!==1||(bus.ambiguousKeys instanceof Set&&bus.ambiguousKeys.has(key))||byKey.get(key)==="AMBIGUOUS"){
+      ambiguousMatches++;continue;
+    }
+    if(!fresh){unmatched++;continue;}
+    const value=byKey.get(key);
+    if(value==="OBSERVED")observedMatches++;
+    else if(value==="MISSING_UNCONFIRMED")missingUnconfirmedMatches++;
+    else unmatched++;
+  }
+  return {
+    day:page.day,lane:page.lane,filter:"ACTIVE_FLEET_ONLY",
+    page:count(page.page),reportedTotal:count(page.reportedTotal),itemCount:count(page.itemCount),
+    singlePageEnumerationComplete:page.singlePageEnumerationComplete===true,
+    responsePaginationVerified:page.responsePaginationVerified===true,
+    observedAt:page.observedAt,fresh,negativeArrivalQualified:false,
+    observedMatches,missingUnconfirmedMatches,ambiguousMatches,unmatched,excludedNoProof,invalidProof,
+  };
+}
+function reason(route,tbr) {
+  if(!route?.accepted)return "ROUTE_NOT_ACCEPTED";
+  if(!route.enumerationComplete)return "ROUTE_PAGES_INCOMPLETE";
+  if(!route.fresh)return "ROUTE_OBSERVATION_STALE";
+  if(!tbr)return "TBR_ACTIVE_PAGE_UNAVAILABLE";
+  if(!tbr.fresh)return "TBR_ACTIVE_PAGE_STALE";
+  if(tbr.ambiguousMatches>0)return "TBR_OCCURRENCE_AMBIGUOUS";
+  if(tbr.missingUnconfirmedMatches>0)return "TBR_MISSING_UNCONFIRMED";
+  return "TBR_NEGATIVE_AUTHORITY_UNVERIFIED";
+}
+export function wtr010BuildSourceEvidence(input) {
+  // A diagnostic-sidecar failure must not disrupt the existing business refresh.
+  try { return buildSourceEvidence(input); } catch { return null; }
+}
+function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Date.now()}) {
+  const branch=cleanHub(hub);
+  if(!branch||result?.status!=="synced"||result.error||!hasDate(result.syncedAt)||!Array.isArray(result.rows))return null;
+  const route=routeCoverage?{
+    accepted:routeAccepted===true,
+    enumerationComplete:routeCoverage.enumerationComplete===true,
+    responsePaginationVerified:routeCoverage.responsePaginationVerified===true,
+    singlePage:routeCoverage.singlePage===true,
+    atomicSnapshotQualified:false,plannedArrivalScopeQualified:false,
+    reportedTotal:count(routeCoverage.reportedTotal),pagesRead:count(routeCoverage.pagesRead),pagesExpected:count(routeCoverage.pagesExpected),
+    rowCount:count(routeCoverage.rowCount),identitiesComplete:routeCoverage.identitiesComplete===true,
+    windowStart:routeCoverage.windowStart||"",windowEnd:routeCoverage.windowEnd||"",
+    observedAt:routeCoverage.observedAt||"",lastPageAt:routeCoverage.lastPageAt||"",
+    fresh:wtr010FreshObservation(routeCoverage.observedAt,now)&&wtr010FreshObservation(routeCoverage.lastPageAt,now)
+  }:null;
+  const rawRoute=routeCoverage&&exactRouteObservations.get(routeCoverage);
+  if(route&&rawRoute)exactRouteObservations.set(route,rawRoute);
+  const tbr=busDiagnostic(bus,branch,result.rows,now);
+  const rawBus=bus instanceof Map?bus.wtr010ActivePage?.exactRows:null;
+  const reviewed=route?.accepted&&route.fresh&&tbr?.fresh&&rawRoute&&Array.isArray(rawBus)?
+    wtr010ExactReview(rawRoute,rawBus,{routeObservedAt:route.observedAt,busObservedAt:tbr.observedAt}):null;
+  const gate={version:1,excludedNoProof:0,invalidProof:0,nonemptyProof:0};
+  for(const row of result.rows){
+    if(!inbound(row)||wtr010PositiveProgress(row)||row?.hub&&cleanHub(row.hub)!==branch)continue;
+    const state=wtr010ProofState(row.proofId);
+    gate[state==="BLANK"?"excludedNoProof":state==="PRESENT"?"nonemptyProof":"invalidProof"]++;
+  }
+  return {
+    version:WTR010_SOURCE_EVIDENCE_VERSION,hub:branch,snapshotAt:result.syncedAt,
+    route,tbr,proofGate:gate,exactReview:reviewed,publicationGate:wtr010PublicationPreflight(route,tbr,reviewed),
+    reasonCode:reason(route,tbr),
+    pendingAvailable:false, negativeArrivalAuthority:"UNVERIFIED", originLinkage:"UNVERIFIED",
+  };
+}
+export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
+  const prev=input?.wtr010SourceEvidence;
+  const exact=prev?.version===1&&prev.hub===cleanHub(hub)&&prev.snapshotAt===output?.syncedAt;
+  return wtr010BuildSourceEvidence({hub,result:output,
+    routeCoverage:exact?prev.route:null,routeAccepted:exact&&prev.route?.accepted===true,bus,now});
+}
+export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
+  try {
+    const e=result?.wtr010SourceEvidence;
+    if(result?.status!=="synced"||result.error||!Array.isArray(result.rows)||
+      e?.version!==1||e.hub!==cleanHub(hub)||e.snapshotAt!==result.syncedAt||!hasDate(e.snapshotAt))return null;
+    // Explicit public allowlist. Never pass raw/internal observation keys or
+    // arbitrary data from a remembered/internal coordinator response.
+    const r=e.route, b=e.tbr;
+    const route=r?{
+      accepted:r.accepted===true,enumerationComplete:r.enumerationComplete===true,
+      responsePaginationVerified:r.responsePaginationVerified===true,
+      singlePage:r.singlePage===true,atomicSnapshotQualified:false,plannedArrivalScopeQualified:false,
+      reportedTotal:count(r.reportedTotal),pagesRead:count(r.pagesRead),pagesExpected:count(r.pagesExpected),
+      rowCount:count(r.rowCount),identitiesComplete:r.identitiesComplete===true,
+      windowStart:iso(asTime(r.windowStart)),windowEnd:iso(asTime(r.windowEnd)),
+      observedAt:iso(asTime(r.observedAt)),lastPageAt:iso(asTime(r.lastPageAt)),
+      fresh:wtr010FreshObservation(r.observedAt,now)&&wtr010FreshObservation(r.lastPageAt,now),
+    }:null;
+    const tbr=b&&["HOT","BACKGROUND"].includes(b.lane)&&/^\d{4}-\d{2}-\d{2}$/.test(b.day)?{
+      day:b.day,lane:b.lane,filter:"ACTIVE_FLEET_ONLY",page:count(b.page),
+      reportedTotal:count(b.reportedTotal),itemCount:count(b.itemCount),
+      singlePageEnumerationComplete:b.singlePageEnumerationComplete===true,
+      responsePaginationVerified:b.responsePaginationVerified===true,
+      observedAt:iso(asTime(b.observedAt)),fresh:wtr010FreshObservation(b.observedAt,now),
+      negativeArrivalQualified:false,
+      observedMatches:count(b.observedMatches),missingUnconfirmedMatches:count(b.missingUnconfirmedMatches),
+      ambiguousMatches:count(b.ambiguousMatches),unmatched:count(b.unmatched),
+      excludedNoProof:count(b.excludedNoProof),invalidProof:count(b.invalidProof),
+    }:null;
+    const g=e.proofGate;
+    const proofGate=g?.version===1?{version:1,excludedNoProof:count(g.excludedNoProof),
+      invalidProof:count(g.invalidProof),nonemptyProof:count(g.nonemptyProof)}:null;
+    const exactReview=wtr010PublicReview(e.exactReview,route,tbr,now,wtr010FreshObservation);
+    return {version:1,hub:cleanHub(hub),snapshotAt:result.syncedAt,route,tbr,proofGate,exactReview,
+      publicationGate:wtr010PublicationPreflight(route,tbr,exactReview),
+      reasonCode:reason(route,tbr),pendingAvailable:false,
+      negativeArrivalAuthority:"UNVERIFIED",originLinkage:"UNVERIFIED"};
+  } catch { return null; }
+}

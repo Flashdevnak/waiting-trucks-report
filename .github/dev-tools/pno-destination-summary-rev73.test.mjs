@@ -101,7 +101,7 @@ test('REV74 release changes only DEV script reference; old aliases and canonical
  assert.ok(workflowSource.includes('const msScript=identity.scriptUrl;'));
 });
 test('REV74 actual smoke fragment gets exactly versioned asset and validates summary code',async()=>{
- const calls=[],html=patchDevUiShellSource(fs.readFileSync(new URL('../../ms.html',import.meta.url),'utf8'),'ms.html');
+ const calls=[],html=DEV003_IDENTITY.version==='WTR010_MS009_DEV_CANDIDATE_V1'?fs.readFileSync(path.join(finalPnoContractArtifact().assets,'ms.html'),'utf8'):patchDevUiShellSource(fs.readFileSync(new URL('../../ms.html',import.meta.url),'utf8'),'ms.html');
  const result=await releaseSmoke()(html,async name=>{calls.push(name);return name==='sw.js'?serviceWorkerSource:delivered;});
  assert.equal(result,delivered);assert.deepEqual(calls,[releaseScript,'sw.js']);
 });

@@ -22,7 +22,7 @@ export function verifySource(root,r){
  demand(JSON.stringify(r.sourceIgnored)===JSON.stringify(ignored),'IGNORE_POLICY');const check=inventory(root,r.source,ignored);demand(check.files+1===r.sourceCount,'SOURCE_COUNT');return check;
 }
 export function verifyArtifacts(assets,runtime,r){
- demand(Object.keys(r.assets).length===28&&Object.keys(r.runtime).length===27,'ARTIFACT_COUNTS');
+ demand(Object.keys(r.assets).length===28&&Object.keys(r.runtime).length===(r.version==='WTR010_MS009_DEV_CANDIDATE_V1'?30:27),'ARTIFACT_COUNTS');
  const a=inventory(assets,r.assets),b=inventory(runtime,r.runtime);
  demand(a.tree===r.assetTree&&b.tree===r.runtimeTree,'TREE_HASH');
  const origin=bytes(path.join(runtime,'origin-manifest-v1.js')).toString();demand(origin.includes('DEV_ORIGIN_MANIFEST_SESSION_REPLAY_V2')&&origin.includes('if (credentials.authorization) requestHeaders.Authorization = credentials.authorization;')&&origin.includes('if (credentials.cookie) requestHeaders.Cookie = credentials.cookie;'),'WORKER_SESSION_REPLAY');
@@ -30,7 +30,7 @@ export function verifyArtifacts(assets,runtime,r){
  const scripts=[...html.matchAll(/src=["'](ms\.js[^"']*)["']/g)].map(x=>x[1]);demand(JSON.stringify(scripts)===JSON.stringify([r.scriptUrl]),'SCRIPT_URL');demand(sw.includes('const VERSION = "'+r.cacheVersion+'";'),'SW_VERSION');return {assets:a,runtime:b};
 }
 export function assertDispatch(env,r){
- demand(env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_REF==='refs/heads/'+r.branch,'DISPATCH_REF');demand(/^[a-f0-9]{40}$/.test(env.WTR_APPROVED_SOURCE_SHA||'')&&env.GITHUB_SHA===env.WTR_APPROVED_SOURCE_SHA,'APPROVED_COMMIT');demand(/^22\./.test(env.WTR_ACTUAL_NODE_VERSION||''),'NODE22_REQUIRED');
+ demand(env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_REF==='refs/heads/'+r.branch,'DISPATCH_REF');demand(/^[a-f0-9]{40}$/.test(env.WTR_APPROVED_SOURCE_SHA||'')&&env.GITHUB_SHA===env.WTR_APPROVED_SOURCE_SHA,'APPROVED_COMMIT');demand(r.version==='WTR010_MS009_DEV_CANDIDATE_V1'?env.WTR_ACTUAL_NODE_VERSION==='22.16.0':/^22\./.test(env.WTR_ACTUAL_NODE_VERSION||''),'NODE22_REQUIRED');
 }
 export function verifyLiveBytes(ms,html,sw,r){
  demand(sha(ms)===r.servedMs.sha256,'LIVE_MS_HASH');demand(sha(html)===r.assets['ms.html'].sha256,'LIVE_HTML_HASH');demand(sha(sw)===r.assets['sw.js'].sha256,'LIVE_SW_HASH');return true;
@@ -51,6 +51,7 @@ export async function verifyServedProjection(assets,runtime,r){
 // keeps its original fixed path/meaning and its manifest bytes never change.
 export function loadSelectedIdentity(root,env=process.env){
  const kind=env.WTR_DEV_IDENTITY_KIND||'golden';
+ if(kind==='wtr010')return loadWtr010Identity(root,env);
  demand(kind==='golden'||kind==='candidate','IDENTITY_KIND');
  const goldenPin='7b3e557cdb7e481a0eafc798e2f4f06115d9f4d792cf52bf39fcc0b975aa0c30';
  const golden=loadIdentity(root,goldenPin);
@@ -112,4 +113,51 @@ export function loadSelectedIdentity(root,env=process.env){
  demand(r.sourceCount===Object.keys(r.source).length+1,'CANDIDATE_COUNT');
  verifySource(root,r);
  return r;
+}
+
+
+// WTR010: a new owner-pinned DEV candidate kind, not an expansion of H-only authority.
+export function loadWtr010Identity(root,env=process.env){
+ const file='.github/dev-tools/wtr010-ms009-dev-identity.json',scopeFile='.github/dev-tools/wtr010-ms009-dev-scope.json';
+ const priorFile='.github/dev-tools/wtr011p-dev-candidate-identity.json',priorScopeFile='.github/dev-tools/wtr011p-h-only-candidate-scope.json';
+ const priorPin="f715df4adefe52d38ef8861ae6f3691d52c81d87ca865c490ea7b8c22a311048",priorScopePin="b9adc671227509f8ed88b06ce55d70d077df237aa9e49eab48f7ea1740f36bec";
+ const pin=env.WTR_APPROVED_IDENTITY_SHA256;
+ demand(env.WTR_DEV_IDENTITY_KIND==='wtr010'&&typeof pin==='string'&&/^[a-f0-9]{64}$/.test(pin),'WTR010_EXTERNAL_PIN_REQUIRED');
+ const raw=bytes(path.join(root,file));demand(sha(raw)===pin,'WTR010_DESCRIPTOR_HASH');const r=JSON.parse(raw);
+ const priorRaw=bytes(path.join(root,priorFile)),priorScopeRaw=bytes(path.join(root,priorScopeFile));
+ demand(sha(priorRaw)===priorPin&&sha(priorScopeRaw)===priorScopePin,'WTR010_PRIOR_AUTHORITY');
+ const prior=JSON.parse(priorRaw);
+ const golden=loadIdentity(root,'7b3e557cdb7e481a0eafc798e2f4f06115d9f4d792cf52bf39fcc0b975aa0c30');
+ const scopeRaw=bytes(path.join(root,scopeFile)),scope=JSON.parse(scopeRaw);
+ demand(r.version==='WTR010_MS009_DEV_CANDIDATE_V1'&&r.status==='LOCAL_SOURCE_REVIEW_ONLY_NOT_RELEASE_APPROVAL'&&r.manifestPath===file&&r.baseCommit==='381126281e6b3e0d6c4c38bd0699e941addceb83'&&r.worker===golden.worker&&r.branch===golden.branch&&r.goldenSha256===prior.goldenSha256&&r.priorHOnlyIdentitySha256===priorPin&&r.priorHOnlyScopeSha256===priorScopePin,'WTR010_DESCRIPTOR_SCOPE');
+ demand(scope.version==='WTR010_MS009_SCOPED_DEV_REVIEW_V1'&&scope.status==='UNAPPROVED_REVIEW_CANDIDATE'&&scope.baseCommit===r.baseCommit&&scope.targetBranch===r.branch&&scope.targetWorker===r.worker&&scope.goldenSha256===r.goldenSha256&&scope.priorHOnlyIdentitySha256===priorPin&&scope.priorHOnlyScopeSha256===priorScopePin&&scope.releaseGates?.releaseApproval===false&&scope.releaseGates.I03==='OPEN'&&scope.releaseGates.production==='RELEASE_HOLD'&&scope.releaseGates.livePendingCount==='UNAVAILABLE_UNTIL_TRUSTED_SOURCE_RECEIPT','WTR010_SCOPE');
+ demand(r.source[scopeFile]?.sha256===sha(scopeRaw)&&r.source[scopeFile]?.size===scopeRaw.length,'WTR010_SCOPE_SOURCE_PIN');
+ const changed=[".github/dev-tools/dev-deploy-ref-guard.test.mjs", ".github/dev-tools/ms-unload-completion-ui.test.mjs", ".github/dev-tools/pno-destination-summary-rev73.test.mjs", ".github/dev-tools/pno-final-contract-artifact-v3.mjs", ".github/dev-tools/pno-modal-lifecycle-behavior-v3.test.mjs", ".github/dev-tools/verify-wtr009-dev-identity.mjs", ".github/dev-tools/wtr009-dev-identity.test.mjs", ".github/workflows/deploy-worker-dev.yml"],added=[".github/dev-tools/patch-wtr010-ms008-stage.mjs", ".github/dev-tools/wtr010-ms008-stage.test.mjs", ".github/dev-tools/wtr010-ms008/stage-contract.json", ".github/dev-tools/wtr010-ms008/wtr010-live-review-v1.js", ".github/dev-tools/wtr010-ms008/wtr010-proof-gate-v1.js", ".github/dev-tools/wtr010-ms008/wtr010-source-evidence-v1.js", ".github/dev-tools/wtr010-ms009-dev-scope.json", ".github/dev-tools/wtr010-ms009-qualification.mjs", ".github/dev-tools/wtr010-ms009-scope.test.mjs", ".github/dev-tools/wtr010-ms009-sealed-publisher.mjs", ".github/workflows/wtr-010-ms009-validation.yml"];
+ demand(JSON.stringify(scope.changedSource)===JSON.stringify(changed)&&JSON.stringify(scope.addedSource)===JSON.stringify(added),'WTR010_SOURCE_ALLOWLIST');
+ const before={...prior.source,[priorFile]:{sha256:priorPin,size:priorRaw.length}},keys=[...Object.keys(before),...added].sort();
+ demand(JSON.stringify(Object.keys(r.source).sort())===JSON.stringify(keys),'WTR010_SOURCE_SET');
+ for(const [name,entry] of Object.entries(before)){
+  if(!changed.includes(name))demand(JSON.stringify(r.source[name])===JSON.stringify(entry),'WTR010_SOURCE_UNCHANGED:'+name);
+  else demand(r.source[name].sha256!==entry.sha256,'WTR010_SOURCE_CHANGE:'+name);
+ }
+ const alternatives={assets:['ms.html','ms.js','style.css'],runtime:['bus-time-hot-lane-v14.js','index.js']};
+ const newRuntime=['wtr010-live-review-v1.js','wtr010-proof-gate-v1.js','wtr010-source-evidence-v1.js'];
+ for(const [group,names] of Object.entries(alternatives)){
+  const additions=group==='runtime'?newRuntime:[];
+  demand(JSON.stringify(Object.keys(r[group]).sort())===JSON.stringify([...Object.keys(prior[group]),...additions].sort()),'WTR010_STAGE_SET:'+group);
+  for(const [name,entry] of Object.entries(prior[group])){
+   if(names.includes(name))demand(r[group][name].sha256!==entry.sha256,'WTR010_STAGE_CHANGE:'+name);
+   else demand(JSON.stringify(r[group][name])===JSON.stringify(entry),'WTR010_STAGE_UNCHANGED:'+name);
+  }
+ }
+ const e=scope.expected;
+ demand(e.assetFiles===28&&e.runtimeFiles===30&&e.nodeVersion==='22.16.0'&&e.wranglerVersion==='4.127.1'&&r.assetTree===e.assetTree&&r.runtimeTree===e.runtimeTree&&r.servedMs.sha256===e.servedMs.sha256&&r.servedMs.size===e.servedMs.size&&r.servedMs.transform===prior.servedMs.transform&&r.servedMs.runtimeModuleSHA256===prior.servedMs.runtimeModuleSHA256&&r.scriptUrl===prior.scriptUrl&&r.cacheVersion===prior.cacheVersion,'WTR010_ARTIFACT_SCOPE');
+ demand(JSON.stringify(r.sourceIgnored)===JSON.stringify(['.git','worker/node_modules','worker/.dev-assets','worker/.dev-runtime',file]),'WTR010_IGNORE_POLICY');
+ verifySource(root,r);return r;
+}
+export function verifyWtr010PublisherScope(root,identity,pin){
+ demand(identity.version==='WTR010_MS009_DEV_CANDIDATE_V1'&&typeof pin==='string'&&/^[a-f0-9]{64}$/.test(pin),'WTR010_SCOPE_PIN_REQUIRED');
+ const name='.github/dev-tools/wtr010-ms009-dev-scope.json',raw=bytes(path.join(root,name));
+ demand(sha(raw)===pin&&identity.source[name]?.sha256===pin,'WTR010_SCOPE_PIN_MISMATCH');
+ return JSON.parse(raw);
 }

@@ -49,7 +49,7 @@ function runGuard({ event = "workflow_dispatch", ref, refName = "", sha = "a".re
   });
 }
 
-const dispatchExpression = "github.event_name == 'workflow_dispatch' && env.WTR_DEV_IDENTITY_KIND == 'candidate' && github.ref == 'refs/heads/codex/dev-recovery-contract-v2'";
+const dispatchExpression = "github.event_name == 'workflow_dispatch' && (env.WTR_DEV_IDENTITY_KIND == 'candidate' || env.WTR_DEV_IDENTITY_KIND == 'wtr010') && github.ref == 'refs/heads/codex/dev-recovery-contract-v2'";
 for (const publisherStep of [prepare, deploy]) {
   assert.equal(publisherStep.text.match(/if: \$\{\{ (.*?) \}\}/)?.[1], dispatchExpression);
 }
@@ -68,6 +68,9 @@ test("shell guard preserves four full refs while the publisher is pinned to DEV 
     assert.equal(runGuard({ ref, sha }).status, 0);
     assert.equal(deployAllowed({ ref, sha }), ref === allowedRef);
   }
+  assert.equal(deployAllowed({ref:allowedRef,identityKind:"wtr010"}),true);
+  assert.equal(deployAllowed({ref:"refs/heads/main",identityKind:"wtr010"}),false);
+  assert.equal(deployAllowed({ref:allowedRef,event:"push",identityKind:"wtr010"}),false);
   for (const identityKind of ["golden", "", "unreviewed"]) {
     assert.equal(deployAllowed({ ref: allowedRef, identityKind }), false);
   }
@@ -175,6 +178,12 @@ test("application staging block matches the reviewed DEV CSS asset contract", ()
   const start = workflow.indexOf("      - name: Stage DEV runtime and enforce checkpoint contracts\n");
   const end = workflow.indexOf("      - name: Verify Turso and auth secrets exist on DEV Worker\n", start);
   assert.ok(start >= 0 && end > start);
-  const hash = createHash("sha256").update(workflow.slice(start, end)).digest("hex");
-  assert.equal(hash, "891bd54322f4f7adb4f13721a5a59aa5e802cc79fad2c065ea2a788f3e541e16");
+  const block=workflow.slice(start,end);
+  const added='          # WTR-010 MS008: exact, DEV-only source composition; existing owner identity/scope guards remain mandatory.\n' +
+    '          if [[ "${WTR_DEV_IDENTITY_KIND:-}" == wtr010 ]]; then\n' +
+    '            node ../.github/dev-tools/patch-wtr010-ms008-stage.mjs .dev-assets .dev-runtime/src\n' +
+    '          fi\n';
+  assert.equal(block.split(added).length,2);
+  assert.equal(createHash("sha256").update(block).digest("hex"),"9218837e27c3da2067e98d518b5e12d221b13babfd02ab10dc41bc9c5068ec8d");
+  assert.equal(createHash("sha256").update(block.replace(added,"")).digest("hex"),"891bd54322f4f7adb4f13721a5a59aa5e802cc79fad2c065ea2a788f3e541e16");
 });

@@ -1,0 +1,51 @@
+{
+  "version": "WTR010_MS009_SCOPED_DEV_REVIEW_V1",
+  "status": "UNAPPROVED_REVIEW_CANDIDATE",
+  "baseCommit": "381126281e6b3e0d6c4c38bd0699e941addceb83",
+  "targetBranch": "codex/dev-recovery-contract-v2",
+  "targetWorker": "waiting-trucks-report-api-dev",
+  "goldenSha256": "7b3e557cdb7e481a0eafc798e2f4f06115d9f4d792cf52bf39fcc0b975aa0c30",
+  "priorHOnlyIdentitySha256": "f715df4adefe52d38ef8861ae6f3691d52c81d87ca865c490ea7b8c22a311048",
+  "priorHOnlyScopeSha256": "b9adc671227509f8ed88b06ce55d70d077df237aa9e49eab48f7ea1740f36bec",
+  "changedSource": [
+    ".github/dev-tools/dev-deploy-ref-guard.test.mjs",
+    ".github/dev-tools/ms-unload-completion-ui.test.mjs",
+    ".github/dev-tools/pno-destination-summary-rev73.test.mjs",
+    ".github/dev-tools/pno-final-contract-artifact-v3.mjs",
+    ".github/dev-tools/pno-modal-lifecycle-behavior-v3.test.mjs",
+    ".github/dev-tools/verify-wtr009-dev-identity.mjs",
+    ".github/dev-tools/wtr009-dev-identity.test.mjs",
+    ".github/workflows/deploy-worker-dev.yml"
+  ],
+  "addedSource": [
+    ".github/dev-tools/patch-wtr010-ms008-stage.mjs",
+    ".github/dev-tools/wtr010-ms008-stage.test.mjs",
+    ".github/dev-tools/wtr010-ms008/stage-contract.json",
+    ".github/dev-tools/wtr010-ms008/wtr010-live-review-v1.js",
+    ".github/dev-tools/wtr010-ms008/wtr010-proof-gate-v1.js",
+    ".github/dev-tools/wtr010-ms008/wtr010-source-evidence-v1.js",
+    ".github/dev-tools/wtr010-ms009-dev-scope.json",
+    ".github/dev-tools/wtr010-ms009-qualification.mjs",
+    ".github/dev-tools/wtr010-ms009-scope.test.mjs",
+    ".github/dev-tools/wtr010-ms009-sealed-publisher.mjs",
+    ".github/workflows/wtr-010-ms009-validation.yml"
+  ],
+  "expected": {
+    "assetFiles": 28,
+    "runtimeFiles": 30,
+    "nodeVersion": "22.16.0",
+    "wranglerVersion": "4.127.1",
+    "assetTree": "08d2630f66648de996320f0d399c555283c9b510ba5cc178fabd35b49c72cf6e",
+    "runtimeTree": "393e22e90149d62269fbfcae60b1db447b9219a5e001f6094d3e29781b31f62a",
+    "servedMs": {
+      "size": 511262,
+      "sha256": "a778a49ebb7f3178ff15bcc9c0e00efacc82196245d0c9852e0cdf426470d040"
+    }
+  },
+  "releaseGates": {
+    "releaseApproval": false,
+    "I03": "OPEN",
+    "livePendingCount": "UNAVAILABLE_UNTIL_TRUSTED_SOURCE_RECEIPT",
+    "production": "RELEASE_HOLD"
+  }
+}

@@ -217,6 +217,69 @@ function publicOperationalPending(p,hub,result,route,tbr,now) {
   return {version:1,authority:p.authority,hub,snapshotAt:p.snapshotAt,routeObservedAt:p.routeObservedAt,
     tbrObservedAt:p.tbrObservedAt,windowStart:p.windowStart,windowEnd:p.windowEnd,scopeComplete:false,rows};
 }
+// MS011: a fresh, explicitly reported Route status is useful even when the
+// independent BusTime shared lane is between pages. This is not negative arrival
+// authority. Keep confirmed matches distinct and veto all observed positive
+// progress (including cached TBR/KIT). Never infer status from an absent time.
+const routePending=r=>r?.sourceCarState===3&&r.vehicleStatus==="ยังมาไม่ถึง"&&
+  r.unloadingState===0&&r.actualArrivalAt===""&&r.actualDepartureAt===""&&
+  [2,3,7].includes(r.proofState)&&Number.isFinite(exactEta(r))&&
+  wtr010ProofState(r.proofId)==="PRESENT";
+const busOccurrence=r=>JSON.stringify([proof(r?.proofId),attendance(r?.attendanceType),text(r?.routeName),exactEta(r)]);
+function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operationalPending,now}) {
+  if(!route?.accepted||!route.enumerationComplete||!route.fresh||
+      !Array.isArray(rawRoute)||rawRoute.length>2000||!wtr010FreshObservation(result.syncedAt,now))return null;
+  const current=result.rows,ids=countBy(current,rowId),proofs=countBy(current.filter(inbound),keyFor),
+    sourceIds=countBy(rawRoute,rowId),sourceProofs=countBy(rawRoute.filter(inbound),keyFor);
+  const byOccurrence=new Map(rawRoute.map(r=>[occurrence(r),r]));
+  // Positive Bus evidence vetoes the same exact occurrence even if its page
+  // isn't fresh enough for the stricter matched view.
+  const observedPositive=new Set((Array.isArray(rawBus)?rawBus:[]).filter(b=>
+    [b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
+  const matched=new Set((operationalPending?.rows||[]).map(occurrence));
+  const rows=[];
+  for(const r of current){
+    if(!inbound(r)||wtr010PositiveProgress(r)||r.hub&&cleanHub(r.hub)!==hub)continue;
+    const k=occurrence(r),key=keyFor(r),id=rowId(r),src=byOccurrence.get(k);
+    if(!id||id.startsWith("TBR:")||!key||!src||!routePending(src)||
+      ids.get(id)!==1||proofs.get(key)!==1||sourceIds.get(id)!==1||sourceProofs.get(key)!==1||
+      text(r.routeName)!==text(src.routeName)||r.vehicleStatus!=="ยังมาไม่ถึง"||
+      r.unloadingState!==0&&r.unloadingState!=="0"||bus?.ambiguousKeys?.has(key)||
+      observedPositive.has(busOccurrence(src)))continue;
+    // The existing accepted BusTime map is also an independent positive veto
+    // even if an enrichment transport didn't copy the timestamps to this row.
+    const cached=bus instanceof Map?bus.get(key):null;
+    if(cached&&wtr010PositiveProgress(cached))continue;
+    rows.push({id,proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
+      estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
+      matchedAt:matched.has(k)?operationalPending.tbrObservedAt:""});
+  }
+  return {version:1,authority:"ROUTE_REPORTED_PENDING_ONLY",hub,snapshotAt:result.syncedAt,
+    routeObservedAt:route.observedAt,windowStart:route.windowStart,windowEnd:route.windowEnd,
+    scopeComplete:false,rows};
+}
+function publicRouteReportedPending(p,hub,result,route,tbr,matched,now){
+  if(p?.version!==1||p.authority!=="ROUTE_REPORTED_PENDING_ONLY"||p.scopeComplete!==false||
+    p.hub!==hub||p.snapshotAt!==result.syncedAt||!wtr010FreshObservation(p.snapshotAt,now)||
+    p.routeObservedAt!==route?.observedAt||!route?.accepted||!route.enumerationComplete||!route.fresh||
+    p.windowStart!==route.windowStart||p.windowEnd!==route.windowEnd||
+    !Array.isArray(p.rows)||p.rows.length>2000)return null;
+  const actual=new Map(result.rows.map(r=>[occurrence(r),r])),counts=countBy(result.rows,occurrence),
+    ids=countBy(result.rows,rowId),proofs=countBy(result.rows.filter(inbound),keyFor);
+  const verified=new Set((matched?.rows||[]).map(occurrence)),seen=new Set(),rows=[];
+  for(const v of p.rows){
+    const k=occurrence(v),r=actual.get(k);
+    if(v.occurrenceId!==k||seen.has(k)||!r||!inbound(r)||wtr010PositiveProgress(r)||
+      v.eligible!==true||!rowId(r)||!keyFor(r)||counts.get(k)!==1||ids.get(rowId(r))!==1||
+      proofs.get(keyFor(r))!==1||r.hub&&cleanHub(r.hub)!==hub||
+      r.vehicleStatus!=="ยังมาไม่ถึง"||r.unloadingState!==0&&r.unloadingState!=="0")return null;
+    seen.add(k);rows.push({id:rowId(r),proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
+      estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
+      matchedAt:verified.has(k)&&v.matchedAt===tbr?.observedAt&&wtr010FreshObservation(v.matchedAt,now)?v.matchedAt:""});
+  }
+  return {version:1,authority:p.authority,hub,snapshotAt:p.snapshotAt,routeObservedAt:p.routeObservedAt,
+    windowStart:p.windowStart,windowEnd:p.windowEnd,scopeComplete:false,rows};
+}
 export function wtr010BuildSourceEvidence(input) {
   // A diagnostic-sidecar failure must not disrupt the existing business refresh.
   try { return buildSourceEvidence(input); } catch { return null; }
@@ -243,6 +306,7 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   const reviewed=route?.accepted&&route.fresh&&tbr?.fresh&&rawRoute&&Array.isArray(rawBus)?
     wtr010ExactReview(rawRoute,rawBus,{routeObservedAt:route.observedAt,busObservedAt:tbr.observedAt}):null;
   const operationalPending=buildOperationalPending({hub:branch,result,route,tbr,rawRoute,rawBus,bus,now});
+  const routeReportedPending=buildRouteReportedPending({hub:branch,result,route,rawRoute,rawBus,bus,operationalPending,now});
   const gate={version:1,excludedNoProof:0,invalidProof:0,nonemptyProof:0};
   for(const row of result.rows){
     if(!inbound(row)||wtr010PositiveProgress(row)||row?.hub&&cleanHub(row.hub)!==branch)continue;
@@ -251,7 +315,7 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   }
   return {
     version:WTR010_SOURCE_EVIDENCE_VERSION,hub:branch,snapshotAt:result.syncedAt,
-    route,tbr,proofGate:gate,exactReview:reviewed,operationalPending,publicationGate:wtr010PublicationPreflight(route,tbr,reviewed),
+    route,tbr,proofGate:gate,exactReview:reviewed,operationalPending,routeReportedPending,publicationGate:wtr010PublicationPreflight(route,tbr,reviewed),
     reasonCode:reason(route,tbr),
     pendingAvailable:false, negativeArrivalAuthority:"UNVERIFIED", originLinkage:"UNVERIFIED",
   };
@@ -295,8 +359,9 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
     const proofGate=g?.version===1?{version:1,excludedNoProof:count(g.excludedNoProof),
       invalidProof:count(g.invalidProof),nonemptyProof:count(g.nonemptyProof)}:null;
     const exactReview=wtr010PublicReview(e.exactReview,route,tbr,now,wtr010FreshObservation);
+    const operationalPending=publicOperationalPending(e.operationalPending,cleanHub(hub),result,route,tbr,now);
     return {version:1,hub:cleanHub(hub),snapshotAt:result.syncedAt,route,tbr,proofGate,exactReview,
-      operationalPending:publicOperationalPending(e.operationalPending,cleanHub(hub),result,route,tbr,now),
+      operationalPending,routeReportedPending:publicRouteReportedPending(e.routeReportedPending,cleanHub(hub),result,route,tbr,operationalPending,now),
       publicationGate:wtr010PublicationPreflight(route,tbr,exactReview),
       reasonCode:reason(route,tbr),pendingAvailable:false,
       negativeArrivalAuthority:"UNVERIFIED",originLinkage:"UNVERIFIED"};

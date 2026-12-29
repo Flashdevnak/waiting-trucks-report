@@ -232,238 +232,238 @@
   "candidate": {
     "assets": {
       "admin.css": {
-        "size": 7208,
-        "sha256": "d5a5089f30c1c9ff7bc8a7a53e74da21c327d16b9efececd2a6263e7c59a1c4e"
+        "sha256": "d5a5089f30c1c9ff7bc8a7a53e74da21c327d16b9efececd2a6263e7c59a1c4e",
+        "size": 7208
       },
       "admin.html": {
-        "size": 8219,
-        "sha256": "6965e67fc98036c1dfdc843500389be963348f945c4f209fe288d96c37fa4f43"
+        "sha256": "6965e67fc98036c1dfdc843500389be963348f945c4f209fe288d96c37fa4f43",
+        "size": 8219
       },
       "admin.js": {
-        "size": 23491,
-        "sha256": "539ed599bcf12143efa9a335620f88d7ccbbab967395de823910c82ecf100d55"
+        "sha256": "539ed599bcf12143efa9a335620f88d7ccbbab967395de823910c82ecf100d55",
+        "size": 23491
       },
       "favicon.svg": {
-        "size": 180,
-        "sha256": "1869f65f2f44bd346807898e824e9a5582c0eb149c2f52c90af28ef7595aef31"
+        "sha256": "1869f65f2f44bd346807898e824e9a5582c0eb149c2f52c90af28ef7595aef31",
+        "size": 180
       },
       "index.html": {
-        "size": 448,
-        "sha256": "465de62d949fde40dbebda10b898684b27465ad8b0da887552436814d39a2a2b"
+        "sha256": "465de62d949fde40dbebda10b898684b27465ad8b0da887552436814d39a2a2b",
+        "size": 448
       },
       "ms-report.html": {
-        "size": 7681,
-        "sha256": "d3534d7d4094775d8a6a57ff95c7b09305281238ede28f36e1dd6eef339332dc"
+        "sha256": "d3534d7d4094775d8a6a57ff95c7b09305281238ede28f36e1dd6eef339332dc",
+        "size": 7681
       },
       "ms-report.js": {
-        "size": 11777,
-        "sha256": "67acf22c6bc4688599738b1ebb9b3167cf41a21e11ca2847157223aa72b63d29"
+        "sha256": "67acf22c6bc4688599738b1ebb9b3167cf41a21e11ca2847157223aa72b63d29",
+        "size": 11777
       },
       "ms-v4.css": {
-        "size": 27729,
-        "sha256": "70be045c4d5851b9cf41db00c24426f8ce99c59a535fb779cb6a5d96993976b1"
+        "sha256": "70be045c4d5851b9cf41db00c24426f8ce99c59a535fb779cb6a5d96993976b1",
+        "size": 27729
       },
       "ms.html": {
-        "size": 35733,
-        "sha256": "0450df7aa36647852d2ec6f2a94f4a19ee91dd475a59472a21852218854690ed"
+        "sha256": "0450df7aa36647852d2ec6f2a94f4a19ee91dd475a59472a21852218854690ed",
+        "size": 35733
       },
       "ms.js": {
-        "size": 482548,
-        "sha256": "771f44e72b5bc77cf8681b2603c04466623c294f4e8f9a6388eeda8ab09a301d"
+        "sha256": "47342f23c0887c73aaf6fc679da0e552a025f86b81c00f0f1efb965cc8cd38c3",
+        "size": 483513
       },
       "proof-v2-actions.js": {
-        "size": 32698,
-        "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e"
+        "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
+        "size": 32698
       },
       "proof-v2-core.js": {
-        "size": 8223,
-        "sha256": "d5d0ff5a8f154c40a9b76f8dd47a2c95a6c2cc1ddaaba834f98a1dd687117d2f"
+        "sha256": "d5d0ff5a8f154c40a9b76f8dd47a2c95a6c2cc1ddaaba834f98a1dd687117d2f",
+        "size": 8223
       },
       "proof-v2-ui.js": {
-        "size": 19233,
-        "sha256": "c573f5778b7d4919cce03f17e5f74e42a7d738f0d3b6b3d46726f401e45e4b86"
+        "sha256": "c573f5778b7d4919cce03f17e5f74e42a7d738f0d3b6b3d46726f401e45e4b86",
+        "size": 19233
       },
       "proof.html": {
-        "size": 24365,
-        "sha256": "bf7bc6625081f87281591764c8fdc6e2d06cac358ba390cc2956f34eb3e91c25"
+        "sha256": "bf7bc6625081f87281591764c8fdc6e2d06cac358ba390cc2956f34eb3e91c25",
+        "size": 24365
       },
       "proof.js": {
-        "size": 23911,
-        "sha256": "ffc344dc9fcef191557a3eaac5411e92901850acb25a50657f45a245c6cdf8cf"
+        "sha256": "ffc344dc9fcef191557a3eaac5411e92901850acb25a50657f45a245c6cdf8cf",
+        "size": 23911
       },
       "safe-parity.html": {
-        "size": 9803,
-        "sha256": "354e17a2e3ac883ab83aba64ae36609edef715d46dcb74fd995b64191ef9be33"
+        "sha256": "354e17a2e3ac883ab83aba64ae36609edef715d46dcb74fd995b64191ef9be33",
+        "size": 9803
       },
       "scan.html": {
-        "size": 404,
-        "sha256": "e19ce4e0c38ee99abb7275b1b6483d9e2b331049900d4abb76837a54c6b1d3a6"
+        "sha256": "e19ce4e0c38ee99abb7275b1b6483d9e2b331049900d4abb76837a54c6b1d3a6",
+        "size": 404
       },
       "style.css": {
-        "size": 151851,
-        "sha256": "fb15daa808a490776f055bcfecba8065ba5dd1256eeb3edbdd9b86c3fc48f9c1"
+        "sha256": "fb15daa808a490776f055bcfecba8065ba5dd1256eeb3edbdd9b86c3fc48f9c1",
+        "size": 151851
       },
       "supervisor-context.js": {
-        "size": 9368,
-        "sha256": "fc5989101022ad1afefa5001bcd999d1e5da660f2a4f6c9f22c1bb88f346584e"
+        "sha256": "fc5989101022ad1afefa5001bcd999d1e5da660f2a4f6c9f22c1bb88f346584e",
+        "size": 9368
       },
       "supervisor-i18n.js": {
-        "size": 29533,
-        "sha256": "390deb430dd7c2e3cb47bee91ce27350ce764f58a0d74805615cb87c2217a42a"
+        "sha256": "390deb430dd7c2e3cb47bee91ce27350ce764f58a0d74805615cb87c2217a42a",
+        "size": 29533
       },
       "supervisor-modules.js": {
-        "size": 3923,
-        "sha256": "f6eccc7d2e1f0a751bcfc088337b1aff8eeee6c1b29c8774d9d99112da93c88d"
+        "sha256": "f6eccc7d2e1f0a751bcfc088337b1aff8eeee6c1b29c8774d9d99112da93c88d",
+        "size": 3923
       },
       "supervisor-view.js": {
-        "size": 18399,
-        "sha256": "3708b9ce7e6c031410182ba36754eb788f204832852e5bbd9191f8463f0eda26"
+        "sha256": "3708b9ce7e6c031410182ba36754eb788f204832852e5bbd9191f8463f0eda26",
+        "size": 18399
       },
       "supervisor.css": {
-        "size": 15069,
-        "sha256": "3955748c94e4c2ea717da38ce7294b31ff236cd49674706a37f48a4ba495dd7a"
+        "sha256": "3955748c94e4c2ea717da38ce7294b31ff236cd49674706a37f48a4ba495dd7a",
+        "size": 15069
       },
       "supervisor.html": {
-        "size": 23672,
-        "sha256": "4a784bd81807e6f98ae01169c3d1b5df027300849f0e5e980a7822ae6c15878c"
+        "sha256": "4a784bd81807e6f98ae01169c3d1b5df027300849f0e5e980a7822ae6c15878c",
+        "size": 23672
       },
       "supervisor.js": {
-        "size": 53481,
-        "sha256": "3af2f9140ca73395100d4c90b8ff915c986df5ce0c458edd3389fb0e1a5d905b"
+        "sha256": "3af2f9140ca73395100d4c90b8ff915c986df5ce0c458edd3389fb0e1a5d905b",
+        "size": 53481
       },
       "sw.js": {
-        "size": 985,
-        "sha256": "55ca8e8b3cd128a5b577a894e80d7ecac7ec2dd7b73f660495f119a5c64cbbc5"
+        "sha256": "55ca8e8b3cd128a5b577a894e80d7ecac7ec2dd7b73f660495f119a5c64cbbc5",
+        "size": 985
       },
       "waiting.html": {
-        "size": 518,
-        "sha256": "1b72e4c19ddf4dc8935827d44ba6d261cf75ef9bf96a9712e6f3338ccddaaff1"
+        "sha256": "1b72e4c19ddf4dc8935827d44ba6d261cf75ef9bf96a9712e6f3338ccddaaff1",
+        "size": 518
       },
       "warehouse.html": {
-        "size": 404,
-        "sha256": "e19ce4e0c38ee99abb7275b1b6483d9e2b331049900d4abb76837a54c6b1d3a6"
+        "sha256": "e19ce4e0c38ee99abb7275b1b6483d9e2b331049900d4abb76837a54c6b1d3a6",
+        "size": 404
       }
     },
     "src": {
       "bus-time-hot-lane-v14.js": {
-        "size": 87313,
-        "sha256": "ced09778e12f23ca413e1efdf44580cac5126a41cabd036fcabb8435d506c406"
+        "sha256": "ced09778e12f23ca413e1efdf44580cac5126a41cabd036fcabb8435d506c406",
+        "size": 87313
       },
       "dev-acceptance-evidence.js": {
-        "size": 6472,
-        "sha256": "7cbcbda0d52c0573ed9dca754fdc52b3e658c7cb0e0e4522ac7432b143a005e2"
+        "sha256": "7cbcbda0d52c0573ed9dca754fdc52b3e658c7cb0e0e4522ac7432b143a005e2",
+        "size": 6472
       },
       "index.js": {
-        "size": 381365,
-        "sha256": "900edb694d511cf3520b4d3c468a25b8c4baa8e465b184afacd83202ac3c507b"
+        "sha256": "900edb694d511cf3520b4d3c468a25b8c4baa8e465b184afacd83202ac3c507b",
+        "size": 381365
       },
       "ms-history-pointer-v1.js": {
-        "size": 6990,
-        "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8"
+        "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
+        "size": 6990
       },
       "ms-operational-truth-v1.js": {
-        "size": 6828,
-        "sha256": "f618e894916b052fe132203ccf9e463d7a7a13c04c87988875bb5d5777bd4a72"
+        "sha256": "f618e894916b052fe132203ccf9e463d7a7a13c04c87988875bb5d5777bd4a72",
+        "size": 6828
       },
       "origin-manifest-v1.js": {
-        "size": 56525,
-        "sha256": "d3c4c47ce364c6aa65a2b5482f48a8893e992b8e5eaa4d7ea4e145ba2bbf8d6c"
+        "sha256": "d3c4c47ce364c6aa65a2b5482f48a8893e992b8e5eaa4d7ea4e145ba2bbf8d6c",
+        "size": 56525
       },
       "pno-inbound-scan-evidence.js": {
-        "size": 22581,
-        "sha256": "5567616457e68b3708acf9663d43a75ec7b3ef08c25768477088ff0ec132d11a"
+        "sha256": "5567616457e68b3708acf9663d43a75ec7b3ef08c25768477088ff0ec132d11a",
+        "size": 22581
       },
       "pno-passive-coverage.js": {
-        "size": 10131,
-        "sha256": "c26bd3cb2a784c4cd0a9e992c95e63e85f0b5c821e5e217a25312bbadc5c24b5"
+        "sha256": "c26bd3cb2a784c4cd0a9e992c95e63e85f0b5c821e5e217a25312bbadc5c24b5",
+        "size": 10131
       },
       "proof-control.js": {
-        "size": 25063,
-        "sha256": "27663db427df9ba1c80340c39f873c2899ce521f563560117572b57c5f9a0548"
+        "sha256": "27663db427df9ba1c80340c39f873c2899ce521f563560117572b57c5f9a0548",
+        "size": 25063
       },
       "proof-editor.js": {
-        "size": 22904,
-        "sha256": "78e76d7194bfcfbab40bfa4c71a5f0e3c196ec7648313c6952c622c5a53a4cbf"
+        "sha256": "78e76d7194bfcfbab40bfa4c71a5f0e3c196ec7648313c6952c622c5a53a4cbf",
+        "size": 22904
       },
       "proof-history-v10.js": {
-        "size": 9474,
-        "sha256": "ccfc75618e1635a41d41305055a6a77e857c40184f6336dbc565cad3d55d775c"
+        "sha256": "ccfc75618e1635a41d41305055a6a77e857c40184f6336dbc565cad3d55d775c",
+        "size": 9474
       },
       "proof-live-v2.js": {
-        "size": 13967,
-        "sha256": "247150f684ea64c2624e9446aa0426c6662f31c098afb82f01d907aaa0419af8"
+        "sha256": "247150f684ea64c2624e9446aa0426c6662f31c098afb82f01d907aaa0419af8",
+        "size": 13967
       },
       "proof-plate-search-v5.js": {
-        "size": 12044,
-        "sha256": "469d76872f7462176c334035ab3e7e1238e07fa1507b117badb3976fdabfbdd2"
+        "sha256": "469d76872f7462176c334035ab3e7e1238e07fa1507b117badb3976fdabfbdd2",
+        "size": 12044
       },
       "proof-preview.js": {
-        "size": 6634,
-        "sha256": "283425b756486bbdbc290a9be3c27195d1880478461e0026151af4b056b55e92"
+        "sha256": "283425b756486bbdbc290a9be3c27195d1880478461e0026151af4b056b55e92",
+        "size": 6634
       },
       "proof-route-meta-v15.js": {
-        "size": 9334,
-        "sha256": "4729bf76abde9213fcb8c5c79407923973a62f25a53019e4a2bf79566eb6008b"
+        "sha256": "4729bf76abde9213fcb8c5c79407923973a62f25a53019e4a2bf79566eb6008b",
+        "size": 9334
       },
       "proof-route-meta-v16.js": {
-        "size": 11826,
-        "sha256": "3bb7120cf5b2d9d60419d4b22cd364c95f665c71c1e2e4e6b71d96e206b2c152"
+        "sha256": "3bb7120cf5b2d9d60419d4b22cd364c95f665c71c1e2e4e6b71d96e206b2c152",
+        "size": 11826
       },
       "proof-service-date-dev.js": {
-        "size": 2950,
-        "sha256": "93b076f5c899104a0d3b5955145f3c4029236c79c3efb78fd45d4496b6e784c4"
+        "sha256": "93b076f5c899104a0d3b5955145f3c4029236c79c3efb78fd45d4496b6e784c4",
+        "size": 2950
       },
       "proof-ui-v10.js": {
-        "size": 77471,
-        "sha256": "ea701e1cab6c9fd09c6a988a5d0d6cf992f6e34b3668c95e90a24f7254779851"
+        "sha256": "ea701e1cab6c9fd09c6a988a5d0d6cf992f6e34b3668c95e90a24f7254779851",
+        "size": 77471
       },
       "proof-ui-v14.js": {
-        "size": 22861,
-        "sha256": "8f9eb5193b095823f273dbc9bd0442b8bcdaed9ccc54245a8229db36193cad37"
+        "sha256": "8f9eb5193b095823f273dbc9bd0442b8bcdaed9ccc54245a8229db36193cad37",
+        "size": 22861
       },
       "proof-ui-v15.js": {
-        "size": 31687,
-        "sha256": "e177577409f8f87f9e090b09fc4fe9b52cb1732687905ad44b1a2261f64ee1db"
+        "sha256": "e177577409f8f87f9e090b09fc4fe9b52cb1732687905ad44b1a2261f64ee1db",
+        "size": 31687
       },
       "proof-ui-v16.js": {
-        "size": 20002,
-        "sha256": "531b8b2b6ea7d6c4f781bcb6109f27c67d7abb270f986e3ef6f042f633302eba"
+        "sha256": "531b8b2b6ea7d6c4f781bcb6109f27c67d7abb270f986e3ef6f042f633302eba",
+        "size": 20002
       },
       "proof-ui-v5.js": {
-        "size": 30357,
-        "sha256": "639f17c925d5cdb69586dc77dc7521547703f626e7185280d1cd7ae4c9209455"
+        "sha256": "639f17c925d5cdb69586dc77dc7521547703f626e7185280d1cd7ae4c9209455",
+        "size": 30357
       },
       "proof-v7-deploy-marker.txt": {
-        "size": 166,
-        "sha256": "240329d2ebbc871f21dd0fddd3e9871ea8ab7918a0ad0a7ff9aa529b7c7390c3"
+        "sha256": "240329d2ebbc871f21dd0fddd3e9871ea8ab7918a0ad0a7ff9aa529b7c7390c3",
+        "size": 166
       },
       "sync-policy.js": {
-        "size": 4631,
-        "sha256": "21bade799c1c382e0dea61febcd5f5033b314da385cd4dac3c63aa1876e4da95"
+        "sha256": "21bade799c1c382e0dea61febcd5f5033b314da385cd4dac3c63aa1876e4da95",
+        "size": 4631
       },
       "tbr-provenance-dev.js": {
-        "size": 7089,
-        "sha256": "cd4fe372b930f1299390ba1557e7fc6e0c459b44d51cebf988f07fa19d9daa9a"
+        "sha256": "cd4fe372b930f1299390ba1557e7fc6e0c459b44d51cebf988f07fa19d9daa9a",
+        "size": 7089
       },
       "turso-d1.js": {
-        "size": 16279,
-        "sha256": "e39db82feebde5eef7298aa809dc99fb38b3c798eba0a8a176bf44e531206768"
+        "sha256": "e39db82feebde5eef7298aa809dc99fb38b3c798eba0a8a176bf44e531206768",
+        "size": 16279
       },
       "turso-index.js": {
-        "size": 10063,
-        "sha256": "3847b6a26565b3506376a8d1c0a519c7473e36686375b772668435b37136e2db"
+        "sha256": "3847b6a26565b3506376a8d1c0a519c7473e36686375b772668435b37136e2db",
+        "size": 10063
       },
       "wtr010-live-review-v1.js": {
-        "size": 5066,
-        "sha256": "a4e4fb2f50d19d306a667cca418c906808bd65f1f992d46922f3cbb53aaad968"
+        "sha256": "03f0a876ca3e00872c2fc45ce36be0d366896c0714cf423916d1c4b6b30787b9",
+        "size": 5142
       },
       "wtr010-proof-gate-v1.js": {
-        "size": 3873,
-        "sha256": "3e9ba4e21a9146f76e9b8c2365793e90538be42efaa3206453fcd09eb8b8608a"
+        "sha256": "3e9ba4e21a9146f76e9b8c2365793e90538be42efaa3206453fcd09eb8b8608a",
+        "size": 3873
       },
       "wtr010-source-evidence-v1.js": {
-        "size": 14369,
-        "sha256": "5021f79754ee207fb9933195070b5292cde73d5e5046b33769647ae46c3171ce"
+        "sha256": "1e37c71c29eb2c6b863e4dd606b446522264ecfeb4991fd4550276184718b130",
+        "size": 18592
       }
     }
   },
@@ -552,7 +552,7 @@
         {
           "start": 104923,
           "before": "",
-          "after": "    <article class=\"summary-card summary-not-arrived\"><button type=\"button\" class=\"summary-primary ${state.summary === \"not-arrived\" ? \"is-active\" : \"\"}\" data-summary-status=\"not-arrived\"><span>รถยังไม่ถึง</span><strong>${wtr010Count(wtr010RenderView || wtr010PendingView())}</strong></button></article>\n"
+          "after": "    <article class=\"summary-card summary-not-arrived\"><button type=\"button\" class=\"summary-primary ${state.summary === \"not-arrived\" ? \"is-active\" : \"\"}\" data-summary-status=\"not-arrived\"><span>รถยังไม่ถึง</span><strong title=\"${wtr010RenderView?.partial?'จำนวนเที่ยวที่ยืนยันได้ ยังไม่ใช่ยอดทั้งหมด':''}\">${wtr010Count(wtr010RenderView || wtr010PendingView())}</strong></button></article>\n"
         },
         {
           "start": 107115,
@@ -567,7 +567,7 @@
         {
           "start": 109636,
           "before": "function metrics() {\n",
-          "after": "// WTR-010 LOCAL CANDIDATE. The pinned transport does NOT yet publish this\n// evidence envelope. Missing/unqualified evidence must never appear as zero.\n// No provider query, persistence, cancellation, or new polling.\nconst wtr010 = { evidence: null, sourceDiagnostic:null, watermark: new Map(), liveWatermark: new Map(), terminal: new Set(), overflow: false };\nconst WTR010_LIMIT = 16000;\nlet wtr010RenderView = null;\nfunction wtr010Fresh(stamp, now) {\n  const d = parseDate(stamp);\n  return Boolean(d && Number.isFinite(now) && d.getTime() <= now && now - d.getTime() <= WTR010_LIMIT);\n}\n// Proof identity is scoped to this card. Do not replace or mutate original displayed proof text.\nfunction wtr010ProofState(value) {\n  if(typeof value!==\"string\")return \"INVALID\";\n  if(!value.trim())return \"BLANK\";\n  if(/^[-—]+$|^(null|undefined)$/i.test(value.trim()))return \"INVALID\";\n  return \"PRESENT\";\n}\nfunction wtr010NormalizedProof(value) {\n  return wtr010ProofState(value)===\"PRESENT\"?value.trim().toUpperCase().replace(/\\s+/g,\"\"):\"\";\n}\nfunction wtr010ProofAttendance(row) {\n  return JSON.stringify([wtr010NormalizedProof(row?.proofId),normalizeAttendance(row?.attendanceType)]);\n}\nfunction wtr010Key(row, hub = state.branch) {\n  const id = String(row?.id || \"\").trim(), proof = wtr010NormalizedProof(row?.proofId);\n  const attendance = normalizeAttendance(row?.attendanceType);\n  const branch = String(hub || \"\").trim().toUpperCase();\n  if (!id || !proof || !branch || id.startsWith(\"TBR:\") ||\n      (row?.hub && String(row.hub).toUpperCase() !== branch) ||\n      ![\"ปลายทาง\", \"จุดดรอป\"].includes(attendance)) return \"\";\n  return JSON.stringify([branch,id,proof,attendance]);\n}\nfunction wtr010Progressed(row) {\n  const q = queueInfo(row);\n  return Boolean(queueAdmissionArrival(row) || q.cancelled || q.done || q.started ||\n    parseDate(row.actualDepartureAt) || parseDate(row.scheduleUnloadingCompletedAt) ||\n    parseDate(row.unloadingStartedAt) || parseDate(row.unloadingStartedObservedAt) ||\n    parseDate(row.unloadingCompletedAt) || [1,2].includes(Number(row.unloadingState)) ||\n    inboundOperationalStage(row) !== \"none\");\n}\nfunction wtr010Reset() {\n  wtr010.evidence = null;\n  wtr010.sourceDiagnostic=null;\n  wtr010RenderView = null;\n  wtr010.watermark.clear();\n  wtr010.liveWatermark.clear();\n  wtr010.terminal.clear();\n  wtr010.overflow = false;\n}\n// WTR-010 ingress guard: only new bridge/envelope-bearing transport is rejected\n// here; the legacy unmarked response behavior is not changed. Record the\n// accepted healthy live Route snapshot time per HUB even without pending proof.\n// This is a session-local chronology guard, not an upstream sequence/receipt.\nfunction wtr010Marked(result) {\n  return Boolean(result && (Object.prototype.hasOwnProperty.call(result,\"wtr010PendingEvidence\") ||\n    Object.prototype.hasOwnProperty.call(result,\"wtr010SourceEvidence\")));\n}\nfunction wtr010IngressReject(result) {\n  if (!wtr010Marked(result)) return false;\n  const hub=typeof result.branch===\"string\" ? result.branch : \"\",\n    selected=typeof state.branch===\"string\" ? state.branch.trim().toUpperCase() : \"\";\n  if (!state.auth || !hub || hub!==selected) return true;\n  if (result.lastSync!=null && typeof result.lastSync!==\"string\") return true;\n  const stamp=typeof result.lastSync===\"string\" ? Date.parse(result.lastSync) : NaN,\n    previous=wtr010.liveWatermark.get(hub);\n  if (result.msStatus===\"synced\" && !result.syncError && Array.isArray(result.rows) &&\n      (!Number.isFinite(stamp) || stamp>Date.now())) return true;\n  return Number.isFinite(stamp) && previous!=null && stamp<previous;\n}\nfunction wtr010RefreshAfterReject() {\n  // Do not acknowledge or replace data; immediately hide an expired pending\n  // display rather than wait for the existing 10-second freshness tick.\n  if (state.auth && wtr010RenderView?.available && !wtr010PendingView().available) render();\n}\nfunction wtr010RememberLive(result, now=Date.now()) {\n  const hub=typeof result?.branch===\"string\" ? result.branch.trim().toUpperCase() : \"\",\n    stamp=typeof result?.lastSync===\"string\" ? Date.parse(result.lastSync) : NaN;\n  if (fastSnapshotRestoreInProgress || transientEmptyHoldActive || !state.auth ||\n      !Array.isArray(result?.rows) || result.msStatus!==\"synced\" || result.syncError ||\n      state.msSnapshotDatabaseDegraded || !hub ||\n      hub!==(typeof state.branch===\"string\" ? state.branch.trim().toUpperCase() : \"\") ||\n      !Number.isFinite(stamp) || stamp>now) return;\n  const previous=wtr010.liveWatermark.get(hub);\n  if (previous==null && wtr010.liveWatermark.size>=256) {\n    wtr010.overflow=true;\n    wtr010.evidence=null;\n    return;\n  }\n  if (previous==null || stamp>previous) wtr010.liveWatermark.set(hub,stamp);\n}\nfunction wtr010Accept(result, now = Date.now()) {\n  wtr010.evidence = null;\n  wtr010.sourceDiagnostic=null;\n  const hub = String(state.branch || \"\").toUpperCase();\n  const diagnostic=result?.wtr010SourceEvidence;\n  if(!fastSnapshotRestoreInProgress&&!transientEmptyHoldActive&&state.auth&&\n      !state.msSnapshotDatabaseDegraded&&result?.msStatus===\"synced\"&&!result.syncError&&\n      Array.isArray(result?.rows)&&(!result.branch||String(result.branch).toUpperCase()===hub)&&\n      diagnostic?.version===1&&diagnostic.hub===hub&&\n      Date.parse(diagnostic.snapshotAt)===Date.parse(result.lastSync)&&\n      wtr010Fresh(diagnostic.snapshotAt,now)&&diagnostic.pendingAvailable===false)\n    wtr010.sourceDiagnostic=diagnostic;\n  if (!Array.isArray(result?.rows) || (result.branch && String(result.branch).toUpperCase() !== hub)) return;\n  for (const row of result.rows) {\n    const key = wtr010Key(row, hub);\n    if (key && wtr010Progressed(row)) {\n      if (wtr010.terminal.size >= 20000 && !wtr010.terminal.has(key)) wtr010.overflow = true;\n      else wtr010.terminal.add(key);\n    }\n  }\n  // A transport acknowledgement and the old msStatus alone do not prove TBR coverage.\n  const e = result.wtr010PendingEvidence;\n  if (fastSnapshotRestoreInProgress || transientEmptyHoldActive || !state.auth ||\n      state.msSnapshotDatabaseDegraded || wtr010.overflow ||\n      result.msStatus !== \"synced\" || result.syncError ||\n      !e || e.version !== 1 || e.hub !== hub || e.scopeComplete !== true ||\n      e.routeComplete !== true || e.tbrComplete !== true ||\n      !wtr010Fresh(e.routeObservedAt, now) || !wtr010Fresh(e.tbrObservedAt, now) ||\n      !wtr010Fresh(e.snapshotAt, now) || Date.parse(e.snapshotAt) !== Date.parse(result.lastSync) ||\n      !Array.isArray(e.days) || !Array.isArray(e.rows)) return;\n  const previous = wtr010.watermark.get(hub), stamp = Date.parse(e.snapshotAt);\n  if (previous != null && stamp < previous) return;\n  if (e.rows.length > 20000 || e.days.length > 7) return;\n  const entries = new Map(), occurrenceIds = new Set();\n  for (const item of e.rows) {\n    const key = wtr010Key(item, hub);\n    if (!key || entries.has(key) || typeof item.eligible !== \"boolean\" ||\n        typeof item.occurrenceId !== \"string\" || !item.occurrenceId.trim() ||\n        occurrenceIds.has(item.occurrenceId)) return;\n    occurrenceIds.add(item.occurrenceId);\n    entries.set(key, item);\n  }\n  wtr010.watermark.set(hub, stamp);\n  wtr010.evidence = { envelope: e, entries, resultRows: result.rows };\n}\nfunction wtr010Structural(row) {\n  return (isDestination(row) || isDrop(row)) && !wtr010Progressed(row) &&\n    row.unloadingState !== null && row.unloadingState !== undefined &&\n    String(row.unloadingState).trim() !== \"\" && Number(row.unloadingState) === 0 &&\n    Boolean(parseDate(row.estimatedArrivalAt));\n}\nfunction wtr010PendingView(now = Date.now()) {\n  const accepted = wtr010.evidence, e = accepted?.envelope;\n  const unavailable = { available: false, rows: [], byRow: new Map() };\n  if (!e || !state.auth || accepted.resultRows !== state.currentRows ||\n      e.hub !== String(state.branch).toUpperCase() || wtr010.overflow ||\n      state.msStatus !== \"synced\" || state.syncError || state.msSnapshotDatabaseDegraded ||\n      state.transportFailures || transientEmptyHoldActive || fastSnapshotRestoreInProgress ||\n      !wtr010Fresh(e.snapshotAt, now) || !wtr010Fresh(e.routeObservedAt, now) ||\n      !wtr010Fresh(e.tbrObservedAt, now)) return unavailable;\n  // Default live source window is yesterday + today + tomorrow (Bangkok),\n  // matching readMsRoutes; an unarrived trip must not disappear at midnight.\n  // Explicit date selection continues to use the planned inbound arrival day.\n  const today = bangkokDateValue(now);\n  if(!today)return unavailable;\n  const dayShift=offset=>new Date(Date.parse(today+\"T00:00:00Z\")+offset*86400000).toISOString().slice(0,10);\n  const explicit=Boolean(state.dateFrom||state.dateTo);\n  const from=explicit?(state.dateFrom||today):dayShift(-1);\n  const to=explicit?(state.dateTo||from):dayShift(1);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) return unavailable;\n  const startMs=Date.parse(from+\"T00:00:00Z\"), endMs=Date.parse(to+\"T00:00:00Z\");\n  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) ||\n      new Date(startMs).toISOString().slice(0,10)!==from || new Date(endMs).toISOString().slice(0,10)!==to ||\n      endMs-startMs>6*86400000) return unavailable;\n  for (let t = startMs, end = endMs; t <= end; t += 86400000) {\n    if (!e.days.includes(new Date(t).toISOString().slice(0,10)) || t-Date.parse(from+\"T00:00:00Z\")>6*86400000) return unavailable;\n  }\n  const keys = new Map(), proofs = new Map(), ids = new Map();\n  for (const row of state.currentRows) {\n    // IDs are counted even when the barcode is blank. A contradictory duplicate\n    // cannot be hidden by dropping the unassigned-barcode row.\n    if (!isDestination(row) && !isDrop(row)) continue;\n    const id=String(row?.id||\"\").trim();\n    if(id)ids.set(id,(ids.get(id)||0)+1);\n    const key = wtr010Key(row);\n    if (!key) continue;\n    keys.set(key,(keys.get(key)||0)+1);\n    const proof = wtr010ProofAttendance(row);\n    proofs.set(proof,(proofs.get(proof)||0)+1);\n  }\n  for (const [key,item] of accepted.entries) {\n    if (item.eligible && keys.get(key)!==1) return unavailable;\n  }\n  const rows = [], byRow = new Map();\n  for (const row of state.currentRows) {\n    if (!isDestination(row) && !isDrop(row)) continue;\n    if (wtr010Progressed(row)) continue;\n    // Owner policy: positively observed unassigned barcode is explicitly out\n    // of pending scope. Missing/malformed field stays unknown, not excluded.\n    if (wtr010ProofState(row.proofId)===\"BLANK\") continue;\n    const key = wtr010Key(row), item = accepted.entries.get(key);\n    const day = bangkokDateValue(row.estimatedArrivalAt);\n    // For nonblank Proof, missing ETA/identity/match stays unknown until\n    // an authoritative producer explicitly excludes that occurrence.\n    if (day && (day < from || day > to)) continue;\n    if (!key || !item || keys.get(key)!==1 || ids.get(String(row.id).trim())!==1 ||\n        proofs.get(wtr010ProofAttendance(row))!==1) return unavailable;\n    if (wtr010.terminal.has(key) || item.eligible === false) continue;\n    if (!wtr010Structural(row) || !day ||\n        !parseDate(item.estimatedArrivalAt) ||\n        Date.parse(item.estimatedArrivalAt) !== Date.parse(row.estimatedArrivalAt)) return unavailable;\n    if (!matchesLowerCardContext(row, day)) continue;\n    rows.push(row); byRow.set(row,item);\n  }\n  rows.sort((a,b)=>wtr010Timing(a,byRow.get(a),now).target-wtr010Timing(b,byRow.get(b),now).target ||\n    wtr010Key(a).localeCompare(wtr010Key(b)));\n  return { available: true, rows, byRow };\n}\nfunction wtr010Timing(row,item,now=Date.now()) {\n  const eta = parseDate(row.estimatedArrivalAt), o = item?.originDeparture;\n  const matched = Boolean(o?.verifiedTrip === true && o.occurrenceId === item.occurrenceId &&\n    typeof o.originHub === \"string\" && /^[A-Z0-9]+$/.test(o.originHub) && o.originHub !== state.branch &&\n    wtr010Fresh(o.observedAt,now));\n  const planned = matched ? parseDate(o.plannedAt) : null;\n  const candidateActual = matched ? parseDate(o.actualAt) : null;\n  const actual = candidateActual && candidateActual.getTime() <= Date.parse(o.observedAt) ? candidateActual : null;\n  const delay = planned && actual ? Math.max(0,Math.round((actual-planned)/60000)) : null;\n  const etaBase = eta && o?.etaBaseVerified === true && Date.parse(o.etaBaseAt) === eta.getTime();\n  const revised = etaBase && delay !== null ? new Date(eta.getTime()+delay*60000) : null;\n  const target = (revised || eta)?.getTime() ?? Infinity;\n  const overdue = now > target, minutes = Math.abs(Math.round((target-now)/60000));\n  return { planned, actual, observed:matched?parseDate(o.observedAt):null,\n    delay,revised,target,overdue,minutes,\n    status:(overdue?\"เกินเวลาคาดถึง \":\"เหลือ \")+nf.format(minutes)+\" นาที\"+(revised?\"\":\" · อิงแผนเดิม\") };\n}\nfunction wtr010SelectedItem(row) {\n  const accepted=wtr010.evidence, e=accepted?.envelope, now=Date.now();\n  return state.summary === \"not-arrived\" && wtr010RenderView?.available &&\n    accepted?.resultRows === state.currentRows && e?.hub === String(state.branch).toUpperCase() &&\n    state.auth && state.msStatus===\"synced\" && !state.msSnapshotDatabaseDegraded &&\n    !state.transportFailures && !state.syncError && !transientEmptyHoldActive &&\n    wtr010Fresh(e.snapshotAt,now) && wtr010Fresh(e.routeObservedAt,now) && wtr010Fresh(e.tbrObservedAt,now)\n    ? wtr010RenderView.byRow.get(row) : undefined;\n}\nfunction wtr010Operation(row,item) {\n  const t = wtr010Timing(row,item);\n  return '<div class=\"classic-operation operation-compact '+(isDrop(row)?\"drop\":\"destination\")+' '+(t.overdue?\"is-danger\":\"is-waiting\")+'\"><div class=\"classic-operation-center\"><span class=\"classic-status-chip\">'+(isDrop(row)?\"รอรถถึงจุดดรอป\":\"รอรถถึงคลัง\")+'</span></div>'+\n    classicOperationFacts([\n      classicOperationFact(\"คาดว่าจะถึงใหม่\",t.revised?shortDateTime(t.revised):\"ยังประเมินไม่ได้\",true),\n      classicOperationFact(\"ออกต้นทางช้า\",t.delay===null?\"-\":nf.format(t.delay)+\" นาที\"),\n      classicOperationFact(\"ตรวจข้อมูลต้นทาง\",shortDateTime(t.observed))\n    ])+classicOperationSummary(\"สถานะ\",t.status,t.overdue?\"danger\":\"safe\")+'</div>';\n}\nfunction wtr010Schedule(row, original) {\n  const item = wtr010SelectedItem(row);\n  if (!item) return original;\n  const t = wtr010Timing(row,item);\n  const originRow={...row,estimatedDepartureAt:t.planned,actualDepartureAt:t.actual};\n  let departure=scheduleSection(originRow,\"departure\").replace(\">ปล่อยรถ</div>\",\">ปล่อยรถ (ต้นทาง)</div>\");\n  if (!t.actual) {\n    const overdue=t.planned?Math.floor((Date.now()-t.planned)/60000):null;\n    const label=overdue!=null&&overdue>0?\"เกินกำหนดปล่อย \"+nf.format(overdue)+\" นาที\":\"ยังไม่พบเวลาปล่อยจริง\";\n    departure=departure.replace(/<small class=\"timing-chip [^\"]*\">[^<]*<\\/small>/,'<small class=\"timing-chip '+(overdue>0?\"late\":\"pending\")+'\">'+esc(label)+'</small>');\n  } else if(t.delay>0) {\n    departure=departure.replace(/<small class=\"timing-chip [^\"]*\">[^<]*<\\/small>/,'<small class=\"timing-chip late\">ออกต้นทางช้า '+nf.format(t.delay)+' นาที</small>');\n  }\n  return departure+original;\n}\nfunction wtr010Count(view=wtr010PendingView()) { return view.available?nf.format(view.rows.length):\"—\"; }\nfunction wtr010Metric(v=wtr010PendingView()) {\n  const count=el(\"metric-wtr010-pending\"), node=count?.closest(\".metric-card\");\n  if (!node) return;\n  count.textContent=wtr010Count(v);\n  node.querySelector(\"small\").textContent=v.available?\"เที่ยวขาเข้าที่ยังไม่ถึง\":\"รอยืนยันข้อมูล KIT/TBR\";\n  node.setAttribute(\"aria-pressed\",String(state.summary===\"not-arrived\"));\n  // Diagnostic tooltip only: no new visible labels, no eligibility from diagnostics.\n  const d=wtr010.sourceDiagnostic, now=Date.now();\n  const messages={\n    ROUTE_NOT_ACCEPTED:\"ยังไม่มีรอบข้อมูล Route ที่รับรองแล้ว\",\n    ROUTE_PAGES_INCOMPLETE:\"ยังยืนยันความครบถ้วนของหน้า Route ไม่ได้\",\n    ROUTE_OBSERVATION_STALE:\"ข้อมูล Route เก่า\",\n    TBR_ACTIVE_PAGE_UNAVAILABLE:\"ยังไม่มีรอบอ่าน TBR ที่ตรวจสอบได้\",\n    TBR_ACTIVE_PAGE_STALE:\"ข้อมูล TBR เก่า\",\n    TBR_OCCURRENCE_AMBIGUOUS:\"ยังยืนยันเที่ยวรถกับ TBR ไม่ได้\",\n    TBR_MISSING_UNCONFIRMED:\"ไม่พบเวลา TBR แต่ยังยืนยันว่ารถไม่ถึงไม่ได้\",\n    TBR_NEGATIVE_AUTHORITY_UNVERIFIED:\"ยังไม่มีหลักฐานยืนยันจากต้นทางว่ารถยังไม่ถึง\"\n  };\n  let reason=d?.reasonCode;\n  if(d?.route?.accepted&&d.route.enumerationComplete&&(!wtr010Fresh(d.route.observedAt,now)||!wtr010Fresh(d.route.lastPageAt,now)))reason=\"ROUTE_OBSERVATION_STALE\";\n  else if(d?.tbr&&!wtr010Fresh(d.tbr.observedAt,now))reason=\"TBR_ACTIVE_PAGE_STALE\";\n  node.title=v.available?\"\":(state.auth&&!state.syncError&&!state.transportFailures&&d?.hub===String(state.branch).toUpperCase()&&\n    wtr010Fresh(d.snapshotAt,now)?(messages[reason]||\"รอยืนยันข้อมูล KIT/TBR\"):\"รอยืนยันข้อมูล KIT/TBR\");\n}\nfunction wtr010Select() {\n  // Selection only; other filters, old summary behavior and history datasets stay intact.\n  state.summary=\"not-arrived\";\n  state.archiveView=false;\n  render();\n}\nfunction wtr010Export(row,item,now) {\n  const t=wtr010Timing(row,item,now);\n  return {...exportRow(row),\n    \"คาดว่าจะถึงใหม่\": t.revised?exportThaiDate(t.revised):\"\",\n    \"กำหนดออกจากต้นทาง\":t.planned?exportThaiDate(t.planned):\"\",\n    \"ออกจริงจากต้นทาง\":t.actual?exportThaiDate(t.actual):\"\",\n    \"ออกต้นทางช้า (นาที)\":t.delay??\"\",\n    \"ตรวจข้อมูลต้นทาง\":t.observed?exportThaiDate(t.observed):\"\",\n    \"สถานะรถยังไม่ถึง\":t.status};\n}\n\nfunction metrics(pendingView = wtr010PendingView()) {\n  wtr010Metric(pendingView);\n"
+          "after": "// WTR-010 LOCAL CANDIDATE. The pinned transport does NOT yet publish this\n// evidence envelope. Missing/unqualified evidence must never appear as zero.\n// No provider query, persistence, cancellation, or new polling.\nconst wtr010 = { evidence: null, sourceDiagnostic:null, watermark: new Map(), liveWatermark: new Map(), terminal: new Set(), overflow: false };\nconst WTR010_LIMIT = 16000;\nlet wtr010RenderView = null;\nfunction wtr010Fresh(stamp, now) {\n  const d = parseDate(stamp);\n  return Boolean(d && Number.isFinite(now) && d.getTime() <= now && now - d.getTime() <= WTR010_LIMIT);\n}\n// Proof identity is scoped to this card. Do not replace or mutate original displayed proof text.\nfunction wtr010ProofState(value) {\n  if(typeof value!==\"string\")return \"INVALID\";\n  if(!value.trim())return \"BLANK\";\n  if(/^[-—]+$|^(null|undefined)$/i.test(value.trim()))return \"INVALID\";\n  return \"PRESENT\";\n}\nfunction wtr010NormalizedProof(value) {\n  return wtr010ProofState(value)===\"PRESENT\"?value.trim().toUpperCase().replace(/\\s+/g,\"\"):\"\";\n}\nfunction wtr010ProofAttendance(row) {\n  return JSON.stringify([wtr010NormalizedProof(row?.proofId),normalizeAttendance(row?.attendanceType)]);\n}\nfunction wtr010Key(row, hub = state.branch) {\n  const id = String(row?.id || \"\").trim(), proof = wtr010NormalizedProof(row?.proofId);\n  const attendance = normalizeAttendance(row?.attendanceType);\n  const branch = String(hub || \"\").trim().toUpperCase();\n  if (!id || !proof || !branch || id.startsWith(\"TBR:\") ||\n      (row?.hub && String(row.hub).toUpperCase() !== branch) ||\n      ![\"ปลายทาง\", \"จุดดรอป\"].includes(attendance)) return \"\";\n  return JSON.stringify([branch,id,proof,attendance]);\n}\nfunction wtr010Progressed(row) {\n  const q = queueInfo(row);\n  return Boolean(queueAdmissionArrival(row) || q.cancelled || q.done || q.started ||\n    parseDate(row.actualDepartureAt) || parseDate(row.scheduleUnloadingCompletedAt) ||\n    parseDate(row.unloadingStartedAt) || parseDate(row.unloadingStartedObservedAt) ||\n    parseDate(row.unloadingCompletedAt) || [1,2].includes(Number(row.unloadingState)) ||\n    inboundOperationalStage(row) !== \"none\");\n}\nfunction wtr010Reset() {\n  wtr010.evidence = null;\n  wtr010.sourceDiagnostic=null;\n  wtr010RenderView = null;\n  wtr010.watermark.clear();\n  wtr010.liveWatermark.clear();\n  wtr010.terminal.clear();\n  wtr010.overflow = false;\n}\n// WTR-010 ingress guard: only new bridge/envelope-bearing transport is rejected\n// here; the legacy unmarked response behavior is not changed. Record the\n// accepted healthy live Route snapshot time per HUB even without pending proof.\n// This is a session-local chronology guard, not an upstream sequence/receipt.\nfunction wtr010Marked(result) {\n  return Boolean(result && (Object.prototype.hasOwnProperty.call(result,\"wtr010PendingEvidence\") ||\n    Object.prototype.hasOwnProperty.call(result,\"wtr010SourceEvidence\")));\n}\nfunction wtr010IngressReject(result) {\n  if (!wtr010Marked(result)) return false;\n  const hub=typeof result.branch===\"string\" ? result.branch : \"\",\n    selected=typeof state.branch===\"string\" ? state.branch.trim().toUpperCase() : \"\";\n  if (!state.auth || !hub || hub!==selected) return true;\n  if (result.lastSync!=null && typeof result.lastSync!==\"string\") return true;\n  const stamp=typeof result.lastSync===\"string\" ? Date.parse(result.lastSync) : NaN,\n    previous=wtr010.liveWatermark.get(hub);\n  if (result.msStatus===\"synced\" && !result.syncError && Array.isArray(result.rows) &&\n      (!Number.isFinite(stamp) || stamp>Date.now())) return true;\n  return Number.isFinite(stamp) && previous!=null && stamp<previous;\n}\nfunction wtr010RefreshAfterReject() {\n  // Do not acknowledge or replace data; immediately hide an expired pending\n  // display rather than wait for the existing 10-second freshness tick.\n  if (state.auth && wtr010RenderView?.available && !wtr010PendingView().available) render();\n}\nfunction wtr010RememberLive(result, now=Date.now()) {\n  const hub=typeof result?.branch===\"string\" ? result.branch.trim().toUpperCase() : \"\",\n    stamp=typeof result?.lastSync===\"string\" ? Date.parse(result.lastSync) : NaN;\n  if (fastSnapshotRestoreInProgress || transientEmptyHoldActive || !state.auth ||\n      !Array.isArray(result?.rows) || result.msStatus!==\"synced\" || result.syncError ||\n      state.msSnapshotDatabaseDegraded || !hub ||\n      hub!==(typeof state.branch===\"string\" ? state.branch.trim().toUpperCase() : \"\") ||\n      !Number.isFinite(stamp) || stamp>now) return;\n  const previous=wtr010.liveWatermark.get(hub);\n  if (previous==null && wtr010.liveWatermark.size>=256) {\n    wtr010.overflow=true;\n    wtr010.evidence=null;\n    return;\n  }\n  if (previous==null || stamp>previous) wtr010.liveWatermark.set(hub,stamp);\n}\nfunction wtr010Accept(result, now = Date.now()) {\n  wtr010.evidence = null;\n  wtr010.sourceDiagnostic=null;\n  const hub = String(state.branch || \"\").toUpperCase();\n  const diagnostic=result?.wtr010SourceEvidence;\n  if(!fastSnapshotRestoreInProgress&&!transientEmptyHoldActive&&state.auth&&\n      !state.msSnapshotDatabaseDegraded&&result?.msStatus===\"synced\"&&!result.syncError&&\n      Array.isArray(result?.rows)&&(!result.branch||String(result.branch).toUpperCase()===hub)&&\n      diagnostic?.version===1&&diagnostic.hub===hub&&\n      Date.parse(diagnostic.snapshotAt)===Date.parse(result.lastSync)&&\n      wtr010Fresh(diagnostic.snapshotAt,now)&&diagnostic.pendingAvailable===false)\n    wtr010.sourceDiagnostic=diagnostic;\n  if (!Array.isArray(result?.rows) || (result.branch && String(result.branch).toUpperCase() !== hub)) return;\n  for (const row of result.rows) {\n    const key = wtr010Key(row, hub);\n    if (key && wtr010Progressed(row)) {\n      if (wtr010.terminal.size >= 20000 && !wtr010.terminal.has(key)) wtr010.overflow = true;\n      else wtr010.terminal.add(key);\n    }\n  }\n  // A transport acknowledgement and the old msStatus alone do not prove TBR coverage.\n  const observation=wtr010.sourceDiagnostic?.operationalPending;\n  const partial=Boolean(!result.wtr010PendingEvidence&&observation?.authority===\"OBSERVED_MATCHED_OCCURRENCES\"&&\n    observation.scopeComplete===false);\n  const e = partial?observation:result.wtr010PendingEvidence;\n  if (fastSnapshotRestoreInProgress || transientEmptyHoldActive || !state.auth ||\n      state.msSnapshotDatabaseDegraded || wtr010.overflow ||\n      result.msStatus !== \"synced\" || result.syncError ||\n      !e || e.version !== 1 || e.hub !== hub || (!partial&&(e.scopeComplete !== true ||\n      e.routeComplete !== true || e.tbrComplete !== true)) ||\n      !wtr010Fresh(e.routeObservedAt, now) || !wtr010Fresh(e.tbrObservedAt, now) ||\n      !wtr010Fresh(e.snapshotAt, now) || Date.parse(e.snapshotAt) !== Date.parse(result.lastSync) ||\n      (!partial&&!Array.isArray(e.days)) || !Array.isArray(e.rows)) return;\n  const previous = wtr010.watermark.get(hub), stamp = Date.parse(e.snapshotAt);\n  if (previous != null && stamp < previous) return;\n  if (e.rows.length > (partial?100:20000) || (!partial&&e.days.length > 7)) return;\n  const entries = new Map(), occurrenceIds = new Set();\n  for (const item of e.rows) {\n    const key = wtr010Key(item, hub);\n    if (!key || entries.has(key) || typeof item.eligible !== \"boolean\" ||\n        typeof item.occurrenceId !== \"string\" || !item.occurrenceId.trim() ||\n        occurrenceIds.has(item.occurrenceId)) return;\n    occurrenceIds.add(item.occurrenceId);\n    entries.set(key, item);\n  }\n  wtr010.watermark.set(hub, stamp);\n  wtr010.evidence = { envelope: e, entries, resultRows: result.rows, partial };\n}\nfunction wtr010Structural(row) {\n  return (isDestination(row) || isDrop(row)) && !wtr010Progressed(row) &&\n    row.unloadingState !== null && row.unloadingState !== undefined &&\n    String(row.unloadingState).trim() !== \"\" && Number(row.unloadingState) === 0 &&\n    Boolean(parseDate(row.estimatedArrivalAt));\n}\nfunction wtr010PendingView(now = Date.now()) {\n  const accepted = wtr010.evidence, e = accepted?.envelope;\n  const unavailable = { available: false, rows: [], byRow: new Map() };\n  const partial=accepted?.partial===true;\n  if (!e || !state.auth || accepted.resultRows !== state.currentRows ||\n      e.hub !== String(state.branch).toUpperCase() || wtr010.overflow ||\n      state.msStatus !== \"synced\" || state.syncError || state.msSnapshotDatabaseDegraded ||\n      state.transportFailures || transientEmptyHoldActive || fastSnapshotRestoreInProgress ||\n      !wtr010Fresh(e.snapshotAt, now) || !wtr010Fresh(e.routeObservedAt, now) ||\n      !wtr010Fresh(e.tbrObservedAt, now)) return unavailable;\n  // Default live source window is yesterday + today + tomorrow (Bangkok),\n  // matching readMsRoutes; an unarrived trip must not disappear at midnight.\n  // Explicit date selection continues to use the planned inbound arrival day.\n  const today = bangkokDateValue(now);\n  if(!today)return unavailable;\n  const dayShift=offset=>new Date(Date.parse(today+\"T00:00:00Z\")+offset*86400000).toISOString().slice(0,10);\n  const explicit=Boolean(state.dateFrom||state.dateTo);\n  const from=explicit?(state.dateFrom||today):dayShift(-1);\n  const to=explicit?(state.dateTo||from):dayShift(1);\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(from) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(to) || from > to) return unavailable;\n  const startMs=Date.parse(from+\"T00:00:00Z\"), endMs=Date.parse(to+\"T00:00:00Z\");\n  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) ||\n      new Date(startMs).toISOString().slice(0,10)!==from || new Date(endMs).toISOString().slice(0,10)!==to ||\n      endMs-startMs>6*86400000) return unavailable;\n  for (let t = startMs, end = endMs; !partial&&t <= end; t += 86400000) {\n    if (!e.days.includes(new Date(t).toISOString().slice(0,10)) || t-Date.parse(from+\"T00:00:00Z\")>6*86400000) return unavailable;\n  }\n  const keys = new Map(), proofs = new Map(), ids = new Map();\n  for (const row of state.currentRows) {\n    // IDs are counted even when the barcode is blank. A contradictory duplicate\n    // cannot be hidden by dropping the unassigned-barcode row.\n    if (!isDestination(row) && !isDrop(row)) continue;\n    const id=String(row?.id||\"\").trim();\n    if(id)ids.set(id,(ids.get(id)||0)+1);\n    const key = wtr010Key(row);\n    if (!key) continue;\n    keys.set(key,(keys.get(key)||0)+1);\n    const proof = wtr010ProofAttendance(row);\n    proofs.set(proof,(proofs.get(proof)||0)+1);\n  }\n  for (const [key,item] of accepted.entries) {\n    if (item.eligible && keys.get(key)!==1 && !partial) return unavailable;\n  }\n  const rows = [], byRow = new Map();\n  for (const row of state.currentRows) {\n    if (!isDestination(row) && !isDrop(row)) continue;\n    if (wtr010Progressed(row)) continue;\n    // Owner policy: positively observed unassigned barcode is explicitly out\n    // of pending scope. Missing/malformed field stays unknown, not excluded.\n    if (wtr010ProofState(row.proofId)===\"BLANK\") continue;\n    const key = wtr010Key(row), item = accepted.entries.get(key);\n    const day = bangkokDateValue(row.estimatedArrivalAt);\n    // For nonblank Proof, missing ETA/identity/match stays unknown until\n    // an authoritative producer explicitly excludes that occurrence.\n    if (day && (day < from || day > to)) continue;\n    if (!key || !item || keys.get(key)!==1 || ids.get(String(row.id).trim())!==1 ||\n        proofs.get(wtr010ProofAttendance(row))!==1) { if(partial)continue; return unavailable; }\n    if(partial&&parseDate(row.scheduleKitArrivalAt))continue;\n    if (wtr010.terminal.has(key) || item.eligible === false) continue;\n    if (!wtr010Structural(row) || !day ||\n        !parseDate(item.estimatedArrivalAt) ||\n        Date.parse(item.estimatedArrivalAt) !== Date.parse(row.estimatedArrivalAt)) { if(partial)continue; return unavailable; }\n    if (!matchesLowerCardContext(row, day)) continue;\n    rows.push(row); byRow.set(row,item);\n  }\n  rows.sort((a,b)=>wtr010Timing(a,byRow.get(a),now).target-wtr010Timing(b,byRow.get(b),now).target ||\n    wtr010Key(a).localeCompare(wtr010Key(b)));\n  return { available: !partial||rows.length>0, partial, rows, byRow };\n}\nfunction wtr010Timing(row,item,now=Date.now()) {\n  const eta = parseDate(row.estimatedArrivalAt), o = item?.originDeparture;\n  const matched = Boolean(o?.verifiedTrip === true && o.occurrenceId === item.occurrenceId &&\n    typeof o.originHub === \"string\" && /^[A-Z0-9]+$/.test(o.originHub) && o.originHub !== state.branch &&\n    wtr010Fresh(o.observedAt,now));\n  const planned = matched ? parseDate(o.plannedAt) : null;\n  const candidateActual = matched ? parseDate(o.actualAt) : null;\n  const actual = candidateActual && candidateActual.getTime() <= Date.parse(o.observedAt) ? candidateActual : null;\n  const delay = planned && actual ? Math.max(0,Math.round((actual-planned)/60000)) : null;\n  const etaBase = eta && o?.etaBaseVerified === true && Date.parse(o.etaBaseAt) === eta.getTime();\n  const revised = etaBase && delay !== null ? new Date(eta.getTime()+delay*60000) : null;\n  const target = (revised || eta)?.getTime() ?? Infinity;\n  const overdue = now > target, minutes = Math.abs(Math.round((target-now)/60000));\n  return { planned, actual, observed:matched?parseDate(o.observedAt):null,\n    delay,revised,target,overdue,minutes,\n    status:(overdue?\"เกินเวลาคาดถึง \":\"เหลือ \")+nf.format(minutes)+\" นาที\"+(revised?\"\":\" · อิงแผนเดิม\") };\n}\nfunction wtr010SelectedItem(row) {\n  const accepted=wtr010.evidence, e=accepted?.envelope, now=Date.now();\n  return state.summary === \"not-arrived\" && wtr010RenderView?.available &&\n    accepted?.resultRows === state.currentRows && e?.hub === String(state.branch).toUpperCase() &&\n    state.auth && state.msStatus===\"synced\" && !state.msSnapshotDatabaseDegraded &&\n    !state.transportFailures && !state.syncError && !transientEmptyHoldActive &&\n    wtr010Fresh(e.snapshotAt,now) && wtr010Fresh(e.routeObservedAt,now) && wtr010Fresh(e.tbrObservedAt,now)\n    ? wtr010RenderView.byRow.get(row) : undefined;\n}\nfunction wtr010Operation(row,item) {\n  const t = wtr010Timing(row,item);\n  return '<div class=\"classic-operation operation-compact '+(isDrop(row)?\"drop\":\"destination\")+' '+(t.overdue?\"is-danger\":\"is-waiting\")+'\"><div class=\"classic-operation-center\"><span class=\"classic-status-chip\">'+(isDrop(row)?\"รอรถถึงจุดดรอป\":\"รอรถถึงคลัง\")+'</span></div>'+\n    classicOperationFacts([\n      classicOperationFact(\"คาดว่าจะถึงใหม่\",t.revised?shortDateTime(t.revised):\"ยังประเมินไม่ได้\",true),\n      classicOperationFact(\"ออกต้นทางช้า\",t.delay===null?\"-\":nf.format(t.delay)+\" นาที\"),\n      classicOperationFact(\"ตรวจข้อมูลต้นทาง\",shortDateTime(t.observed))\n    ])+classicOperationSummary(\"สถานะ\",t.status,t.overdue?\"danger\":\"safe\")+'</div>';\n}\nfunction wtr010Schedule(row, original) {\n  const item = wtr010SelectedItem(row);\n  if (!item) return original;\n  const t = wtr010Timing(row,item);\n  const originRow={...row,estimatedDepartureAt:t.planned,actualDepartureAt:t.actual};\n  let departure=scheduleSection(originRow,\"departure\").replace(\">ปล่อยรถ</div>\",\">ปล่อยรถ (ต้นทาง)</div>\");\n  if (!t.actual) {\n    const overdue=t.planned?Math.floor((Date.now()-t.planned)/60000):null;\n    const label=overdue!=null&&overdue>0?\"เกินกำหนดปล่อย \"+nf.format(overdue)+\" นาที\":\"ยังไม่พบเวลาปล่อยจริง\";\n    departure=departure.replace(/<small class=\"timing-chip [^\"]*\">[^<]*<\\/small>/,'<small class=\"timing-chip '+(overdue>0?\"late\":\"pending\")+'\">'+esc(label)+'</small>');\n  } else if(t.delay>0) {\n    departure=departure.replace(/<small class=\"timing-chip [^\"]*\">[^<]*<\\/small>/,'<small class=\"timing-chip late\">ออกต้นทางช้า '+nf.format(t.delay)+' นาที</small>');\n  }\n  return departure+original;\n}\nfunction wtr010Count(view=wtr010PendingView()) { return view.available?nf.format(view.rows.length)+(view.partial?\"+\":\"\"):\"—\"; }\nfunction wtr010Metric(v=wtr010PendingView()) {\n  const count=el(\"metric-wtr010-pending\"), node=count?.closest(\".metric-card\");\n  if (!node) return;\n  count.textContent=wtr010Count(v);\n  node.querySelector(\"small\").textContent=v.available?(v.partial?\"ยืนยันแล้ว · ยังตรวจไม่ครบ\":\"เที่ยวขาเข้าที่ยังไม่ถึง\"):\"รอยืนยันข้อมูล KIT/TBR\";\n  node.setAttribute(\"aria-pressed\",String(state.summary===\"not-arrived\"));\n  // Diagnostic tooltip only: no new visible labels, no eligibility from diagnostics.\n  const d=wtr010.sourceDiagnostic, now=Date.now();\n  const messages={\n    ROUTE_NOT_ACCEPTED:\"ยังไม่มีรอบข้อมูล Route ที่รับรองแล้ว\",\n    ROUTE_PAGES_INCOMPLETE:\"ยังยืนยันความครบถ้วนของหน้า Route ไม่ได้\",\n    ROUTE_OBSERVATION_STALE:\"ข้อมูล Route เก่า\",\n    TBR_ACTIVE_PAGE_UNAVAILABLE:\"ยังไม่มีรอบอ่าน TBR ที่ตรวจสอบได้\",\n    TBR_ACTIVE_PAGE_STALE:\"ข้อมูล TBR เก่า\",\n    TBR_OCCURRENCE_AMBIGUOUS:\"ยังยืนยันเที่ยวรถกับ TBR ไม่ได้\",\n    TBR_MISSING_UNCONFIRMED:\"ไม่พบเวลา TBR แต่ยังยืนยันว่ารถไม่ถึงไม่ได้\",\n    TBR_NEGATIVE_AUTHORITY_UNVERIFIED:\"ยังไม่มีหลักฐานยืนยันจากต้นทางว่ารถยังไม่ถึง\"\n  };\n  let reason=d?.reasonCode;\n  if(d?.route?.accepted&&d.route.enumerationComplete&&(!wtr010Fresh(d.route.observedAt,now)||!wtr010Fresh(d.route.lastPageAt,now)))reason=\"ROUTE_OBSERVATION_STALE\";\n  else if(d?.tbr&&!wtr010Fresh(d.tbr.observedAt,now))reason=\"TBR_ACTIVE_PAGE_STALE\";\n  node.title=v.available?(v.partial?\"แสดงเฉพาะเที่ยวที่จับคู่ Route และ KIT/TBR ได้แล้ว ไม่ใช่ยอดทั้งหมด\":\"\"):(state.auth&&!state.syncError&&!state.transportFailures&&d?.hub===String(state.branch).toUpperCase()&&\n    wtr010Fresh(d.snapshotAt,now)?(messages[reason]||\"รอยืนยันข้อมูล KIT/TBR\"):\"รอยืนยันข้อมูล KIT/TBR\");\n}\nfunction wtr010Select() {\n  // Selection only; other filters, old summary behavior and history datasets stay intact.\n  state.summary=\"not-arrived\";\n  state.archiveView=false;\n  render();\n}\nfunction wtr010Export(row,item,now) {\n  const t=wtr010Timing(row,item,now);\n  return {...exportRow(row),\n    \"คาดว่าจะถึงใหม่\": t.revised?exportThaiDate(t.revised):\"\",\n    \"กำหนดออกจากต้นทาง\":t.planned?exportThaiDate(t.planned):\"\",\n    \"ออกจริงจากต้นทาง\":t.actual?exportThaiDate(t.actual):\"\",\n    \"ออกต้นทางช้า (นาที)\":t.delay??\"\",\n    \"ตรวจข้อมูลต้นทาง\":t.observed?exportThaiDate(t.observed):\"\",\n    \"สถานะรถยังไม่ถึง\":t.status};\n}\n\nfunction metrics(pendingView = wtr010PendingView()) {\n  wtr010Metric(pendingView);\n"
         },
         {
           "start": 153145,

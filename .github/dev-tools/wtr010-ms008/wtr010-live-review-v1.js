@@ -30,6 +30,7 @@ export function wtr010ProjectRoute(raw,mapRow) {
     actualArrivalAt:routeTime(raw,"actual_end_time",m.actualArrivalAt),
     actualDepartureAt:routeTime(raw,"actual_start_time",m.actualDepartureAt),
     sourceCarState:typeof raw.car_state==="number"?raw.car_state:undefined,
+    proofState:typeof raw.proof_state==="number"?raw.proof_state:undefined,
     unloadingState:typeof raw.unloading_state==="number"?raw.unloading_state:undefined,
     vehicleStatus:safeText(m.vehicleStatus)};
 }

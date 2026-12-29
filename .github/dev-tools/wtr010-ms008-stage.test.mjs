@@ -88,3 +88,53 @@ test('mismatched new module source aborts before any output write',async t=>{
  const m=await import(pathToFileURL(path.join(stageDir,'patch-wtr010-ms008-stage.mjs')).href);
  unchangedAfterRejected(f,()=>m.applyWtr010Stage(f.a,f.r),/OUTPUT_PIN/);
 });
+
+// MS010: exact staged operational observation regression; no provider calls.
+import vm from 'node:vm';
+{
+const root=path.join(expected,'.dev-runtime/src');
+const load=async n=>import(pathToFileURL(path.join(root,n)).href);
+const {wtr010ProjectRoute,wtr010ProjectBus}=await load('wtr010-live-review-v1.js');
+const {wtr010RouteCoverage,wtr010PageMeta,wtr010BusPage,wtr010BuildSourceEvidence,wtr010PublicSourceEvidence,wtr010MergeSourceEvidence}=await load('wtr010-source-evidence-v1.js');
+const {extractBusTbrAtV28}=await load('bus-time-hot-lane-v14.js');
+const {msDate}=await load('index.js');
+const source=fs.readFileSync(path.join(root,'index.js'),'utf8');
+const map=vm.runInNewContext(source.slice(source.indexOf('function mapMsRow('),source.indexOf('export function msDate('))+'\nmapMsRow',{msDate});
+const frontend=fs.readFileSync(path.join(expected,'.dev-assets/ms.js'),'utf8');
+const meta=(page,total,rawItems,observedAt)=>wtr010PageMeta({page,total,rawItems,responsePage:page,responseSize:100,observedAt});
+const at=Date.parse('2026-12-30T01:00:00+07:00'), hub='NE1';
+const make=(r,b,{routeTime=at,busTime=at,now=at,accepted=true,current,ambiguousKeys}={})=>{
+  const pages=[];for(let i=0;i<Math.max(1,Math.ceil(r.length/100));i++)pages.push(meta(i+1,r.length,r.slice(i*100,i*100+100),routeTime));
+  const coverage=wtr010RouteCoverage({pages,rows:r,start:at-86400000,end:at+86400000,projectRoute:map});
+  const bus=new Map();bus.ambiguousKeys=ambiguousKeys||new Set();
+  bus.wtr010ActivePage=wtr010BusPage({hub,day:'2026-12-30',lane:'HOT',meta:meta(1,b.length,b,busTime),
+    exactRows:b.map(x=>wtr010ProjectBus(x,{msDate,extractTbr:extractBusTbrAtV28,hub})),observations:[]});
+  const result={status:'synced',syncedAt:new Date(now).toISOString(),rows:current||r.map(map)};
+  result.wtr010SourceEvidence=wtr010BuildSourceEvidence({hub,result,routeCoverage:coverage,routeAccepted:accepted,bus,now});
+  return {result,bus,public:wtr010PublicSourceEvidence(hub,result,now),now};
+};
+const raw=(id='1',proof='PROOF-1',proofState=3,eta='2026-12-30 01:00:00')=>({id,proof_id:proof,proof_state:proofState,line_name:'QA-CROSS-DAY',type_text:'ปลายทาง',estimate_end_time:eta,actual_end_time:null,actual_start_time:null,car_state:3,car_state_text:'ยังมาไม่ถึง',unloading_state:0});
+const fields=(...v)=>v.map(value=>({value}));
+const br=(proof='PROOF-1',eta='2026-12-30 01:00:00')=>({proof_id:fields(proof),line_info:fields('QA-CROSS-DAY'),next_store_info:fields('NE1','ปลายทาง','-','P:'+eta,'A:-'),kit_arrive_time:fields('-'),fleet_sign_info:fields('TBR: -')});
+const observed=x=>x.public?.operationalPending;
+test('exact active Proof row is shown without total authority',()=>{let x=make([raw()],[br()]);assert.equal(observed(x).rows.length,1);assert.equal(observed(x).scopeComplete,false);assert.equal(x.public.publicationGate.canPublish,false);assert.equal(x.public.pendingAvailable,false);});
+test('unassigned / unopened / cancelled / completed / cancellation pending / unknown proof excluded',()=>{for(const p of [1,4,5,6,undefined,9])assert.equal(observed(make([raw('1','PROOF-1',p===undefined?9:p)],[br()])).rows.length,0);assert.equal(observed(make([raw('1','',3)],[br()])).rows.length,0)});
+test('positive KIT, TBR, route, schedule unloading, cancelled each veto',()=>{for(const patch of [{actualArrivalAt:new Date(at).toISOString()},{scheduleKitArrivalAt:new Date(at).toISOString()},{scheduleTbrArrivalAt:new Date(at).toISOString()},{queueCancelledAt:'yes'},{unloadingState:1},{scheduleUnloadingStartedAt:new Date(at).toISOString()}])assert.equal(observed(make([raw()],[br()],{current:[{...map(raw()),...patch}]})).rows.length,0)});
+test('missing bus field and unmatched Proof do not become pending',()=>{const b=br();delete b.kit_arrive_time;assert.equal(observed(make([raw()],[b])).rows.length,0);assert.equal(observed(make([raw()],[br('OTHER')])).rows.length,0)});
+test('duplicate bus / route / proof, ambiguous cache blocked',()=>{assert.equal(observed(make([raw()],[br(),br()])).rows.length,0);assert.equal(observed(make([raw(),raw('2')],[br()])).rows.length,0);assert.equal(observed(make([raw()],[br()],{ambiguousKeys:new Set(['P:PROOF-1|A:ปลายทาง'])})).rows.length,0)});
+test('same proof wrong ETA/day or changed route name fails',()=>{assert.equal(observed(make([raw()],[br('PROOF-1','2026-12-29 01:00:00')])).rows.length,0);const b=br();b.line_info=fields('OTHER');assert.equal(observed(make([raw()],[b])).rows.length,0)});
+test('freshness and failed route gate remain',()=>{assert.equal(observed(make([raw()],[br()],{routeTime:at-16001})),null);assert.equal(observed(make([raw()],[br()],{busTime:at-16001})),null);assert.equal(observed(make([raw()],[br()],{accepted:false})),null)});
+test('public projection rechecks current identities and positive progress',()=>{const x=make([raw()],[br()]);x.result.rows[0].actualArrivalAt=new Date(at).toISOString();assert.equal(wtr010PublicSourceEvidence(hub,x.result,at).operationalPending,null)});
+test('optional merge cannot resurrect arrival or cross-snapshot',()=>{const x=make([raw()],[br()]);const out={...x.result,rows:[{...x.result.rows[0],scheduleTbrArrivalAt:new Date(at).toISOString()}]};const next=wtr010MergeSourceEvidence(hub,x.result,out,x.bus,at);assert.equal(next.operationalPending.rows.length,0);const shifted={...out,syncedAt:new Date(at+1000).toISOString()};assert.equal(wtr010MergeSourceEvidence(hub,x.result,shifted,x.bus,at+1000).operationalPending,null)});
+function browser(x,now=at){
+ const storage={getItem:()=>null,setItem(){},removeItem(){}};
+ const doc={createElement(){return {}},head:{append(){},appendChild(){}},body:{append(){},appendChild(){}},addEventListener(){},getElementById(){return null},querySelector(){return null},querySelectorAll(){return []},documentElement:{classList:{toggle(){}}}};
+ const ctx=vm.createContext({console,document:doc,window:{addEventListener(){},location:{search:'',href:'https://offline.invalid'}},location:{search:'',hash:'',href:'https://offline.invalid'},localStorage:storage,sessionStorage:storage,URL,URLSearchParams,TextEncoder,TextDecoder,AbortController,performance,setTimeout(){},clearTimeout(){},setInterval(){},clearInterval(){},navigator:{},requestAnimationFrame(){},crypto:globalThis.crypto,Blob,fetch:()=>{throw Error('NETWORK_FORBIDDEN')}});
+ vm.runInContext(frontend,ctx);ctx.payload={branch:hub,msStatus:'synced',rows:x.result.rows,lastSync:x.result.syncedAt,wtr010SourceEvidence:x.public};ctx.qaNow=now;
+ const result=vm.runInContext(`state.auth={};state.branch="NE1";state.currentRows=payload.rows;state.rows=payload.rows;state.msStatus="synced";state.syncError="";state.msSnapshotDatabaseDegraded=false;state.transportFailures=0;state.dateFrom="";state.dateTo="";state.summary="not-arrived";wtr010Accept(payload,qaNow);wtr010PendingView(qaNow)`,ctx);
+ return {ctx,result,count:vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',ctx)};
+}
+test('real frontend partial view shows rows and lower-bound count; stale and positive guard',()=>{const x=make([raw(),raw('2','OTHER')],[br()]);const a=browser(x);assert.equal(a.result.rows.length,1);assert.equal(a.count,'1+');assert.equal(a.result.partial,true);assert.equal(vm.runInContext('wtr010PendingView(qaNow+16001).available',a.ctx),false)});
+test('real frontend no verified rows never displays 0',()=>{const a=browser(make([raw()],[br('OTHER')]));assert.equal(a.count,'—');assert.equal(a.result.rows.length,0)});
+
+}

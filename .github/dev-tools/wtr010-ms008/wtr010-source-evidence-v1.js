@@ -1,6 +1,6 @@
 // WTR-010 DEV local candidate: passive observation, not an arrival authority.
 // No fetch, DB, timers, auth, or provider configuration in this module.
-import {wtr010ProofState,wtr010NormalizeProof} from "./wtr010-proof-gate-v1.js";
+import {wtr010ReviewCapture,wtr010ProofState,wtr010NormalizeProof} from "./wtr010-proof-gate-v1.js";
 import {wtr010ProjectRoute,wtr010ExactReview,wtr010PublicReview,wtr010PublicationPreflight} from "./wtr010-live-review-v1.js";
 // Raw Route observations are process-local, never serialized to cache or browser.
 const exactRouteObservations=new WeakMap();
@@ -107,7 +107,7 @@ function keyFor(row) {
   return p&&a?("P:"+p+"|A:"+a):"";
 }
 export function wtr010PositiveProgress(row) {
-  return Boolean(hasDate(row?.actualArrivalAt)||hasDate(row?.scheduleTbrArrivalAt)||
+  return Boolean(hasDate(row?.actualArrivalAt)||hasDate(row?.scheduleKitArrivalAt)||hasDate(row?.scheduleTbrArrivalAt)||
     hasDate(row?.actualDepartureAt)||row?.queueCancelledAt||
     [1,2].includes(Number(row?.unloadingState))||
     hasDate(row?.scheduleUnloadingStartedAt)||hasDate(row?.scheduleUnloadingCompletedAt)||
@@ -161,6 +161,62 @@ function reason(route,tbr) {
   if(tbr.missingUnconfirmedMatches>0)return "TBR_MISSING_UNCONFIRMED";
   return "TBR_NEGATIVE_AUTHORITY_UNVERIFIED";
 }
+// MS010: operational, per-occurrence lower bound from the same existing live
+// Route and BusTime observations. Not a total or a durable publisher receipt.
+// Only explicit pending Route + active Proof lifecycle + unique exact Bus match
+// with three explicitly blank arrival fields qualifies. No missing-page inference.
+const rowId=r=>text(r?.id);
+const exactEta=r=>asTime(r?.estimatedArrivalAt);
+const occurrence=r=>JSON.stringify([rowId(r),proof(r?.proofId),attendance(r?.attendanceType),exactEta(r)]);
+function countBy(rows,key) {
+  const m=new Map();for(const r of rows){const k=key(r);if(k)m.set(k,(m.get(k)||0)+1);}return m;
+}
+function buildOperationalPending({hub,result,route,tbr,rawRoute,rawBus,bus,now}) {
+  if(!route?.accepted||!route.enumerationComplete||!route.fresh||!tbr?.fresh||
+      !Array.isArray(rawRoute)||!Array.isArray(rawBus)||
+      !wtr010FreshObservation(result.syncedAt,now)||rawRoute.length>2000||rawBus.length>100)return null;
+  const current=result.rows, byId=countBy(current,rowId), byProof=countBy(current.filter(inbound),keyFor);
+  const routeId=countBy(rawRoute,rowId), routeProof=countBy(rawRoute.filter(inbound),keyFor);
+  const indexed=new Map(rawRoute.map(r=>[occurrence(r),r]));
+  const decisions=wtr010ReviewCapture(rawRoute,rawBus).decisions;
+  const matched=new Set(rawRoute.filter((r,i)=>decisions[i]==="CORRELATED_PENDING_REVIEW"&&[2,3,7].includes(r.proofState)).map(occurrence));
+  const rows=[];
+  for(const r of current){
+    if(!inbound(r)||wtr010PositiveProgress(r)||r.hub&&cleanHub(r.hub)!==hub)continue;
+    const k=occurrence(r),p=keyFor(r),id=rowId(r),src=indexed.get(k);
+    if(!id||!p||!src||!matched.has(k)||byId.get(id)!==1||byProof.get(p)!==1||
+      routeId.get(id)!==1||routeProof.get(p)!==1||bus?.ambiguousKeys?.has(p)||
+      text(r.routeName)!==text(src.routeName)||r.vehicleStatus!=="ยังมาไม่ถึง"||
+      r.unloadingState!==0&&r.unloadingState!=="0")continue;
+    rows.push({id,proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
+      estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true});
+  }
+  return {version:1,authority:"OBSERVED_MATCHED_OCCURRENCES",hub,snapshotAt:result.syncedAt,
+    routeObservedAt:route.observedAt,tbrObservedAt:tbr.observedAt,windowStart:route.windowStart,
+    windowEnd:route.windowEnd,scopeComplete:false,rows};
+}
+function publicOperationalPending(p,hub,result,route,tbr,now) {
+  if(p?.version!==1||p.authority!=="OBSERVED_MATCHED_OCCURRENCES"||p.scopeComplete!==false||
+    p.hub!==hub||p.snapshotAt!==result.syncedAt||!wtr010FreshObservation(p.snapshotAt,now)||
+    p.routeObservedAt!==route?.observedAt||p.tbrObservedAt!==tbr?.observedAt||
+    !route?.accepted||!route.fresh||!tbr?.fresh||
+    p.windowStart!==route.windowStart||p.windowEnd!==route.windowEnd||
+    !Array.isArray(p.rows)||p.rows.length>100)return null;
+  const actual=new Map(result.rows.map(r=>[occurrence(r),r]));
+  const counts=countBy(result.rows,occurrence), ids=countBy(result.rows,rowId), proofs=countBy(result.rows.filter(inbound),keyFor);
+  const seen=new Set(), rows=[];
+  for(const v of p.rows) {
+    const k=occurrence(v),r=actual.get(k);
+    if(v.occurrenceId!==k||seen.has(k)||!r||!inbound(r)||wtr010PositiveProgress(r)||
+      v.eligible!==true||!rowId(r)||!keyFor(r)||counts.get(k)!==1||ids.get(rowId(r))!==1||
+      proofs.get(keyFor(r))!==1||r.hub&&cleanHub(r.hub)!==hub||
+      r.vehicleStatus!=="ยังมาไม่ถึง"||r.unloadingState!==0&&r.unloadingState!=="0")return null;
+    seen.add(k);rows.push({id:rowId(r),proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
+      estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true});
+  }
+  return {version:1,authority:p.authority,hub,snapshotAt:p.snapshotAt,routeObservedAt:p.routeObservedAt,
+    tbrObservedAt:p.tbrObservedAt,windowStart:p.windowStart,windowEnd:p.windowEnd,scopeComplete:false,rows};
+}
 export function wtr010BuildSourceEvidence(input) {
   // A diagnostic-sidecar failure must not disrupt the existing business refresh.
   try { return buildSourceEvidence(input); } catch { return null; }
@@ -186,6 +242,7 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   const rawBus=bus instanceof Map?bus.wtr010ActivePage?.exactRows:null;
   const reviewed=route?.accepted&&route.fresh&&tbr?.fresh&&rawRoute&&Array.isArray(rawBus)?
     wtr010ExactReview(rawRoute,rawBus,{routeObservedAt:route.observedAt,busObservedAt:tbr.observedAt}):null;
+  const operationalPending=buildOperationalPending({hub:branch,result,route,tbr,rawRoute,rawBus,bus,now});
   const gate={version:1,excludedNoProof:0,invalidProof:0,nonemptyProof:0};
   for(const row of result.rows){
     if(!inbound(row)||wtr010PositiveProgress(row)||row?.hub&&cleanHub(row.hub)!==branch)continue;
@@ -194,7 +251,7 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   }
   return {
     version:WTR010_SOURCE_EVIDENCE_VERSION,hub:branch,snapshotAt:result.syncedAt,
-    route,tbr,proofGate:gate,exactReview:reviewed,publicationGate:wtr010PublicationPreflight(route,tbr,reviewed),
+    route,tbr,proofGate:gate,exactReview:reviewed,operationalPending,publicationGate:wtr010PublicationPreflight(route,tbr,reviewed),
     reasonCode:reason(route,tbr),
     pendingAvailable:false, negativeArrivalAuthority:"UNVERIFIED", originLinkage:"UNVERIFIED",
   };
@@ -239,6 +296,7 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
       invalidProof:count(g.invalidProof),nonemptyProof:count(g.nonemptyProof)}:null;
     const exactReview=wtr010PublicReview(e.exactReview,route,tbr,now,wtr010FreshObservation);
     return {version:1,hub:cleanHub(hub),snapshotAt:result.syncedAt,route,tbr,proofGate,exactReview,
+      operationalPending:publicOperationalPending(e.operationalPending,cleanHub(hub),result,route,tbr,now),
       publicationGate:wtr010PublicationPreflight(route,tbr,exactReview),
       reasonCode:reason(route,tbr),pendingAvailable:false,
       negativeArrivalAuthority:"UNVERIFIED",originLinkage:"UNVERIFIED"};

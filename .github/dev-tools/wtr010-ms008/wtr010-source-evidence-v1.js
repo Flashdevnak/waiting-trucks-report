@@ -122,6 +122,16 @@ export function wtr010PositiveProgress(row) {
     hasDate(row?.unloadingStartedAt)||hasDate(row?.unloadingStartedObservedAt)||
     hasDate(row?.unloadingCompletedAt));
 }
+// MS020: a veto is not automatically a completed handoff. Only evidence
+// accepted by the existing operational queue/lifecycle may resolve a Route
+// candidate that was removed. Schedule KIT/nextActual alone cannot admit it.
+function wtr010AcceptedProgress(row) {
+  return Boolean(hasDate(row?.actualArrivalAt)||hasDate(row?.scheduleTbrArrivalAt)||
+    hasDate(row?.actualDepartureAt)||row?.queueCancelledAt||
+    [1,2].includes(Number(row?.unloadingState))||
+    hasDate(row?.scheduleUnloadingStartedAt)||hasDate(row?.unloadingStartedAt)||
+    hasDate(row?.unloadingStartedObservedAt));
+}
 function busDiagnostic(bus,hub,rows,now) {
   const page=bus instanceof Map?bus.wtr010ActivePage:null;
   if(!page||page.hub!==hub||bus.sourceStale||bus.sourceFailed||bus.sourceCode||!["HOT","BACKGROUND"].includes(page.lane))return null;
@@ -326,7 +336,13 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
     // current empty Bus field. Do not convert other identity failures to zero.
     const cached=bus instanceof Map?bus.get(key):null,natural=routeJoinKey(src);
     if(wtr010PositiveProgress(r)||observedPositive.has(busOccurrence(src))||
-      (cached&&wtr010PositiveProgress(cached))){positiveNatural.add(natural);continue;}
+      (cached&&wtr010PositiveProgress(cached))){
+      // An observed positive but not-yet-admitted trip stays outside pending,
+      // and outside the resolved set. Never silently report a scoped zero.
+      if(wtr010AcceptedProgress(r))positiveNatural.add(natural);
+      else review.handoffUnresolved++;
+      continue;
+    }
     if(r.vehicleStatus!=="ยังมาไม่ถึง"||r.unloadingState!==0&&r.unloadingState!=="0"||
       bus?.ambiguousKeys?.has(key))continue;
     shownNatural.add(natural);
@@ -403,9 +419,18 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   const rawBus=bus instanceof Map?bus.wtr010ActivePage?.exactRows:null;
   const reviewed=route?.accepted&&route.fresh&&tbr?.fresh&&rawRoute&&Array.isArray(rawBus)?
     wtr010ExactReview(rawRoute,rawBus,{routeObservedAt:route.observedAt,busObservedAt:tbr.observedAt}):null;
-  const operationalPending=buildOperationalPending({hub:branch,result,route,tbr,rawRoute,rawBus,bus,now});
-  const routeReview={reason:"ROUTE_OBSERVATION_MISSING",observed:0,active:0,unmapped:0,unresolved:0,shown:0};
+  let operationalPending=buildOperationalPending({hub:branch,result,route,tbr,rawRoute,rawBus,bus,now});
+  const routeReview={reason:"ROUTE_OBSERVATION_MISSING",observed:0,active:0,unmapped:0,unresolved:0,handoffUnresolved:0,shown:0};
   const routeReportedPending=buildRouteReportedPending({hub:branch,result,route,rawRoute,rawBus,bus,operationalPending,now,review:routeReview});
+  // A later blank page is not a negative arrival authority. It must not bypass
+  // the Route-reported handoff veto via the legacy matched fallback view.
+  if(routeReview.handoffUnresolved>0&&operationalPending){
+    if(!routeReportedPending)operationalPending=null;
+    else {
+      const retained=new Set(routeReportedPending.rows.map(occurrence));
+      operationalPending.rows=operationalPending.rows.filter(r=>retained.has(occurrence(r)));
+    }
+  }
   const gate={version:1,excludedNoProof:0,invalidProof:0,nonemptyProof:0};
   for(const row of result.rows){
     if(!inbound(row)||wtr010PositiveProgress(row)||row?.hub&&cleanHub(row.hub)!==branch)continue;
@@ -424,6 +449,14 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
   const exact=prev?.version===1&&prev.hub===cleanHub(hub)&&prev.snapshotAt===output?.syncedAt;
   const next=wtr010BuildSourceEvidence({hub,result:output,
     routeCoverage:exact?prev.route:null,routeAccepted:exact&&prev.route?.accepted===true,bus,now});
+  // MS020: an empty/withheld handoff envelope has no permission to create
+  // candidates on an optional-only refresh of the same Route snapshot.
+  if(exact&&next&&prev.routeReview?.handoffUnresolved>0&&!prev.routeReportedPending){
+    next.routeReportedPending=null;
+    next.operationalPending=null;
+    next.routeReview={...prev.routeReview,reason:"ROUTE_JOIN_INCOMPLETE",shown:0};
+    return next;
+  }
   // Neither a rotating Bus page nor a transient empty enrichment can revive
   // an occurrence withheld in the same accepted Route snapshot. A new Route
   // observation is required for any new candidate. Missing positive history
@@ -433,6 +466,9 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
     const kept=next.routeReportedPending.rows.filter(r=>previousKeys.has(occurrence(r)));
     const withheld=next.routeReportedPending.rows.length-kept.length;
     next.routeReview.unresolved=Math.max(next.routeReview.unresolved,prev.routeReview?.unresolved||0)+withheld;
+    // Same snapshot cannot promote an earlier unknown handoff to complete by
+    // forgetting it. New accepted Route observation can resolve the scope.
+    next.routeReview.handoffUnresolved=Math.max(next.routeReview.handoffUnresolved||0,prev.routeReview?.handoffUnresolved||0);
     next.routeReview.shown=kept.length;
     if(!kept.length&&next.routeReview.unresolved>0){
       next.routeReview.reason="ROUTE_JOIN_INCOMPLETE";next.routeReportedPending=null;
@@ -452,13 +488,16 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
       const busRows=observedBusRows(bus,cleanHub(hub),now);
       const positive=new Set([...(Array.isArray(rawBus)?rawBus:[]),...busRows].filter(b=>b.hub===cleanHub(hub)&&[b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
       const retained=[];
-      let complete=true,unresolved=prev.routeReview?.unresolved??1;
+      let complete=true,unresolved=prev.routeReview?.unresolved??1,handoffUnresolved=prev.routeReview?.handoffUnresolved||0;
       for(const item of previous.rows){
         const k=occurrence(item),old=oldRows.get(k),row=newRows.get(k),key=keyFor(row);
         if(!old||!row||counts.get(k)!==1||ids.get(rowId(row))!==1||proofs.get(key)!==1||
             routeJoinKey(old)!==routeJoinKey(row)||row.hub&&cleanHub(row.hub)!==cleanHub(hub)){complete=false;break;}
         if(wtr010PositiveProgress(row)||positive.has(busOccurrence(row))||
-            (bus instanceof Map&&wtr010PositiveProgress(bus.get(key))))continue;
+            (bus instanceof Map&&wtr010PositiveProgress(bus.get(key)))){
+          if(!wtr010AcceptedProgress(row)){unresolved++;handoffUnresolved++;}
+          continue;
+        }
         if(row.vehicleStatus!=="ยังมาไม่ถึง"||row.unloadingState!==0&&row.unloadingState!=="0"||
             bus?.ambiguousKeys?.has(key)){unresolved++;continue;}
         const b=busWitness(row,busRows);
@@ -473,11 +512,17 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
       }
       if(complete&&(retained.length||next.route.enumerationComplete&&unresolved===0)){
         next.routeReportedPending={...previous,rows:retained};
-        next.routeReview={...prev.routeReview,reason:"ROUTE_REPORT_AVAILABLE",shown:retained.length,unresolved};
+        next.routeReview={...prev.routeReview,reason:"ROUTE_REPORT_AVAILABLE",shown:retained.length,unresolved,handoffUnresolved};
       }else if(complete&&unresolved>0){
-        next.routeReview={...prev.routeReview,reason:"ROUTE_JOIN_INCOMPLETE",shown:0,unresolved};
+        next.routeReview={...prev.routeReview,reason:"ROUTE_JOIN_INCOMPLETE",shown:0,unresolved,handoffUnresolved};
       }
     }
+  }
+  // The fallback partial view must not re-admit any prior withheld handoff.
+  // Same Route snapshot may only retain candidates already accepted by it.
+  if(exact&&next&&prev.routeReview?.handoffUnresolved>0&&next.operationalPending){
+    const keys=new Set((prev.routeReportedPending?.rows||[]).map(occurrence));
+    next.operationalPending.rows=next.operationalPending.rows.filter(r=>keys.has(occurrence(r)));
   }
   return next;
 }
@@ -517,10 +562,18 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
     const exactReview=wtr010PublicReview(e.exactReview,route,tbr,now,wtr010FreshObservation);
     const operationalPending=publicOperationalPending(e.operationalPending,cleanHub(hub),result,route,tbr,now);
     const routeReportedPending=publicRouteReportedPending(e.routeReportedPending,cleanHub(hub),result,route,tbr,operationalPending,now);
+    // A newer accepted-row overlay can veto an originally projected candidate.
+    // Re-check that this veto actually has the admission/lifecycle evidence.
+    const actualRows=new Map(result.rows.map(row=>[occurrence(row),row]));
+    const projectionHandoffs=(e.routeReportedPending?.rows||[]).filter(item=>{
+      const row=actualRows.get(occurrence(item));
+      return row&&wtr010PositiveProgress(row)&&!wtr010AcceptedProgress(row);
+    }).length;
     return {version:1,hub:cleanHub(hub),snapshotAt:result.syncedAt,route,tbr,proofGate,exactReview,
       operationalPending,routeReportedPending,
       routeReview:e.routeReview&&["ROUTE_NOT_ACCEPTED","ROUTE_OBSERVATION_MISSING","ROUTE_OBSERVATION_STALE","ROUTE_JOIN_INCOMPLETE","ROUTE_PAGES_INCOMPLETE","ROUTE_REPORT_AVAILABLE"].includes(e.routeReview.reason)?{
-        reason:e.routeReview.reason,observed:count(e.routeReview.observed),active:count(e.routeReview.active),unmapped:count(e.routeReview.unmapped),unresolved:count(e.routeReview.unresolved),shown:count(e.routeReview.shown),
+        reason:e.routeReview.reason,observed:count(e.routeReview.observed),active:count(e.routeReview.active),unmapped:count(e.routeReview.unmapped),unresolved:count(e.routeReview.unresolved)===null?null:e.routeReview.unresolved+projectionHandoffs,
+        handoffUnresolved:(count(e.routeReview.handoffUnresolved)??0)+projectionHandoffs,shown:count(e.routeReview.shown),
         publicRows:routeReportedPending?routeReportedPending.rows.length:null,
         publicState:routeReportedPending?"PUBLISHED_SUBSET":e.routeReportedPending?"PROJECTION_REJECTED":"NO_PRODUCER_ENVELOPE"}:null,
       publicationGate:wtr010PublicationPreflight(route,tbr,exactReview),

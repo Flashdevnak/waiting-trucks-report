@@ -119,7 +119,7 @@ const br=(proof='PROOF-1',eta='2026-12-30 01:00:00')=>({proof_id:fields(proof),l
 const observed=x=>x.public?.operationalPending;
 test('exact active Proof row is shown without total authority',()=>{let x=make([raw()],[br()]);assert.equal(observed(x).rows.length,1);assert.equal(observed(x).scopeComplete,false);assert.equal(x.public.publicationGate.canPublish,false);assert.equal(x.public.pendingAvailable,false);});
 test('unassigned / unopened / cancelled / completed / cancellation pending / unknown proof excluded',()=>{for(const p of [1,4,5,6,undefined,9])assert.equal(observed(make([raw('1','PROOF-1',p===undefined?9:p)],[br()])).rows.length,0);assert.equal(observed(make([raw('1','',3)],[br()])).rows.length,0)});
-test('positive KIT, TBR, route, schedule unloading, cancelled each veto',()=>{for(const patch of [{actualArrivalAt:new Date(at).toISOString()},{scheduleKitArrivalAt:new Date(at).toISOString()},{scheduleTbrArrivalAt:new Date(at).toISOString()},{queueCancelledAt:'yes'},{unloadingState:1},{scheduleUnloadingStartedAt:new Date(at).toISOString()}])assert.equal(observed(make([raw()],[br()],{current:[{...map(raw()),...patch}]})).rows.length,0)});
+test('positive KIT, TBR, route, schedule unloading, cancelled each veto',()=>{for(const patch of [{actualArrivalAt:new Date(at).toISOString()},{scheduleKitArrivalAt:new Date(at).toISOString()},{scheduleTbrArrivalAt:new Date(at).toISOString()},{queueCancelledAt:'yes'},{unloadingState:1},{scheduleUnloadingStartedAt:new Date(at).toISOString()}]){const x=make([raw()],[br()],{current:[{...map(raw()),...patch}]});if(patch.scheduleKitArrivalAt){assert.equal(observed(x),null);assert.equal(x.public.routeReview.handoffUnresolved,1);}else assert.equal(observed(x).rows.length,0)}});
 test('missing bus field and unmatched Proof do not become pending',()=>{const b=br();delete b.kit_arrive_time;assert.equal(observed(make([raw()],[b])).rows.length,0);assert.equal(observed(make([raw()],[br('OTHER')])).rows.length,0)});
 test('duplicate bus / route / proof, ambiguous cache blocked',()=>{assert.equal(observed(make([raw()],[br(),br()])).rows.length,0);assert.equal(observed(make([raw(),raw('2')],[br()])).rows.length,0);assert.equal(observed(make([raw()],[br()],{ambiguousKeys:new Set(['P:PROOF-1|A:ปลายทาง'])})).rows.length,0)});
 test('same proof wrong ETA/day or changed route name fails',()=>{assert.equal(observed(make([raw()],[br('PROOF-1','2026-12-29 01:00:00')])).rows.length,0);const b=br();b.line_info=fields('OTHER');assert.equal(observed(make([raw()],[b])).rows.length,0)});
@@ -155,8 +155,10 @@ test('MS011 raw Route status affirmative; missing/invalid arrival fields and non
 });
 test('MS011 positive KIT/TBR, cancelled, actual release or unloading always disqualify',()=>{
  for(const patch of [{actualArrivalAt:new Date(at).toISOString()},{scheduleKitArrivalAt:new Date(at).toISOString()},{scheduleTbrArrivalAt:new Date(at).toISOString()},{queueCancelledAt:'yes'},{unloadingState:1},{actualDepartureAt:new Date(at).toISOString()},{scheduleUnloadingStartedAt:new Date(at).toISOString()}]){
- assert.equal(declared(make([raw()],[br()],{current:[{...map(raw()),...patch}],busTime:at-16001})).rows.length,0);}
- const b=br();b.kit_arrive_time=fields('2026-12-30 00:45:00');assert.equal(declared(make([raw()],[b],{busTime:at-16001})).rows.length,0);
+ const x=make([raw()],[br()],{current:[{...map(raw()),...patch}],busTime:at-16001});
+ if(patch.scheduleKitArrivalAt){assert.equal(declared(x),null);assert.equal(x.public.routeReview.handoffUnresolved,1);assert.equal(browser(x,at,{routeReported:true}).count,'—');}
+ else assert.equal(declared(x).rows.length,0);}
+ const b=br();b.kit_arrive_time=fields('2026-12-30 00:45:00');const x=make([raw()],[b],{busTime:at-16001});assert.equal(declared(x),null);assert.equal(x.public.routeReview.handoffUnresolved,1);assert.equal(browser(x,at,{routeReported:true}).count,'—');
 });
 test('MS011 active proof repeated on distinct occurrences or same id cannot produce duplicate',()=>{
  assert.equal(declared(make([raw(),raw('2')],[br()],{busTime:at-16001})),null);
@@ -332,7 +334,7 @@ test('MS016 P1 pages are distinct, newest unrelated page cannot erase prior exac
  p=recompute([{...page,observedAt:new Date(at-60001).toISOString()},other]);assert.equal(p.rows[0].correlation,null);assert.equal(p.rows[0].previousDeparture.stopType,'PREVIOUS');
  p=recompute([page,{...page,page:2}]);assert.equal(p.rows[0].correlation,null);
  const positive={...page,page:2,exactRows:page.exactRows.map(x=>({...x,tbr:new Date(at-3000).toISOString()}))};
- p=recompute([page,positive]);assert.equal(p.rows.length,0);
+ p=recompute([page,positive]);assert.equal(p,null); // positive veto without accepted handoff is unknown
 });
 test('MS016 rejects invalid future release and wrong-stop/ETA evidence, never claims unknown previous stop as origin',()=>{
  const route={...raw('1','ACTIVE'),previous_estimate_start_time:'2026-12-29 20:00:00',previous_actual_start_time:'2026-12-30 02:00:00'};
@@ -411,7 +413,7 @@ test('MS017 wrong-HUB positive observation cannot veto the accepted local occurr
  const result={...x.result};result.wtr010SourceEvidence=wtr010BuildSourceEvidence({hub,result,routeCoverage:x.result.wtr010SourceEvidence.route,routeAccepted:true,bus:x.bus,now:at});
  return wtr010PublicSourceEvidence(hub,result,at).routeReportedPending;};
  assert.equal(re('EA2').rows.length,1);
- assert.equal(re('NE1').rows.length,0);
+ assert.equal(re('NE1'),null); // positive TBR veto, not a resolved queue admission
 });
 test('MS017 malformed/ambiguous pending identity cannot appear as zero, and a valid subset cannot imply full Route count',()=>{
  const duplicates=[raw('1','P'),raw('2','P')];
@@ -547,6 +549,64 @@ test('MS019 no Proof, estimated-only arrival and supplementary KIT never create 
  assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),['2']);
  vm.runInContext('state.summary="waiting";state.queue="queue"',a.ctx);
  assert.deepEqual(ms019Ids(a.ctx,'filteredRows()'),[]);
+});
+
+// MS020: unresolved positive evidence is not a confirmed empty pending queue.
+test('MS020 positive Bus witness without accepted KIT/TBR handoff is unknown until a new accepted arrival',()=>{
+ const r=raw('1','ONE');const b=br('ONE');b.fleet_sign_info=fields('TBR: 2026-12-30 00:52:00');
+ const unknown=make([r],[b]);
+ assert.equal(declared(unknown),null);assert.equal(unknown.public.routeReview.handoffUnresolved,1);
+ const a=browser(unknown,at,{routeReported:true});assert.equal(a.count,'—');
+ vm.runInContext('state.summary="waiting";state.queue="queue"',a.ctx);
+ assert.deepEqual(ms019Ids(a.ctx,'filteredRows()'),[]);
+ const arrived={...map(r),scheduleTbrArrivalAt:'2026-12-29T17:52:00Z'};
+ const accepted=make([r],[b],{current:[arrived]});
+ assert.equal(declared(accepted).rows.length,0);assert.equal(accepted.public.routeReview.handoffUnresolved,0);
+ const c=browser(accepted,at,{routeReported:true});assert.equal(c.count,'0');
+ vm.runInContext('state.summary="waiting";state.queue="queue"',c.ctx);
+ assert.deepEqual(ms019Ids(c.ctx,'filteredRows()'),['1']);
+});
+test('MS020 positive handoff mixed with valid pending preserves subset and reports uncertainty',()=>{
+ const r=[raw('1','ONE'),raw('2','TWO')],b=br('ONE');b.kit_arrive_time=fields('2026-12-30 00:55:00');
+ const x=make(r,[b,br('TWO')]);assert.equal(declared(x).rows.length,1);assert.equal(x.public.routeReview.handoffUnresolved,1);
+ const a=browser(x,at,{routeReported:true});
+ assert.equal(a.count,'1');assert.equal(a.result.routeIncomplete,true);
+ const text=vm.runInContext(`var qaSmall={textContent:""},qaNode={querySelector:()=>qaSmall,setAttribute(){},title:""},qaCount={textContent:"",closest:()=>qaNode};
+ document.getElementById=id=>id==="metric-wtr010-pending"?qaCount:null;
+ wtr010Metric(wtr010PendingView(qaNow));qaSmall.textContent`,a.ctx);
+ assert.match(text,/ยังตรวจไม่ครบ/);assert.match(text,/มีเที่ยวรอยืนยันเข้าคิว/);
+});
+test('MS020 serialized optional positive handoff cannot yield zero or revive pending',()=>{
+ const x=make([raw('1','ONE')],[br('ONE')]);const input=JSON.parse(JSON.stringify(x.result));
+ const b=br('ONE');b.next_store_info=fields('NE1','ปลายทาง','-','P:2026-12-30 01:00:00','A:2026-12-30 00:55:00');
+ const y=make([raw('1','ONE')],[b]);const out=JSON.parse(JSON.stringify(input));
+ out.wtr010SourceEvidence=wtr010MergeSourceEvidence(hub,input,out,y.bus,at);
+ const pub=wtr010PublicSourceEvidence(hub,out,at);assert.equal(pub.routeReportedPending,null);assert.ok(pub.routeReview.handoffUnresolved>0);
+ assert.equal(browser({...x,result:out,public:pub},at,{routeReported:true}).count,'—');
+ const cleared=JSON.parse(JSON.stringify(out));
+ cleared.wtr010SourceEvidence=wtr010MergeSourceEvidence(hub,out,cleared,x.bus,at);
+ const later=wtr010PublicSourceEvidence(hub,cleared,at);
+ assert.equal(later.routeReportedPending,null);assert.equal(later.operationalPending,null);assert.ok(later.routeReview.handoffUnresolved>0);
+});
+test('MS020 public projection rechecks supplemental-only progress rather than hiding its uncertainty',()=>{
+ const x=make([raw('1','ONE'),raw('2','TWO')],[br('ONE'),br('TWO')]);
+ x.result.rows[0].scheduleKitArrivalAt='2026-12-29T17:45:00Z';
+ const pub=wtr010PublicSourceEvidence(hub,x.result,at);
+ assert.equal(pub.routeReportedPending.rows.length,1);
+ assert.equal(pub.routeReview.handoffUnresolved,1);assert.equal(pub.routeReview.unresolved,1);
+ const a=browser({...x,public:pub},at,{routeReported:true});assert.equal(a.result.routeIncomplete,true);
+});
+
+test('MS020 conflicting previous positive and newest blank Bus page cannot bypass veto via matched fallback',()=>{
+ const r=raw('1','ONE'),positive=br('ONE');positive.fleet_sign_info=fields('TBR: 2026-12-30 00:55:00');
+ const x=make([r],[positive],{busTime:at-1000}),y=make([r],[br('ONE')]);
+ x.bus.wtr010ObservedPages=[{...x.bus.wtr010ActivePage,page:2},y.bus.wtr010ActivePage];
+ x.bus.wtr010ActivePage=y.bus.wtr010ActivePage;
+ const result={...x.result};result.wtr010SourceEvidence=wtr010BuildSourceEvidence({hub,result,routeCoverage:x.result.wtr010SourceEvidence.route,routeAccepted:true,bus:x.bus,now:at});
+ const pub=wtr010PublicSourceEvidence(hub,result,at);
+ assert.equal(pub.routeReportedPending,null);assert.equal(pub.operationalPending,null);
+ assert.equal(pub.routeReview.handoffUnresolved,1);
+ assert.equal(browser({...x,result,public:pub},at,{routeReported:true}).count,'—');
 });
 
 }

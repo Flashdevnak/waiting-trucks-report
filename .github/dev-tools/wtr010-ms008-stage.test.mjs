@@ -818,9 +818,9 @@ test('MS022 no extension for writes, open transaction, unknown/multi-statement r
   assert.equal(h.deadlines[0],2800);await h.advance(2800);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls[0].signal.aborted,true);assert.equal(h.calls.length,1);h.calls[0].ok();await h.flush();
  }
 });
-test('MS022 transaction still rolls back abandoned late BEGIN, never sends COMMIT',async()=>{
+test('MS022 Route transaction still rolls back abandoned late BEGIN after hard limit, never sends COMMIT',async()=>{
  const h=harness();const p=h.observe(h.live.batch([h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1')]));
- await h.advance(2800);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls[0].signal.aborted,true);
+ await h.advance(5000);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls[0].signal.aborted,true);
  await h.advance(300);h.calls[0].ok();await h.flush();
  assert.equal(h.calls.length,2);assert.equal(h.calls[1].body.requests[0].stmt.sql,'ROLLBACK');h.calls[1].ok();await h.flush();assert.ok(!h.calls.some(c=>c.body.requests.some(r=>r.stmt?.sql==='COMMIT')));
 });
@@ -852,9 +852,59 @@ test('MS022 cold stream snapshot joins late actual settings response, preserves 
   assert.equal(h.calls.length,1);
  }
 });
+test('MS022 actual seven-statement route batch at 3100 ms and matching COMMIT at 3100 ms succeeds once, only real acknowledgement',async()=>{
+ const h=harness();
+ const p=h.observe(h.live.batch(Array.from({length:7},()=>h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1'))));
+ await h.advance(2800);assert.equal(p.done,false);assert.equal(h.calls.length,1);assert.equal(h.calls[0].signal.aborted,false);
+ await h.advance(300);h.calls[0].ok();await h.flush();
+ assert.equal(h.calls.length,2);assert.equal(h.calls[1].body.requests[0].stmt.sql,'COMMIT');assert.equal(h.calls[1].body.baton,'QA_BATON');
+ assert.equal(h.deadlines.at(-1),5000);assert.equal(p.done,false);
+ await h.advance(3100);h.calls[1].ok();await h.flush();assert.equal(p.done,true);assert.equal(p.error,null);assert.equal(p.value.length,7);assert.equal(h.calls.length,2);
+ assert.equal(h.logs.filter(x=>x.event==='ms_live_db_route_transaction_grace'&&x.outcome==='SUCCESS').length,2);
+ const events=h.trace().msTursoCriticalPathPhaseTrace.events;
+ assert.ok(events.some(e=>e.phase==='BEGIN_ACKNOWLEDGED'));assert.ok(events.some(e=>e.phase==='COMMIT_ACKNOWLEDGED'));
+ assert.ok(!events.some(e=>e.phase==='LOCAL_DEADLINE_EXPIRED'));
+});
+test('MS022 slow matching COMMIT hard timeout leaves unknown, no retry, no rollback or success after late commit',async()=>{
+ const h=harness(),p=h.observe(h.live.batch([h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1')]));
+ await h.advance(100);h.calls[0].ok();await h.flush();assert.equal(h.calls.length,2);
+ await h.advance(4999);assert.equal(p.done,false);await h.advance(1);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls[1].signal.aborted,true);
+ await h.advance(100);h.calls[1].ok();await h.flush();assert.equal(h.calls.length,2);assert.equal(p.value,null);
+ assert.ok(h.trace().msTursoCriticalPathPhaseTrace.events.some(e=>e.phase==='TRANSACTION_OUTCOME_UNKNOWN'));
+});
+test('MS022 unrelated and mixed table transaction keep original 2800 hard bound',async()=>{
+ for(const list of [['UPDATE audit_log SET detail=?'],['UPDATE ms_routes SET hub=?','UPDATE ms_connections SET last_error=?']]){
+  const h=harness(),p=h.observe(h.live.batch(list.map(sql=>h.live.prepare(sql).bind('QA'))));
+  assert.equal(h.deadlines[0],2800);await h.advance(2800);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');h.calls[0].ok();await h.flush();assert.equal(h.calls[1].body.requests[0].stmt.sql,'ROLLBACK');h.calls[1].ok();await h.flush();
+ }
+});
+test('MS022 route transaction stays bounded by existing 60-second cumulative route budget',async()=>{
+ const h=harness();
+ for(let i=0;i<6;i++){
+  const p=h.observe(h.live.batch([h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1')]));
+  await h.advance(4900);h.calls[i*2].ok();await h.flush();
+  await h.advance(4900);h.calls[i*2+1].ok();await h.flush();
+  assert.equal(p.error,null);assert.equal(p.done,true);
+ }
+ const p=h.observe(h.live.batch([h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1')]));
+ assert.equal(h.deadlines.at(-1),1200);await h.advance(1200);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls.length,13);
+ h.calls[12].ok();await h.flush();assert.equal(h.calls[13].body.requests[0].stmt.sql,'ROLLBACK');h.calls[13].ok();await h.flush();
+});
+test('MS022 malformed route begin acknowledgement never commits; valid baton gets one rollback',async()=>{
+ const h=harness(),p=h.observe(h.live.batch([h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1')]));
+ await h.advance(3100);h.calls[0].resolve({ok:true,status:200,json:async()=>({baton:'QA_BATON',results:[]})});await h.flush();
+ assert.equal(p.error?.code,'TURSO_PROTOCOL_ERROR');assert.equal(h.calls.length,2);assert.equal(h.calls[1].body.requests[0].stmt.sql,'ROLLBACK');h.calls[1].ok();await h.flush();
+});
+test('MS022 malformed COMMIT acknowledgement cannot be accepted, replayed or rolled back as though certainly failed',async()=>{
+ const h=harness(),p=h.observe(h.live.batch([h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1')]));
+ await h.advance(20);h.calls[0].ok();await h.flush();
+ await h.advance(3100);h.calls[1].resolve({ok:true,status:200,json:async()=>({results:[]})});await h.flush();
+ assert.equal(p.error?.code,'TURSO_PROTOCOL_ERROR');assert.equal(p.value,null);assert.equal(h.calls.length,2);
+ assert.ok(h.trace().msTursoCriticalPathPhaseTrace.events.some(e=>e.phase==='TRANSACTION_OUTCOME_UNKNOWN'));
+});
 test('MS022 real coordinator opts in, HTTP carries error code and 4-second poll retained; legacy paths not extended',()=>{
- assert.match(worker,/if \(key === "MS_LIVE_READ_GRACE"\) return true/);
- assert.match(worker,/msLiveDatabaseEnv\(env, "", env.MS_LIVE_READ_GRACE === true\)/);
+ assert.match(worker,/if \(key === "MS_LIVE_DB_GRACE"\) return true/);
+ assert.match(worker,/msLiveDatabaseEnv\(env, "", env.MS_LIVE_DB_GRACE === true\)/);
  assert.match(worker,/msTraceSettingsRead\(msLiveDatabaseEnv\(env, branch, true\), branch\)/);
  assert.match(worker,/msStatus: live.status,\s*syncError: live.error \|\| "",\s*errorCode: live.errorCode \|\| ""/);
  assert.match(method('async streamPayload'),/pollMs: 4000/);

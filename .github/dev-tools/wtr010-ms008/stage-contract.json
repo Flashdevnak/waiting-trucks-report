@@ -354,8 +354,8 @@
         "size": 6472
       },
       "index.js": {
-        "sha256": "d058973fe1b4993f68f9aceef0017b09bcf8b9cc07120a0f23056e54abfc5821",
-        "size": 383638
+        "sha256": "8dbdb9089d3ac681544192b420616461f9e714343b2f6d524feac2b4721ea7b7",
+        "size": 387176
       },
       "ms-history-pointer-v1.js": {
         "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
@@ -759,12 +759,12 @@
         {
           "start": 108131,
           "before": "",
-          "after": "      if (key === \"MS_LIVE_READ_GRACE\") return true;\n"
+          "after": "      if (key === \"MS_LIVE_DB_GRACE\") return true;\n"
         },
         {
           "start": 147386,
           "before": "  env = msLiveDatabaseEnv(env);\n",
-          "after": "  env = msLiveDatabaseEnv(env, \"\", env.MS_LIVE_READ_GRACE === true);\n"
+          "after": "  env = msLiveDatabaseEnv(env, \"\", env.MS_LIVE_DB_GRACE === true);\n"
         },
         {
           "start": 162764,
@@ -799,12 +799,17 @@
         {
           "start": 312797,
           "before": "function msLiveDatabaseEnv(env, producerHub = \"\") {\n",
-          "after": "function msLiveDatabaseEnv(env, producerHub = \"\", readGraceEnabled = false) {\n"
+          "after": "function msLiveDatabaseEnv(env, producerHub = \"\", liveGraceEnabled = false) {\n"
         },
         {
           "start": 313465,
           "before": "",
           "after": "  // MS022: a bounded reserve solely for late, closed, read-only pipelines.\n  // Reserve before submission so overlapping reads cannot overspend it.\n  // Fast reads still use their original budget; writes never borrow.\n  let readGraceBudget = 10_000;\n"
+        },
+        {
+          "start": 313609,
+          "before": "",
+          "after": "  // A close/commit gets the extended Route budget only for the very baton\n  // returned by a successfully acknowledged eligible BEGIN in this wrapper.\n  let routeGraceBaton = null;\n"
         },
         {
           "start": 314869,
@@ -814,7 +819,7 @@
         {
           "start": 315147,
           "before": "",
-          "after": "    const readSql = String(statements[0]?.stmt?.sql || \"\").trim().replace(/;$/, \"\");\n    const eligibleGrace = readGraceEnabled === true && !transaction && !transactionStage && !args[1]?.baton &&\n      producerOperation.readOrWrite === \"READ\" &&\n      [\"ROUTE_STATE_READ\", \"LIVE_CACHE_READ\", \"SETTINGS_DB_READ\", \"CREDENTIAL_DB_READ\", \"CLAIM_READ\", \"COMPLETION_HISTORY_READ\"].includes(producerOperation.operationClass) &&\n      requests.length === 2 && requests[0]?.type === \"execute\" && requests[1]?.type === \"close\" &&\n      /^SELECT\\b/i.test(readSql) && !readSql.includes(\";\");\n    const possibleGrace = eligibleGrace ? Math.min(5000, readGraceBudget, routeScoped ? routePersistenceBudget : Infinity) : 0;\n    const graceReservation = remaining > 0 && possibleGrace > remaining ? possibleGrace : 0;\n    const deadlineMs = graceReservation || remaining;\n    readGraceBudget -= graceReservation;\n"
+          "after": "    const readSql = String(statements[0]?.stmt?.sql || \"\").trim().replace(/;$/, \"\");\n    const eligibleGrace = liveGraceEnabled === true && !transaction && !transactionStage && !args[1]?.baton &&\n      producerOperation.readOrWrite === \"READ\" &&\n      [\"ROUTE_STATE_READ\", \"LIVE_CACHE_READ\", \"SETTINGS_DB_READ\", \"CREDENTIAL_DB_READ\", \"CLAIM_READ\", \"COMPLETION_HISTORY_READ\"].includes(producerOperation.operationClass) &&\n      requests.length === 2 && requests[0]?.type === \"execute\" && requests[1]?.type === \"close\" &&\n      /^SELECT\\b/i.test(readSql) && !readSql.includes(\";\");\n    const possibleGrace = eligibleGrace ? Math.min(5000, readGraceBudget, routeScoped ? routePersistenceBudget : Infinity) : 0;\n    const graceReservation = remaining > 0 && possibleGrace > remaining ? possibleGrace : 0;\n    // Live evidence: a seven-statement Route transaction was aborted after\n    // 2.8s. Wait for the same known Route batch, including its exact COMMIT,\n    // up to 5s per phase, still charged to the existing 60s Route total.\n    // Never extend an unrelated write, retry a transaction or invent success.\n    const routeBeginGrace = liveGraceEnabled === true && !transactionStage && !routeGraceBaton &&\n      stage === \"route_batch_write\" && !args[1]?.baton && transaction &&\n      requests.length >= 2 && requests.length <= 101 &&\n      /^BEGIN IMMEDIATE$/i.test(String(requests[0]?.stmt?.sql || \"\").trim()) &&\n      requests.every(r => r?.type === \"execute\") &&\n      requests.slice(1).every(r => {\n        const sql = String(r?.stmt?.sql || \"\").trim().replace(/;$/, \"\");\n        return !sql.includes(\";\") && /^(?:INSERT(?: OR (?:IGNORE|REPLACE))? INTO|UPDATE|DELETE FROM)\\s+(?:ms_routes|ms_route_registry|ms_route_history)\\b/i.test(sql);\n      });\n    const routeCommitGrace = liveGraceEnabled === true && transactionStage === \"route_batch_write\" &&\n      typeof routeGraceBaton === \"string\" && routeGraceBaton.length > 0 &&\n      args[1]?.baton === routeGraceBaton && requests.length === 2 &&\n      requests[0]?.type === \"execute\" && /^COMMIT$/i.test(String(requests[0]?.stmt?.sql || \"\").trim()) &&\n      requests[1]?.type === \"close\";\n    if (routeCommitGrace) routeGraceBaton = null;\n    const routeTransactionDeadline = routeBeginGrace || routeCommitGrace ? Math.min(5000, routePersistenceBudget) : 0;\n    const deadlineMs = routeTransactionDeadline || graceReservation || remaining;\n    readGraceBudget -= graceReservation;\n"
         },
         {
           "start": 315444,
@@ -849,7 +854,7 @@
         {
           "start": 319393,
           "before": "        return await Promise.race([pending, deadline]);\n",
-          "after": "        return settled = await Promise.race([pending, deadline]);\n"
+          "after": "        settled = await Promise.race([pending, deadline]);\n        if (routeBeginGrace) {\n          const baton = typeof settled?.baton === \"string\" && settled.baton;\n          const validResponses = settled.results?.length === requests.length && settled.results.every(result =>\n            result?.type === \"error\" || result?.type === \"ok\" &&\n              result.response?.type === \"execute\" && result.response.result && typeof result.response.result === \"object\");\n          if (!baton || !validResponses) {\n            // Fail closed on malformed acknowledgement. The original adapter\n            // is used for a single best-effort rollback if a baton exists.\n            if (baton) {\n              const rollback = database._finishTransaction(settled, \"ROLLBACK\").catch(() => {});\n              try { env.MS_BACKGROUND_WAIT?.(rollback); } catch {}\n            }\n            throw Object.assign(new Error(\"Turso returned an unreadable response (unknown)\"), { code: \"TURSO_PROTOCOL_ERROR\" });\n          }\n          if (settled.results.every(result => result?.type === \"ok\")) routeGraceBaton = baton;\n        }\n        if (routeCommitGrace) {\n          const ack = settled.results?.[0];\n          if (ack?.type !== \"error\" && !(ack?.type === \"ok\" && ack.response?.type === \"execute\" &&\n              ack.response.result && typeof ack.response.result === \"object\")) {\n            msPhaseRecord(producerContext && phaseInfo, \"TRANSACTION_OUTCOME_UNKNOWN\", { outcome: \"UNKNOWN\" });\n            throw Object.assign(new Error(\"Turso returned an unreadable response (unknown)\"), { code: \"TURSO_PROTOCOL_ERROR\" });\n          }\n        }\n        return settled;\n"
         },
         {
           "start": 319626,
@@ -864,12 +869,17 @@
         {
           "start": 320680,
           "before": "      if (routeScoped) routePersistenceBudget -= Math.max(0, Date.now() - started);\n      else remainingBudget -= Math.max(0, Date.now() - started);\n",
-          "after": "      const elapsed = trace.pipelineElapsedMs;\n      const usedGrace = graceReservation > 0 && elapsed >= remaining;\n      readGraceBudget += graceReservation - (usedGrace ? Math.min(graceReservation, elapsed) : 0);\n      if (routeScoped) routePersistenceBudget = Math.max(0, routePersistenceBudget - elapsed);\n      else if (!usedGrace) remainingBudget = Math.max(0, remainingBudget - elapsed);\n      if (usedGrace) console.log(JSON.stringify({ event: \"ms_live_db_read_grace\", stage, sequence,\n        softDeadlineMs: remaining, hardDeadlineMs: deadlineMs, elapsedMs: elapsed,\n        outcome: caught || settled?.results?.some(result => result?.type === \"error\") ? \"ERROR\" : \"SUCCESS\" }));\n"
+          "after": "      const elapsed = trace.pipelineElapsedMs;\n      const usedGrace = graceReservation > 0 && elapsed >= remaining;\n      readGraceBudget += graceReservation - (usedGrace ? Math.min(graceReservation, elapsed) : 0);\n      if (routeScoped) routePersistenceBudget = Math.max(0, routePersistenceBudget - elapsed);\n      else if (!usedGrace) remainingBudget = Math.max(0, remainingBudget - elapsed);\n      if (usedGrace || routeTransactionDeadline > remaining && elapsed >= remaining)\n        console.log(JSON.stringify({ event: usedGrace ? \"ms_live_db_read_grace\" : \"ms_live_db_route_transaction_grace\",\n          stage, sequence, softDeadlineMs: remaining, hardDeadlineMs: deadlineMs, elapsedMs: elapsed,\n          outcome: caught || settled?.results?.some(result => result?.type === \"error\") ? \"ERROR\" : \"SUCCESS\" }));\n"
         },
         {
           "start": 321361,
           "before": "        msProducerTimeout(producerContext, caught, { dbOperationId, ...producerOperation, producerKind: expired ? \"SUBMITTED_DEADLINE_EXPIRED\" : \"PREEXISTING_TURSO_CODE\", producerClass: expired ? \"LOCAL_DEADLINE_FACTORY\" : \"PREEXISTING_TURSO_CODE\", deadlineMs: Math.max(0, remaining), attempt: producerAttempt, submitted: true, timedOut: expired, requestCount: requests.length, statementCount }, trace);\n        if (expired && producerContext) msLateObserve(env, latePending, lateRollback, { ...producerContext, ...producerOperation, dbOperationId, attempt: producerAttempt, pipelineSequence: sequence, producerSequence: msProducerErrors.get(caught)?.producerSequence, transaction, deadlineMs: remaining, elapsedAtDeadlineMs: trace.pipelineElapsedMs, started });\n",
           "after": "        msProducerTimeout(producerContext, caught, { dbOperationId, ...producerOperation, producerKind: expired ? \"SUBMITTED_DEADLINE_EXPIRED\" : \"PREEXISTING_TURSO_CODE\", producerClass: expired ? \"LOCAL_DEADLINE_FACTORY\" : \"PREEXISTING_TURSO_CODE\", deadlineMs: Math.max(0, deadlineMs), attempt: producerAttempt, submitted: true, timedOut: expired, requestCount: requests.length, statementCount }, trace);\n        if (expired && producerContext) msLateObserve(env, latePending, lateRollback, { ...producerContext, ...producerOperation, dbOperationId, attempt: producerAttempt, pipelineSequence: sequence, producerSequence: msProducerErrors.get(caught)?.producerSequence, transaction, deadlineMs, elapsedAtDeadlineMs: trace.pipelineElapsedMs, started });\n"
+        },
+        {
+          "start": 322385,
+          "before": "    if (command === \"ROLLBACK\") return database._finishTransaction(payload, command);\n",
+          "after": "    if (command === \"ROLLBACK\") {\n      if (routeGraceBaton && payload?.baton === routeGraceBaton) routeGraceBaton = null;\n      return database._finishTransaction(payload, command);\n    }\n"
         },
         {
           "start": 353715,

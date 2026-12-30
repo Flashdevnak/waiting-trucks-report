@@ -672,4 +672,192 @@ test('MS021 destination and drop retain distinct routing labels, unknown source 
  for(const h of ms021Render(a)){assert.match(h,/รอรถถึงจุดดรอป/);assert.match(h,/20 นาที/);assert.match(h,/wtr010-pending-eta/);assert.doesNotMatch(h,/arrival-system-row|data-cancel-ms-route/);}
 });
 
+// MS022: signed departure offset, exact timestamps and unchanged source/queue admission.
+test('MS022 early departure adjusts ETA, render and XLSX export from the same full timestamp',()=>{
+ const {route,bus}=ms021Released('2026-12-29 22:48:24');
+ const a=browser(make([route],[bus]),at,{routeReported:true});
+ const run=code=>vm.runInContext(code,a.ctx);
+ const t=run('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)');
+ assert.equal(t.delay,0);assert.equal(t.revised.toISOString(),'2026-12-30T13:38:24.000Z');
+ assert.equal(t.target,Date.parse('2026-12-30T20:38:24+07:00'));
+ assert.equal(t.actual.toISOString(),'2026-12-29T15:48:24.000Z');
+ for(const html of ms021Render(a)){assert.match(html,/คาดว่าจะถึงใหม่/);assert.match(html,/ปล่อยก่อนเวลา · 12 นาที/);assert.ok(html.includes(run('shortDateTime("2026-12-30T13:38:24Z")')));assert.ok(html.includes(run('shortDateTime("2026-12-30T13:50:00Z")')));}
+ const exported=run('wtr010Export(state.currentRows[0],wtr010SelectedItem(state.currentRows[0]),qaNow)');
+ assert.equal(exported['คาดว่าจะถึงใหม่'],'2026-12-30 20:38:24');
+ assert.equal(exported['ออกช้า (นาที)'],0);
+});
+test('MS022 signed ETA for owner sample with second precision, late, on-time and unknown departure',()=>{
+ const sample=Date.parse('2026-12-30T18:00:00+07:00');
+ for(const [actual,expected,delay] of [
+  ['2026-12-30 17:20:30','2026-12-30T11:15:30.000Z',0],
+  ['2026-12-30 18:10:00','2026-12-30T12:05:00.000Z',0],
+  ['2026-12-30 18:20:29','2026-12-30T12:15:29.000Z',10],
+  [null,null,null]
+ ]){
+  const r=ms019Release('1','2026-12-30 19:05:00','2026-12-30 18:10:00',actual);
+  const now=actual&&Date.parse(actual.replace(' ','T')+'+07:00')>sample?Date.parse('2026-12-30T18:30:00+07:00'):sample;
+  const a=browser(make([r],[],{routeTime:now,busTime:now,now,start:now-86400000,end:now+86400000}),now,{routeReported:true});
+  assert.equal(a.count,'1');
+  const t=vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)',a.ctx);
+  assert.equal(t.revised?.toISOString()||null,expected,actual);assert.equal(t.delay,delay,actual);
+ }
+});
+test('MS022 early shift across Bangkok midnight reorders released group and countdown without changing planned date or queue admission',()=>{
+ const r=[
+  ms019Release('1','2026-12-30 01:10:00','2026-12-29 23:50:00','2026-12-29 22:20:00'),
+  ms019Release('2','2026-12-30 00:10:00','2026-12-29 23:30:00','2026-12-29 23:30:00'),
+  ms019Release('3','2026-12-30 00:05:00','2026-12-29 23:30:00',null)
+ ];
+ const a=browser(make(r,[]),at,{routeReported:true});
+ assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),['1','2','3']);
+ const t=vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)',a.ctx);
+ assert.equal(t.revised.toISOString(),'2026-12-29T16:40:00.000Z');assert.equal(t.minutes,80);assert.equal(t.severity,'danger');
+ assert.equal(vm.runInContext('wtr010BangkokDay(state.currentRows[0].estimatedArrivalAt)',a.ctx),'2026-12-30');
+ assert.equal(vm.runInContext('queueAdmissionArrival(state.currentRows[0])',a.ctx),null);
+});
+test('MS022 unverified or invalid travel duration does not manufacture revised ETA',()=>{
+ const r=ms019Release('1','2026-12-30 01:00:00','2026-12-29 23:00:00','2026-12-29 22:00:00');
+ const a=browser(make([r],[]),at,{routeReported:true});
+ const run=code=>vm.runInContext(code,a.ctx);
+ run('globalThis.badItem={...wtr010PendingView(qaNow).byRow.get(state.currentRows[0])};badItem.previousDeparture={...badItem.previousDeparture,plannedAt:"2026-12-30T02:00:00+07:00"}');
+ assert.equal(run('wtr010Timing(state.currentRows[0],badItem,qaNow).revised'),null);
+ run('badItem.previousDeparture={...badItem.previousDeparture,plannedAt:"2026-12-29T23:00:00+07:00",etaBaseAt:"2026-12-30T02:00:00+07:00"}');
+ assert.equal(run('wtr010Timing(state.currentRows[0],badItem,qaNow).revised'),null);
+});
+
+}
+
+// MS022: use exact staged Worker wrapper and real Turso HTTP adapter. Only
+// network transport and clock are fake; no actual DB requests or data writes.
+{
+const root=path.join(expected,'.dev-runtime/src');
+const worker=fs.readFileSync(path.join(root,'index.js'),'utf8');
+const adapter=fs.readFileSync(path.join(root,'turso-d1.js'),'utf8');
+function fn(name){const start=worker.indexOf('function '+name+'(');assert.ok(start>=0,name);const rest=worker.slice(start);return (worker.slice(start-6,start)==='async '?'async ':'')+rest.slice(0,rest.indexOf('\n}')+2);}
+function method(name){const start=worker.indexOf('  '+name+'(');assert.ok(start>=0,name);const rest=worker.slice(start);return rest.slice(0,rest.indexOf('\n  }')+4);}
+function harness(grace=true){
+ let now=0,id=0;
+ const timers=new Map(),calls=[],deadlines=[],logs=[],background=[];
+ const flush=async()=>{for(let i=0;i<100;i++)await Promise.resolve();};
+ const ctx=vm.createContext({AbortController,URL,console:{warn(){},error(){},log(line){logs.push(JSON.parse(line));}},performance:{now:()=>now},
+  Date:class extends Date{static now(){return now;}},
+  setTimeout(fn,ms){const n=++id;deadlines.push(ms);timers.set(n,{fn,at:now+ms});return n;},
+  clearTimeout(n){timers.delete(n);},recentMsSync:new Map(),msTraceEnvelope:()=>({}),wtr010PublicSourceEvidence:()=>null});
+ vm.runInContext(adapter.replace(/export /g,'')+'\nglobalThis.Database=TursoD1Database;',ctx);
+ vm.runInContext(worker.slice(worker.indexOf('// MS_TURSO_TIMEOUT_PRODUCER_V1_WORKER'))+'\n'+['msLiveDbStage','msTursoAvailability','msLiveDatabaseEnv','wtr010TransportScopeMatches'].map(fn).join('\n'),ctx);
+ const db=new ctx.Database({url:'https://mock.invalid',authToken:'TEST_ONLY',fetchImpl:(url,init)=>{
+  let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});
+  const call={body:JSON.parse(init.body),signal:init.signal,resolve, reject};
+  call.ok=(value='accepted')=>resolve({ok:true,status:200,json:async()=>({baton:'QA_BATON',results:call.body.requests.map(request=>request.type==='execute'?{type:'ok',response:{type:'execute',result:{cols:[{name:'value'}],rows:[[{type:'text',value}]],affected_row_count:0}}}:{type:'ok'})})});
+  // Deliberately ignore abort at transport, as in the reported late-success case.
+  calls.push(call);return promise;
+ }});
+ const env={DB:db,DEV_ACCEPTANCE_TELEMETRY:'1',MS_BACKGROUND_WAIT:task=>background.push(task)};
+ const live=ctx.msLiveDatabaseEnv(env,'NE1',grace).DB;
+ const advance=async ms=>{const target=now+ms;while(true){const next=[...timers].filter(([,t])=>t.at<=target).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;now=next[1].at;timers.delete(next[0]);next[1].fn();await flush();}now=target;await flush();};
+ const trace=()=>JSON.parse(JSON.stringify(ctx.msProducerTraceEnvelope(env,'NE1')));
+ const observe=promise=>{const state={done:false,value:null,error:null};promise.then(value=>{state.done=true;state.value=value;},error=>{state.done=true;state.error=error;});return state;};
+ return {ctx,env,db,live,calls,deadlines,logs,background,advance,flush,trace,observe};
+}
+for(const [name,sql] of [
+ ['route','SELECT * FROM ms_routes WHERE hub=?'],
+ ['snapshot','SELECT source_hash,rows_json FROM ms_live_cache WHERE hub=?'],
+ ['credential','SELECT session_cipher FROM ms_connections WHERE hub=?'],
+ ['settings','SELECT * FROM hub_settings WHERE branch=?'],
+ ['claim','SELECT state FROM ms_sync_claims WHERE hub=?'],
+ ['completion','SELECT * FROM ms_route_history WHERE hub=?']
+]){
+ test('MS022 '+name+' real adapter accepts single response at 3100 ms without degradation or extra fetch',async()=>{
+  const h=harness(),p=h.observe(h.live.prepare(sql).bind('NE1').first('value'));
+  await h.advance(2800);assert.equal(p.done,false);assert.equal(h.calls.length,1);assert.equal(h.calls[0].signal.aborted,false);
+  await h.advance(300);h.calls[0].ok();await h.flush();
+  assert.equal(p.value,'accepted');assert.equal(p.error,null);assert.equal(h.calls.length,1);assert.equal(h.calls[0].signal.aborted,false);
+  assert.ok(h.logs.some(x=>x.event==='ms_live_db_read_grace'&&x.softDeadlineMs===2800&&x.hardDeadlineMs===5000&&x.elapsedMs===3100&&x.outcome==='SUCCESS'));
+  const phase=h.trace().msTursoCriticalPathPhaseTrace;
+  assert.ok(phase.events.some(x=>x.phase==='DB_ACCOUNTING'&&x.outcome==='SUCCESS'&&x.operationElapsedMs===3100));
+  assert.ok(!phase.events.some(x=>x.phase==='LOCAL_DEADLINE_EXPIRED'||x.phase==='LOCAL_ABORT_REQUESTED'));
+ });
+}
+test('MS022 fast read uses original cumulative budget, reserves returned, exact signed hard boundary and subsequent write preserved',async()=>{
+ const h=harness();let p=h.observe(h.live.prepare('SELECT * FROM ms_live_cache').first());
+ await h.advance(100);h.calls[0].ok();await h.flush();assert.equal(p.done,true);
+ p=h.observe(h.live.prepare('SELECT * FROM ms_connections').first());
+ await h.advance(4999);h.calls[1].ok();await h.flush();assert.equal(p.done,true);assert.equal(p.error,null);
+ p=h.observe(h.live.prepare('UPDATE ms_live_cache SET rows_json=?').bind('QA').run());
+ assert.equal(h.deadlines.at(-1),2700);await h.advance(2699);h.calls[2].ok();await h.flush();assert.equal(p.error,null);assert.equal(p.done,true);
+ assert.equal(h.calls.length,3);
+});
+test('MS022 hard timeout at 5000, abort and real degraded error retained; late success never admitted or retried',async()=>{
+ const h=harness(),p=h.observe(h.live.prepare('SELECT * FROM ms_routes').first());
+ await h.advance(5000);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls[0].signal.aborted,true);assert.equal(p.error.dbTrace.remainingBeforeMs,5000);
+ await h.advance(200);h.calls[0].ok();await h.flush();assert.equal(p.value,null);assert.equal(h.calls.length,1);
+ const q=h.observe(h.live.prepare('SELECT * FROM ms_live_cache').first());await h.flush();assert.equal(q.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls.length,1);
+});
+test('MS022 no retry after nominal deadline for genuine network or HTTP 503 error',async()=>{
+ for(const kind of ['network','http']){
+  const h=harness();const p=h.observe(h.live.prepare('SELECT * FROM ms_live_cache').first());
+  await h.advance(3100);
+  if(kind==='network')h.calls[0].reject(new TypeError('QA_NETWORK'));else h.calls[0].resolve({ok:false,status:503,json:async()=>({message:'QA_UNAVAILABLE'})});
+  await h.flush();assert.equal(p.error?.code,kind==='network'?'TURSO_NETWORK_ERROR':'TURSO_HTTP_ERROR');assert.equal(h.calls.length,1);
+  assert.equal(h.logs.at(-1).outcome,'ERROR');
+ }
+});
+test('MS022 inherited early read retry uses one hard deadline, never a third attempt',async()=>{
+ const h=harness(),p=h.observe(h.live.prepare('SELECT * FROM ms_live_cache').first('value'));
+ await h.advance(100);h.calls[0].reject(new TypeError('QA_NETWORK'));await h.flush();assert.equal(h.calls.length,2);
+ await h.advance(3000);h.calls[1].ok();await h.flush();assert.equal(p.value,'accepted');assert.equal(h.deadlines.filter(x=>x===5000).length,1);
+});
+test('MS022 no extension for writes, open transaction, unknown/multi-statement reads, or disabled lane',async()=>{
+ for(const [sql,enabled,opts] of [
+  ['UPDATE ms_routes SET hub=?',true,undefined],['COMMIT',true,{baton:'QA'}],
+  ['SELECT * FROM ms_routes',true,{baton:'QA'}],['SELECT 1',true,undefined],
+  ['SELECT * FROM ms_routes; UPDATE ms_routes SET hub=?',true,undefined],
+  ['SELECT * FROM ms_routes',false,undefined]
+ ]){
+  const h=harness(enabled);const p=h.observe(h.live._pipeline([{type:'execute',stmt:{sql}},{type:'close'}],opts));
+  assert.equal(h.deadlines[0],2800);await h.advance(2800);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls[0].signal.aborted,true);assert.equal(h.calls.length,1);h.calls[0].ok();await h.flush();
+ }
+});
+test('MS022 transaction still rolls back abandoned late BEGIN, never sends COMMIT',async()=>{
+ const h=harness();const p=h.observe(h.live.batch([h.live.prepare('UPDATE ms_routes SET hub=?').bind('NE1')]));
+ await h.advance(2800);assert.equal(p.error?.code,'TURSO_LIVE_TIMEOUT');assert.equal(h.calls[0].signal.aborted,true);
+ await h.advance(300);h.calls[0].ok();await h.flush();
+ assert.equal(h.calls.length,2);assert.equal(h.calls[1].body.requests[0].stmt.sql,'ROLLBACK');h.calls[1].ok();await h.flush();assert.ok(!h.calls.some(c=>c.body.requests.some(r=>r.stmt?.sql==='COMMIT')));
+});
+test('MS022 overlap reserve bounded before submit, no extra fetch or unbounded late acceptance',async()=>{
+ const h=harness();const p=[0,1,2].map(()=>h.observe(h.live.prepare('SELECT * FROM ms_routes').first()));
+ assert.deepEqual(h.deadlines.slice(0,3),[5000,5000,2800]);assert.equal(h.calls.length,3);
+ await h.advance(200);h.calls[2].ok();await h.flush();
+ await h.advance(2900);h.calls[0].ok();h.calls[1].ok();await h.flush();
+ assert.ok(p.every(x=>x.done&&!x.error));
+ const q=h.observe(h.live.prepare('SELECT * FROM ms_routes').first());
+ assert.equal(h.deadlines.at(-1),3800);await h.advance(3799);h.calls[3].ok();await h.flush();assert.equal(q.error,null);
+ const r=h.observe(h.live.prepare('SELECT * FROM ms_routes').first());assert.equal(h.deadlines.at(-1),2800);await h.advance(2800);assert.equal(r.error?.code,'TURSO_LIVE_TIMEOUT');
+});
+test('MS022 cold stream snapshot joins late actual settings response, preserves true error and does not replay superseded result',async()=>{
+ for(const fail of [false,true]){
+  const h=harness();
+  // Use the actual staged stream method; only external settings mapping is isolated.
+  h.ctx.msTraceSettingsRead=async(env)=>{await env.DB.prepare('SELECT * FROM hub_settings').first();return {msVehicleLimits:[{type:'QA',minutes:90}]};};
+  vm.runInContext('class Owner {\n'+method('async streamPayload')+'\n}\nglobalThis.Owner=Owner;',h.ctx);
+  const owner=new h.ctx.Owner();owner.env=h.env;owner.lastResult={status:'degraded',errorCode:'TURSO_LIVE_TIMEOUT',rows:[{hub:'NE1',id:'old'}],syncedAt:'2026-12-30T00:00:00Z'};
+  owner.refresh=async()=>owner.lastResult;
+  const p=h.observe(owner.streamPayload('NE1'));await h.flush();assert.equal(h.calls.length,1);
+  owner.lastResult={status:'synced',rows:[{hub:'NE1',id:'new'}],syncedAt:'2026-12-30T00:00:04Z'};
+  await h.advance(3100);
+  if(fail)h.calls[0].reject(new TypeError('QA_NETWORK'));else h.calls[0].ok();
+  await h.flush();
+  assert.equal(p.error,null);assert.equal(p.value.rows[0].id,'new');assert.equal(p.value.lastSync,'2026-12-30T00:00:04Z');
+  assert.equal(p.value.msStatus,fail?'degraded':'synced');assert.equal(p.value.errorCode,fail?'TURSO_NETWORK_ERROR':'');
+  assert.equal(h.calls.length,1);
+ }
+});
+test('MS022 real coordinator opts in, HTTP carries error code and 4-second poll retained; legacy paths not extended',()=>{
+ assert.match(worker,/if \(key === "MS_LIVE_READ_GRACE"\) return true/);
+ assert.match(worker,/msLiveDatabaseEnv\(env, "", env.MS_LIVE_READ_GRACE === true\)/);
+ assert.match(worker,/msTraceSettingsRead\(msLiveDatabaseEnv\(env, branch, true\), branch\)/);
+ assert.match(worker,/msStatus: live.status,\s*syncError: live.error \|\| "",\s*errorCode: live.errorCode \|\| ""/);
+ assert.match(method('async streamPayload'),/pollMs: 4000/);
+ assert.match(method('async refresh'),/if \(this.active\) return this.lastResult \|\| this.active/);
+});
 }

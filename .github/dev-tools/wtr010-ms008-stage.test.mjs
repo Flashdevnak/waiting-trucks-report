@@ -439,4 +439,51 @@ test('MS017 rotating Bus pages cannot resurrect prior positive veto on same Rout
  const pub=wtr010PublicSourceEvidence(hub,out,at);assert.equal(pub.routeReportedPending,null);assert.ok(pub.routeReview.unresolved>0);
 });
 
+// MS018 existing clock: truthful age, local transitions and no provider requests.
+function ticking(x,selected=true){
+ const a=browser(x,at,{routeReported:true});
+ const run=code=>vm.runInContext(code,a.ctx);
+ run(`var qaTickNow=qaNow,qaRenders=0,qaMetricCalls=0;
+ Date.now=()=>qaTickNow;
+ const qaSmall={textContent:""},qaCount={textContent:"",closest:()=>qaMetricNode},qaMetricNode={querySelector:()=>qaSmall,setAttribute(){},title:""},qaClock={textContent:""};
+ document.getElementById=id=>id==="metric-wtr010-pending"?qaCount:id==="live-clock"?qaClock:null;
+ const qaOriginalMetric=wtr010Metric;
+ wtr010Metric=(v)=>{qaMetricCalls++;qaOriginalMetric(v);};
+ state.summary=${JSON.stringify(selected?'not-arrived':'all')};
+ render=()=>{qaRenders++;wtr010RenderView=wtr010PendingView(qaTickNow);wtr010PresentationKey=wtr010ViewKey(wtr010RenderView,qaTickNow);wtr010Metric(wtr010RenderView);};
+ render();qaRenders=0;qaMetricCalls=0;
+ function qaStep(ms){qaTickNow=qaNow+ms;clock();const v=wtr010PendingView(qaTickNow);return {renders:qaRenders,metric:qaSmall.textContent,count:qaCount.textContent,available:v.available,fresh:v.freshCorrelated,correlated:v.correlated,pair:v.rows.length?wtr010PairLabel(v.byRow.get(v.rows[0]),qaTickNow):"",status:v.rows.length?wtr010Timing(v.rows[0],v.byRow.get(v.rows[0]),qaTickNow).status:""};}
+ `);
+ return {run,step:ms=>run(`qaStep(${ms})`)};
+}
+test('MS018 unchanged pending count still updates real source age; fresh-to-recent and expiry use existing clock',()=>{
+ const a=ticking(make([raw('1','ONE',3,'2026-12-30 10:00:00')],[br('ONE','2026-12-30 10:00:00')],{busTime:at-1000}));
+ const start=a.step(1000);assert.equal(start.renders,0);assert.equal(start.count,'1');assert.match(start.metric,/สด 1\/1 · Route ล่าสุด 1 วินาที/);
+ const fresh=a.step(15000);assert.equal(fresh.fresh,1);assert.equal(fresh.renders,0);
+ const recent=a.step(15001);assert.equal(recent.renders,1);assert.equal(recent.fresh,0);assert.equal(recent.correlated,1);assert.match(recent.pair,/รอยืนยันข้อมูลสด/);
+ const again=a.step(16000);assert.equal(again.renders,1);
+ const unmatched=a.step(59001);assert.equal(unmatched.count,'1');assert.equal(unmatched.correlated,0);assert.match(unmatched.pair,/รอยืนยัน TBR/);
+ const expired=a.step(60001);assert.equal(expired.count,'—');assert.equal(expired.available,false);assert.ok(expired.renders>unmatched.renders);
+ assert.equal(a.step(61000).renders,expired.renders);
+});
+test('MS018 not-selected lower card stays plain and stable while upper source evidence ages; no full-view redraw until expiry',()=>{
+ const a=ticking(make([raw()],[br()]),false);
+ assert.equal(a.step(1000).renders,0);
+ const recent=a.step(16001);assert.equal(recent.renders,0);assert.match(recent.metric,/พบคู่ TBR 1\/1 · สด 0\/1 · Route ล่าสุด 16 วินาที/);assert.equal(recent.count,'1');
+ assert.equal(a.step(60000).count,'1');
+ const expired=a.step(60001);assert.equal(expired.count,'—');assert.equal(expired.renders,1);
+});
+test('MS018 local countdown crosses ETA without new snapshot, remains neutral/amber when departure not proved',()=>{
+ const a=ticking(make([raw('1','ONE',3,'2026-12-30 01:00:30')],[]));
+ const before=a.step(29000);assert.match(before.status,/เหลือ 0 นาที/);
+ const late=a.step(31000);assert.match(late.status,/เกินเวลาตามแผน/);assert.ok(late.renders>before.renders);assert.equal(late.count,'1');
+ assert.equal(a.run('wtr010Timing(state.currentRows[0],wtr010PendingView(qaTickNow).byRow.get(state.currentRows[0]),qaTickNow).severity'),'warning');
+});
+test('MS018 degraded transport invalidates selected count without displaying zero or re-dating the prior Route',()=>{
+ const a=ticking(make([raw()],[br()]));const before=a.step(1000);assert.equal(before.count,'1');
+ a.run('state.msStatus="degraded";state.syncError="TEMPORARY";');
+ const bad=a.step(1001);assert.equal(bad.count,'—');assert.equal(bad.available,false);assert.match(bad.metric,/กำลังรอรอบข้อมูล Route ใหม่/);assert.equal(bad.renders,before.renders+1);
+ assert.equal(a.run('wtr010.evidence.envelope.routeObservedAt'),new Date(at).toISOString());
+});
+
 }

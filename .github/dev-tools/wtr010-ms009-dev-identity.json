@@ -986,12 +986,12 @@
       "size": 5936
     },
     ".github/dev-tools/wtr010-ms008-stage.test.mjs": {
-      "sha256": "a98deb690877914d920cb0f6dbb9841fff5cca7a3fef5b68d4f869e056ccab96",
-      "size": 38931
+      "sha256": "4aea2818f87cea5d26ef65ee9140aafde9847c5904463e6f847d6a6743ac21fe",
+      "size": 43209
     },
     ".github/dev-tools/wtr010-ms008/stage-contract.json": {
-      "sha256": "ff793b8d8eaa44a44fdd16364f0898ad323fc363e8433674be3008653715e997",
-      "size": 64259
+      "sha256": "2848478f17ec5ffcd47da83ff63d98ed373c1d0cd8be3085886f6878f9c0b8f3",
+      "size": 65963
     },
     ".github/dev-tools/wtr010-ms008/wtr010-live-review-v1.js": {
       "sha256": "4ad76cee0fe37bc65ecbc1f8ef26223dae0b04f057e611bc683373cc5fcddda3",
@@ -1006,7 +1006,7 @@
       "size": 35865
     },
     ".github/dev-tools/wtr010-ms009-dev-scope.json": {
-      "sha256": "19a2df7e359a0306ff5f7453767aaed9fcdf86540cbb61b33516a8f0f1599bc0",
+      "sha256": "6dabf5ed404f070b583a4dceb366e0863eeb78b1de5641085cf45ad6f130c93d",
       "size": 2285
     },
     ".github/dev-tools/wtr010-ms009-qualification.mjs": {
@@ -2109,8 +2109,8 @@
       "size": 35733
     },
     "ms.js": {
-      "sha256": "5337e78c7a3df073470fd8d61b14098be158d05e5ce47ba7153ee6a56022bfae",
-      "size": 493680
+      "sha256": "2bbe6fe32ee239d19c6946a481c7b4daaf1f9b46cfe4724c7c2ae26b19446d78",
+      "size": 495165
     },
     "proof-v2-actions.js": {
       "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
@@ -2307,13 +2307,13 @@
       "size": 35865
     }
   },
-  "assetTree": "5aa60dd97b0d1061dd142c2a05f85dac805b1ada13271688f6292cf909e0e869",
+  "assetTree": "d32fcd2a9e27957d385227be7d90245507a1414127a5a46574e5b7320bff0e7d",
   "runtimeTree": "f08da0b4df1c78750cdfc18aa90643441cb75de2b2c6afc2ee9dee7bee989899",
   "scriptUrl": "ms.js?v=20261119-wtr009-dev009b-excel365-in-cell-v1",
   "cacheVersion": "20261119-wtr009-dev009b-excel365-in-cell-v1",
   "servedMs": {
-    "sha256": "77b2500c3c15887a9ffb8fc645546625de9c078c5c79b219a1a16e50c7820239",
-    "size": 522394,
+    "sha256": "ff232b2ceb60465d2980706a5d22902f461650cd5445494ce7d7546d2c6308bc",
+    "size": 523879,
     "transform": "appendOriginManifestFrontend",
     "runtimeModuleSHA256": "d3c4c47ce364c6aa65a2b5482f48a8893e992b8e5eaa4d7ea4e145ba2bbf8d6c"
   },

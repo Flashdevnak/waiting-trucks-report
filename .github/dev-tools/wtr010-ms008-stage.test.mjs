@@ -151,7 +151,7 @@ test('MS011 current Route only: unassigned, unopened, cancelled, ended, pending 
 });
 test('MS011 raw Route status affirmative; missing/invalid arrival fields and nonpending status rejected',()=>{
  const r=[{...raw('1','A'),actual_end_time:undefined},{...raw('2','B'),actual_start_time:'invalid'},{...raw('3','C'),car_state:2},{...raw('4','D'),unloading_state:1},{...raw('5','E'),type_text:'ต้นทาง'}];
- assert.equal(declared(make(r,[],{busTime:at-16001})).rows.length,0);
+ assert.equal(declared(make(r,[],{busTime:at-16001})),null);
 });
 test('MS011 positive KIT/TBR, cancelled, actual release or unloading always disqualify',()=>{
  for(const patch of [{actualArrivalAt:new Date(at).toISOString()},{scheduleKitArrivalAt:new Date(at).toISOString()},{scheduleTbrArrivalAt:new Date(at).toISOString()},{queueCancelledAt:'yes'},{unloadingState:1},{actualDepartureAt:new Date(at).toISOString()},{scheduleUnloadingStartedAt:new Date(at).toISOString()}]){
@@ -159,7 +159,7 @@ test('MS011 positive KIT/TBR, cancelled, actual release or unloading always disq
  const b=br();b.kit_arrive_time=fields('2026-12-30 00:45:00');assert.equal(declared(make([raw()],[b],{busTime:at-16001})).rows.length,0);
 });
 test('MS011 active proof repeated on distinct occurrences or same id cannot produce duplicate',()=>{
- assert.equal(declared(make([raw(),raw('2')],[br()],{busTime:at-16001})).rows.length,0);
+ assert.equal(declared(make([raw(),raw('2')],[br()],{busTime:at-16001})),null);
  assert.equal(declared(make([raw(),raw('1','OTHER')],[br()],{busTime:at-16001})),null);
 });
 test('MS011 fresh exact match stays distinguished, stale match downgraded; future or wrong route timestamp cannot count',()=>{
@@ -354,7 +354,89 @@ test('MS016 owner plain count and neutral plan-only countdown, amber overdue wit
  for(const html of vm.runInContext('wtr010RenderView=wtr010PendingView(qaNow);[tableRow(state.currentRows[0]),card(state.currentRows[0])]',a.ctx)){
   assert.match(html,/classic-operation-summary compact-summary is-neutral/);assert.match(html,/เหลือ 31 นาที · อิงแผนเดิม/);
  }
- assert.match(frontend,/summary-source-note">ตาม Route/);
+ assert.match(frontend,/<span>รถยังไม่ถึง<\/span>/);
+});
+
+test('MS017 exact pairs from different P1 pages are counted independently of last-page strict lease, with fresh/recent split',()=>{
+ const x=make([raw('1','ONE'),raw('2','TWO')],[br('ONE')],{busTime:at-5000});
+ const y=make([raw('1','ONE'),raw('2','TWO')],[br('TWO')],{busTime:at-20000});
+ x.bus.wtr010ObservedPages=[x.bus.wtr010ActivePage,{...y.bus.wtr010ActivePage,page:2}];
+ x.bus.wtr010ActivePage=x.bus.wtr010ObservedPages[1];
+ const result={...x.result};result.wtr010SourceEvidence=wtr010BuildSourceEvidence({hub,result,routeCoverage:x.result.wtr010SourceEvidence.route,routeAccepted:true,bus:x.bus,now:at});
+ const pub=wtr010PublicSourceEvidence(hub,result,at);assert.equal(pub.operationalPending,null);
+ const a=browser({...x,result,public:pub},at,{routeReported:true});
+ assert.equal(a.count,'2');assert.equal(a.result.correlated,2);assert.equal(a.result.freshCorrelated,1);
+ assert.equal(a.result.matched,0);assert.equal(pub.pendingAvailable,false);assert.equal(pub.publicationGate.canPublish,false);
+ const run=code=>vm.runInContext(code,a.ctx);
+ const labels=run('wtr010PendingView(qaNow).rows.map(r=>wtr010PairLabel(wtr010PendingView(qaNow).byRow.get(r),qaNow))');
+ assert.ok(labels.includes('พบคู่ TBR ในรอบสด'));assert.ok(labels.includes('พบคู่ TBR ล่าสุด · รอยืนยันข้อมูลสด'));
+ assert.equal(run('wtr010PendingView(qaNow+12000).freshCorrelated'),0);
+ assert.equal(run('wtr010PendingView(qaNow+12000).correlated'),2);
+ assert.equal(run('wtr010PendingView(qaNow+40001).correlated'),1);
+ // Same accepted snapshot across serialized optional merge, no new records.
+ const input=JSON.parse(JSON.stringify(result)),output=JSON.parse(JSON.stringify(input));
+ output.wtr010SourceEvidence=wtr010MergeSourceEvidence(hub,input,output,x.bus,at);
+ const merged=browser({...x,result:output,public:wtr010PublicSourceEvidence(hub,output,at)},at,{routeReported:true});
+ assert.equal(merged.result.correlated,2);assert.equal(merged.result.freshCorrelated,1);
+});
+test('MS017 owner lower card plain label; upper counts and row labels remain honest and accessible',()=>{
+ const a=browser(make([raw()],[br()]),at,{routeReported:true});
+ const run=code=>vm.runInContext(code,a.ctx);
+ const info=run(`(()=>{const small={textContent:""},count={textContent:"",closest:()=>node},node={querySelector:()=>small,setAttribute(){},title:""},summary={classList:{remove(){}},innerHTML:"",querySelectorAll:()=>[]};
+ document.getElementById=id=>id==="metric-wtr010-pending"?count:id==="filter-summary"?summary:null;
+ wtr010RenderView=wtr010PendingView(qaNow);wtr010Metric(wtr010RenderView);
+ renderFilterSummary([]);return {metric:small.textContent,count:count.textContent,html:summary.innerHTML,title:node.title};})()`);
+ assert.equal(info.count,'1');assert.match(info.metric,/ตาม Route · พบคู่ TBR 1\/1 · สด 1\/1/);
+ const h=info.html.match(/<article class="summary-card summary-not-arrived">.*?<\/article>/s)[0];
+ assert.match(h,/<span>รถยังไม่ถึง<\/span>/);assert.doesNotMatch(h,/<small|\*|รถยังไม่ถึงตาม Route/);
+ assert.match(h,/ตาม Route; ยังตรวจ KIT\/TBR ไม่ครบ/);
+ assert.ok(info.title.includes('ไม่ใช่ยอดยืนยัน KIT/TBR ทั้งหมด'));
+});
+test('MS017 previous-stop origin/drop identity expires with matching witness; UI and CSV use identical source and full Bangkok dates',()=>{
+ const r={...raw('1','ACTIVE'),previous_estimate_start_time:'2026-12-29 20:00:00',previous_actual_start_time:'2026-12-29 20:20:00'};
+ const b={...br('ACTIVE'),leave_store_info:fields('OTHER_DC','attendanceรถออกจากจุดดรอป','-','P:2026-12-29 20:00:00','A:2026-12-29 20:20:00')};
+ const x=make([r],[b],{busTime:at-50000});
+ const a=browser(x,at,{routeReported:true});const run=code=>vm.runInContext(code,a.ctx);
+ const csv=run('wtr010Export(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)');
+ assert.equal(csv['จุดปล่อยรถ'],'จุดดรอปก่อนหน้า');assert.match(csv['ออกจริง'],/2026-12-29 20:20:00/);
+ assert.match(csv['คาดว่าจะถึงใหม่'],/2026-12-30 01:20:00/);
+ assert.equal(csv['ข้อมูล KIT/TBR'],'พบคู่ TBR ล่าสุด · รอยืนยันข้อมูลสด');assert.equal(csv['ออกจริงจากต้นทาง'],undefined);
+ assert.equal(run('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow+10001).stop'),'สาขาก่อนหน้า');
+ const pub=wtr010PublicSourceEvidence(hub,x.result,at+10001);
+ assert.equal(pub.routeReportedPending.rows[0].previousDeparture.stopType,'PREVIOUS');assert.equal(pub.routeReportedPending.rows[0].correlation,null);
+});
+test('MS017 wrong-HUB positive observation cannot veto the accepted local occurrence, while real same-HUB arrival still vetoes',()=>{
+ const x=make([raw()],[br()]);const page=x.bus.wtr010ActivePage;
+ const re=(h)=>{x.bus.wtr010ObservedPages=[page];x.bus.wtr010ActivePage={...page,hub:h,exactRows:page.exactRows.map(b=>({...b,hub:h,tbr:new Date(at-1000).toISOString()}))};
+ const result={...x.result};result.wtr010SourceEvidence=wtr010BuildSourceEvidence({hub,result,routeCoverage:x.result.wtr010SourceEvidence.route,routeAccepted:true,bus:x.bus,now:at});
+ return wtr010PublicSourceEvidence(hub,result,at).routeReportedPending;};
+ assert.equal(re('EA2').rows.length,1);
+ assert.equal(re('NE1').rows.length,0);
+});
+test('MS017 malformed/ambiguous pending identity cannot appear as zero, and a valid subset cannot imply full Route count',()=>{
+ const duplicates=[raw('1','P'),raw('2','P')];
+ const incomplete=make(duplicates,[br('P')]);
+ assert.equal(declared(incomplete),null);assert.equal(incomplete.public.routeReview.unresolved,2);
+ assert.equal(browser(incomplete,at,{routeReported:true}).count,'—');
+ const mixed=make([...duplicates,raw('3','Q')],[br('Q')]);assert.equal(declared(mixed).rows.length,1);
+ const a=browser(mixed,at,{routeReported:true});assert.equal(a.count,'1');assert.equal(a.result.routeIncomplete,true);
+ assert.equal(mixed.public.routeReview.unresolved,2);
+ for(const r of [{...raw(),actual_end_time:undefined},{...raw(),proof_id:undefined},{...raw(),estimate_end_time:'bad'}]){
+  const x=make([r],[]);assert.equal(declared(x),null);assert.ok(x.public.routeReview.unresolved>0);
+ }
+ const known=make([raw('1','',1)],[]);assert.equal(browser(known,at,{routeReported:true}).count,'0');
+});
+test('MS017 rotating Bus pages cannot resurrect prior positive veto on same Route snapshot and serialized ambiguity is not zero',()=>{
+ const r=[raw('1','ONE'),raw('2','TWO')], b=br('ONE');b.kit_arrive_time=fields('2026-12-30 00:50:00');
+ const x=make(r,[b,br('TWO')]);assert.equal(declared(x).rows.length,1);
+ const y=make(r,[br('ONE'),br('TWO')]);const output={...x.result};
+ output.wtr010SourceEvidence=wtr010MergeSourceEvidence(hub,x.result,output,y.bus,at);
+ const publicOut=wtr010PublicSourceEvidence(hub,output,at);assert.equal(publicOut.routeReportedPending.rows.length,1);
+ assert.equal(publicOut.routeReportedPending.rows[0].proofId,'TWO');assert.ok(publicOut.routeReview.unresolved>0);
+ const input=JSON.parse(JSON.stringify(x.result)),out=JSON.parse(JSON.stringify(input));
+ y.bus.ambiguousKeys=new Set(['P:TWO|A:ปลายทาง']);
+ out.wtr010SourceEvidence=wtr010MergeSourceEvidence(hub,input,out,y.bus,at);
+ const pub=wtr010PublicSourceEvidence(hub,out,at);assert.equal(pub.routeReportedPending,null);assert.ok(pub.routeReview.unresolved>0);
 });
 
 }

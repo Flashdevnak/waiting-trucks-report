@@ -254,7 +254,9 @@ function observedBusRows(bus,hub,now){
   if(!(bus instanceof Map)||bus.sourceStale||bus.sourceFailed||bus.sourceCode)return [];
   const pages=Array.isArray(bus.wtr010ObservedPages)?bus.wtr010ObservedPages.slice(-12):[bus.wtr010ActivePage];
   if(!pages.length&&bus.wtr010ActivePage)pages.push(bus.wtr010ActivePage);
-  return pages.filter(p=>p&&p.hub===hub&&["HOT","BACKGROUND"].includes(p.lane)&&p.filter==="ACTIVE_FLEET_ONLY"&&reportFresh(p.observedAt,now)&&Array.isArray(p.exactRows)&&p.exactRows.length<=100)
+  return pages.filter(p=>p&&p.hub===hub&&["HOT","BACKGROUND"].includes(p.lane)&&p.filter==="ACTIVE_FLEET_ONLY"&&
+    /^\d{4}-\d{2}-\d{2}$/.test(p.day)&&Number.isSafeInteger(p.page)&&p.page>=1&&
+    reportFresh(p.observedAt,now)&&Array.isArray(p.exactRows)&&p.exactRows.length<=100)
     .flatMap(p=>p.exactRows.filter(r=>r.hub===hub).map(r=>({...r,observedAt:p.observedAt})));
 }
 const explicitEmpty=v=>v===""||v===null;
@@ -276,12 +278,12 @@ function previousDeparture(src,row,route,b,now){
   return {occurrenceId:occurrence(row),plannedAt:iso(planned),actualAt:validActual?iso(actual):"",observedAt:route.observedAt,
     stopType:type,source:"ROUTE_PREVIOUS_STOP",etaBaseAt:iso(eta)};
 }
-function publicPrevious(v,row,route,now){
+function publicPrevious(v,row,route,now,correlation){
   if(v?.source!=="ROUTE_PREVIOUS_STOP"||v.occurrenceId!==occurrence(row)||v.observedAt!==route?.observedAt||
     !reportFresh(v.observedAt,now)||!hasDate(v.plannedAt)||asTime(v.plannedAt)>exactEta(row)||
     v.etaBaseAt!==iso(exactEta(row))||!["PREVIOUS","ORIGIN","DROP"].includes(v.stopType)||
     (v.actualAt!==""&&(!hasDate(v.actualAt)||asTime(v.actualAt)>asTime(v.observedAt))))return null;
-  return {occurrenceId:v.occurrenceId,plannedAt:v.plannedAt,actualAt:v.actualAt,observedAt:v.observedAt,stopType:v.stopType,source:v.source,etaBaseAt:v.etaBaseAt};
+  return {occurrenceId:v.occurrenceId,plannedAt:v.plannedAt,actualAt:v.actualAt,observedAt:v.observedAt,stopType:correlation?v.stopType:"PREVIOUS",source:v.source,etaBaseAt:v.etaBaseAt};
 }
 function publicCorrelation(v,row,now){
   return v?.occurrenceId===occurrence(row)&&v.source==="EXACT_P1_BUS_OCCURRENCE"&&reportFresh(v.observedAt,now)?
@@ -301,25 +303,33 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
   // isn't fresh enough for the stricter matched view.
   const busRows=observedBusRows(bus,hub,now);
   const observedPositive=new Set([...(Array.isArray(rawBus)?rawBus:[]),...busRows].filter(b=>
-    [b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
+    b.hub===hub&&[b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
   const matched=new Set((operationalPending?.rows||[]).map(occurrence));
   const acceptedNatural=new Set(current.filter(r=>inbound(r)&&(!r.hub||cleanHub(r.hub)===hub)&&!rowId(r).startsWith("TBR:")&&byOccurrence.find(r)).map(routeJoinKey));
   const sourceUnmapped=rawRoute.filter(r=>inbound(r)&&routePending(r)&&sourceIds.get(rowId(r))===1&&
     sourceProofs.get(keyFor(r))===1&&!acceptedNatural.has(routeJoinKey(r))).length;
   review.unmapped=sourceUnmapped;
-  const rows=[];
+  // An active-looking Route row with malformed/ambiguous identity is unknown,
+  // not a real zero. Explicitly blank Proof and known terminal/inactive Proof
+  // states stay outside the pending population.
+  const uncertainRaw=rawRoute.filter(r=>inbound(r)&&r.sourceCarState===3&&r.vehicleStatus==="ยังมาไม่ถึง"&&
+    ![1,4,5,6].includes(r.proofState)&&wtr010ProofState(r.proofId)!=="BLANK"&&
+    ![1,2].includes(r.unloadingState)&&!hasDate(r.actualArrivalAt)&&!hasDate(r.actualDepartureAt)&&!routePending(r)).length;
+  const rows=[],shownNatural=new Set(),positiveNatural=new Set();
   for(const r of current){
-    if(!inbound(r)||wtr010PositiveProgress(r)||r.hub&&cleanHub(r.hub)!==hub)continue;
+    if(!inbound(r)||r.hub&&cleanHub(r.hub)!==hub)continue;
     const k=occurrence(r),key=keyFor(r),id=rowId(r),src=byOccurrence.find(r);
     if(!id||id.startsWith("TBR:")||!key||!src||!routePending(src)||
       ids.get(id)!==1||proofs.get(key)!==1||sourceIds.get(rowId(src))!==1||sourceProofs.get(key)!==1||
-      text(r.routeName)!==text(src.routeName)||r.vehicleStatus!=="ยังมาไม่ถึง"||
-      r.unloadingState!==0&&r.unloadingState!=="0"||bus?.ambiguousKeys?.has(key)||
-      observedPositive.has(busOccurrence(src)))continue;
-    // The existing accepted BusTime map is also an independent positive veto
-    // even if an enrichment transport didn't copy the timestamps to this row.
-    const cached=bus instanceof Map?bus.get(key):null;
-    if(cached&&wtr010PositiveProgress(cached))continue;
+      text(r.routeName)!==text(src.routeName))continue;
+    // Existing accepted progress is positive evidence, independent of a
+    // current empty Bus field. Do not convert other identity failures to zero.
+    const cached=bus instanceof Map?bus.get(key):null,natural=routeJoinKey(src);
+    if(wtr010PositiveProgress(r)||observedPositive.has(busOccurrence(src))||
+      (cached&&wtr010PositiveProgress(cached))){positiveNatural.add(natural);continue;}
+    if(r.vehicleStatus!=="ยังมาไม่ถึง"||r.unloadingState!==0&&r.unloadingState!=="0"||
+      bus?.ambiguousKeys?.has(key))continue;
+    shownNatural.add(natural);
     rows.push({id,proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
       estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
       matchedAt:matched.has(k)?operationalPending.tbrObservedAt:"",
@@ -330,7 +340,9 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
   // never be presented as a confirmed empty list. Preserve positive results
   // as an explicitly incomplete Route-reported subset.
   review.shown=rows.length;
-  if(!rows.length&&sourceUnmapped>0)return reject("ROUTE_JOIN_INCOMPLETE");
+  review.unresolved=uncertainRaw+rawRoute.filter(r=>inbound(r)&&routePending(r)&&
+    (!shownNatural.has(routeJoinKey(r))&&!positiveNatural.has(routeJoinKey(r)))).length;
+  if(!rows.length&&review.unresolved>0)return reject("ROUTE_JOIN_INCOMPLETE");
   if(!rows.length&&!route.enumerationComplete)return reject("ROUTE_PAGES_INCOMPLETE");
   review.reason="ROUTE_REPORT_AVAILABLE";
   return {version:1,authority:"ROUTE_REPORTED_PENDING_ONLY",hub,snapshotAt:result.syncedAt,
@@ -355,10 +367,11 @@ function publicRouteReportedPending(p,hub,result,route,tbr,matched,now){
       (!wtr010PositiveProgress(r)&&(r.vehicleStatus!=="ยังมาไม่ถึง"||r.unloadingState!==0&&r.unloadingState!=="0")))return null;
     seen.add(k);
     if(wtr010PositiveProgress(r))continue;
+    const correlation=publicCorrelation(v.correlation,r,now);
     rows.push({id:rowId(r),proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
       estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
       matchedAt:verified.has(k)&&v.matchedAt===tbr?.observedAt&&wtr010FreshObservation(v.matchedAt,now)?v.matchedAt:"",
-      correlation:publicCorrelation(v.correlation,r,now),previousDeparture:publicPrevious(v.previousDeparture,r,route,now)});
+      correlation,previousDeparture:publicPrevious(v.previousDeparture,r,route,now,correlation)});
   }
   if(p.rows.length&&!rows.length)return null;
   return {version:1,authority:p.authority,hub,snapshotAt:p.snapshotAt,routeObservedAt:p.routeObservedAt,
@@ -391,7 +404,7 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   const reviewed=route?.accepted&&route.fresh&&tbr?.fresh&&rawRoute&&Array.isArray(rawBus)?
     wtr010ExactReview(rawRoute,rawBus,{routeObservedAt:route.observedAt,busObservedAt:tbr.observedAt}):null;
   const operationalPending=buildOperationalPending({hub:branch,result,route,tbr,rawRoute,rawBus,bus,now});
-  const routeReview={reason:"ROUTE_OBSERVATION_MISSING",observed:0,active:0,unmapped:0,shown:0};
+  const routeReview={reason:"ROUTE_OBSERVATION_MISSING",observed:0,active:0,unmapped:0,unresolved:0,shown:0};
   const routeReportedPending=buildRouteReportedPending({hub:branch,result,route,rawRoute,rawBus,bus,operationalPending,now,review:routeReview});
   const gate={version:1,excludedNoProof:0,invalidProof:0,nonemptyProof:0};
   for(const row of result.rows){
@@ -411,6 +424,20 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
   const exact=prev?.version===1&&prev.hub===cleanHub(hub)&&prev.snapshotAt===output?.syncedAt;
   const next=wtr010BuildSourceEvidence({hub,result:output,
     routeCoverage:exact?prev.route:null,routeAccepted:exact&&prev.route?.accepted===true,bus,now});
+  // Neither a rotating Bus page nor a transient empty enrichment can revive
+  // an occurrence withheld in the same accepted Route snapshot. A new Route
+  // observation is required for any new candidate. Missing positive history
+  // becomes unresolved, not a fabricated zero.
+  if(exact&&next?.routeReportedPending&&prev.routeReportedPending){
+    const previousKeys=new Set(prev.routeReportedPending.rows.map(occurrence));
+    const kept=next.routeReportedPending.rows.filter(r=>previousKeys.has(occurrence(r)));
+    const withheld=next.routeReportedPending.rows.length-kept.length;
+    next.routeReview.unresolved=Math.max(next.routeReview.unresolved,prev.routeReview?.unresolved||0)+withheld;
+    next.routeReview.shown=kept.length;
+    if(!kept.length&&next.routeReview.unresolved>0){
+      next.routeReview.reason="ROUTE_JOIN_INCOMPLETE";next.routeReportedPending=null;
+    }else next.routeReportedPending.rows=kept;
+  }
   // A coordinator serialization boundary may discard the process-local
   // WeakMap, but does not invalidate an already accepted bounded witness.
   // Preserve only the prior positively identified source subset, never
@@ -423,16 +450,17 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
       const counts=countBy(output.rows,occurrence),ids=countBy(output.rows,rowId),proofs=countBy(output.rows.filter(inbound),keyFor);
       const rawBus=bus instanceof Map?bus.wtr010ActivePage?.exactRows:null;
       const busRows=observedBusRows(bus,cleanHub(hub),now);
-      const positive=new Set([...(Array.isArray(rawBus)?rawBus:[]),...busRows].filter(b=>[b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
+      const positive=new Set([...(Array.isArray(rawBus)?rawBus:[]),...busRows].filter(b=>b.hub===cleanHub(hub)&&[b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
       const retained=[];
-      let complete=true;
+      let complete=true,unresolved=prev.routeReview?.unresolved??1;
       for(const item of previous.rows){
         const k=occurrence(item),old=oldRows.get(k),row=newRows.get(k),key=keyFor(row);
         if(!old||!row||counts.get(k)!==1||ids.get(rowId(row))!==1||proofs.get(key)!==1||
             routeJoinKey(old)!==routeJoinKey(row)||row.hub&&cleanHub(row.hub)!==cleanHub(hub)){complete=false;break;}
-        if(wtr010PositiveProgress(row)||row.vehicleStatus!=="ยังมาไม่ถึง"||row.unloadingState!==0&&row.unloadingState!=="0"||
-            bus?.ambiguousKeys?.has(key)||positive.has(busOccurrence(row))||
+        if(wtr010PositiveProgress(row)||positive.has(busOccurrence(row))||
             (bus instanceof Map&&wtr010PositiveProgress(bus.get(key))))continue;
+        if(row.vehicleStatus!=="ยังมาไม่ถึง"||row.unloadingState!==0&&row.unloadingState!=="0"||
+            bus?.ambiguousKeys?.has(key)){unresolved++;continue;}
         const b=busWitness(row,busRows);
         // Re-correlate only the accepted exact occurrence, never a new candidate.
         // Preserve Route previous-stop witness from the same accepted snapshot;
@@ -443,7 +471,12 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
           correlation:b?{occurrenceId:k,source:"EXACT_P1_BUS_OCCURRENCE",observedAt:b.observedAt}:null,
           previousDeparture:dep});
       }
-      if(complete&&(retained.length||next.route.enumerationComplete)){next.routeReportedPending={...previous,rows:retained};next.routeReview={...prev.routeReview,reason:"ROUTE_REPORT_AVAILABLE",shown:retained.length};}
+      if(complete&&(retained.length||next.route.enumerationComplete&&unresolved===0)){
+        next.routeReportedPending={...previous,rows:retained};
+        next.routeReview={...prev.routeReview,reason:"ROUTE_REPORT_AVAILABLE",shown:retained.length,unresolved};
+      }else if(complete&&unresolved>0){
+        next.routeReview={...prev.routeReview,reason:"ROUTE_JOIN_INCOMPLETE",shown:0,unresolved};
+      }
     }
   }
   return next;
@@ -487,7 +520,7 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
     return {version:1,hub:cleanHub(hub),snapshotAt:result.syncedAt,route,tbr,proofGate,exactReview,
       operationalPending,routeReportedPending,
       routeReview:e.routeReview&&["ROUTE_NOT_ACCEPTED","ROUTE_OBSERVATION_MISSING","ROUTE_OBSERVATION_STALE","ROUTE_JOIN_INCOMPLETE","ROUTE_PAGES_INCOMPLETE","ROUTE_REPORT_AVAILABLE"].includes(e.routeReview.reason)?{
-        reason:e.routeReview.reason,observed:count(e.routeReview.observed),active:count(e.routeReview.active),unmapped:count(e.routeReview.unmapped),shown:count(e.routeReview.shown),
+        reason:e.routeReview.reason,observed:count(e.routeReview.observed),active:count(e.routeReview.active),unmapped:count(e.routeReview.unmapped),unresolved:count(e.routeReview.unresolved),shown:count(e.routeReview.shown),
         publicRows:routeReportedPending?routeReportedPending.rows.length:null,
         publicState:routeReportedPending?"PUBLISHED_SUBSET":e.routeReportedPending?"PROJECTION_REJECTED":"NO_PRODUCER_ENVELOPE"}:null,
       publicationGate:wtr010PublicationPreflight(route,tbr,exactReview),

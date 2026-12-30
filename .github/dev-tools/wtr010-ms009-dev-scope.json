@@ -35,11 +35,11 @@
     "runtimeFiles": 30,
     "nodeVersion": "22.16.0",
     "wranglerVersion": "4.127.1",
-    "assetTree": "d32fcd2a9e27957d385227be7d90245507a1414127a5a46574e5b7320bff0e7d",
+    "assetTree": "0bcdc377f47742c80cf0305ab4c52680f80feeda12655edcaa90543c10aff9f2",
     "runtimeTree": "f08da0b4df1c78750cdfc18aa90643441cb75de2b2c6afc2ee9dee7bee989899",
     "servedMs": {
-      "sha256": "ff232b2ceb60465d2980706a5d22902f461650cd5445494ce7d7546d2c6308bc",
-      "size": 523879
+      "sha256": "90c4d50c7327e559cac350f31579dee2b365c693c6b89f39c7b67ea7316200a4",
+      "size": 524001
     }
   },
   "releaseGates": {

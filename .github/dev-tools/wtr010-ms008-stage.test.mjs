@@ -450,7 +450,7 @@ function ticking(x,selected=true){
  const qaOriginalMetric=wtr010Metric;
  wtr010Metric=(v)=>{qaMetricCalls++;qaOriginalMetric(v);};
  state.summary=${JSON.stringify(selected?'not-arrived':'all')};
- render=()=>{qaRenders++;wtr010RenderView=wtr010PendingView(qaTickNow);wtr010PresentationKey=wtr010ViewKey(wtr010RenderView,qaTickNow);wtr010Metric(wtr010RenderView);};
+ render=()=>{qaRenders++;wtr010RenderView=wtr010PendingView(qaTickNow);wtr010Metric(wtr010RenderView);};
  render();qaRenders=0;qaMetricCalls=0;
  function qaStep(ms){qaTickNow=qaNow+ms;clock();const v=wtr010PendingView(qaTickNow);return {renders:qaRenders,metric:qaSmall.textContent,count:qaCount.textContent,available:v.available,fresh:v.freshCorrelated,correlated:v.correlated,pair:v.rows.length?wtr010PairLabel(v.byRow.get(v.rows[0]),qaTickNow):"",status:v.rows.length?wtr010Timing(v.rows[0],v.byRow.get(v.rows[0]),qaTickNow).status:""};}
  `);

@@ -103,9 +103,9 @@ const map=vm.runInNewContext(source.slice(source.indexOf('function mapMsRow('),s
 const frontend=fs.readFileSync(path.join(expected,'.dev-assets/ms.js'),'utf8');
 const meta=(page,total,rawItems,observedAt)=>wtr010PageMeta({page,total,rawItems,responsePage:page,responseSize:100,observedAt});
 const at=Date.parse('2026-12-30T01:00:00+07:00'), hub='NE1';
-const make=(r,b,{routeTime=at,busTime=at,now=at,accepted=true,current,ambiguousKeys,total=r.length}={})=>{
+const make=(r,b,{routeTime=at,busTime=at,now=at,accepted=true,current,ambiguousKeys,total=r.length,start=at-86400000,end=at+86400000}={})=>{
   const pages=[];for(let i=0;i<Math.max(1,Math.ceil(r.length/100));i++)pages.push(meta(i+1,total,r.slice(i*100,i*100+100),routeTime));
-  const coverage=wtr010RouteCoverage({pages,rows:r,start:at-86400000,end:at+86400000,projectRoute:map});
+  const coverage=wtr010RouteCoverage({pages,rows:r,start,end,projectRoute:map});
   const bus=new Map();bus.ambiguousKeys=ambiguousKeys||new Set();
   bus.wtr010ActivePage=wtr010BusPage({hub,day:'2026-12-30',lane:'HOT',meta:meta(1,b.length,b,busTime),
     exactRows:b.map(x=>wtr010ProjectBus(x,{msDate,extractTbr:extractBusTbrAtV28,hub})),observations:[]});
@@ -242,6 +242,28 @@ test('MS013 documented numeric-string states normalize without admitting malform
  const bad={...raw('2','BAD'),car_state:'03',proof_state:'3',unloading_state:'0'};
  const x=make([good,bad],[],{total:101});
  assert.equal(declared(x).rows.length,1);assert.equal(declared(x).rows[0].proofId,'GOOD');
+});
+
+test('MS014 a positive progress observation during projection does not suppress the other exact pending trip',()=>{
+ const x=make([raw('1','ACTIVE-1'),raw('2','ACTIVE-2')],[]);
+ x.result.rows[0].actualArrivalAt=new Date(at).toISOString();
+ const p=wtr010PublicSourceEvidence(hub,x.result,at);
+ assert.equal(p.routeReview.shown,2);assert.equal(p.routeReview.publicRows,1);
+ assert.equal(p.routeReview.publicState,'PUBLISHED_SUBSET');assert.equal(p.routeReportedPending.rows[0].proofId,'ACTIVE-2');
+ const a=browser({...x,public:p},at,{routeReported:true});assert.equal(a.count,'1*');
+ const y=make([raw()],[]);y.result.wtr010SourceEvidence.routeReportedPending.rows[0].occurrenceId='MISMATCH';
+ const rejected=wtr010PublicSourceEvidence(hub,y.result,at);
+ assert.equal(rejected.routeReview.publicRows,null);assert.equal(rejected.routeReview.publicState,'PROJECTION_REJECTED');
+ assert.equal(browser({...y,public:rejected},at,{routeReported:true}).count,'—');
+});
+test('MS014 ISO Bangkok dates are independent from browser formatting, clipped positive Route scope remains explicit',()=>{
+ const x=make([raw()],[],{start:at-3600000,end:at+3600000});const a=browser(x,at,{routeReported:true});
+ assert.equal(a.count,'1*');assert.equal(a.result.routeIncomplete,true);assert.equal(a.result.viewReason,'VISIBLE');
+ vm.runInContext('bangkokDateValue=()=>"12/30/2026";',a.ctx);
+ assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'1*');
+ vm.runInContext('state.dateFrom="2026-12-31";state.dateTo="2026-12-31";',a.ctx);
+ assert.equal(vm.runInContext('wtr010PendingView(qaNow).viewReason',a.ctx),'VIEW_WINDOW');
+ assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'—');
 });
 
 }

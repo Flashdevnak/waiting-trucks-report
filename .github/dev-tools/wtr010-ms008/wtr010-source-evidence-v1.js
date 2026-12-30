@@ -306,14 +306,17 @@ function publicRouteReportedPending(p,hub,result,route,tbr,matched,now){
   const verified=new Set((matched?.rows||[]).map(occurrence)),seen=new Set(),rows=[];
   for(const v of p.rows){
     const k=occurrence(v),r=actual.get(k);
-    if(v.occurrenceId!==k||seen.has(k)||!r||!inbound(r)||wtr010PositiveProgress(r)||
+    if(v.occurrenceId!==k||seen.has(k)||!r||!inbound(r)||
       v.eligible!==true||!rowId(r)||!keyFor(r)||counts.get(k)!==1||ids.get(rowId(r))!==1||
       proofs.get(keyFor(r))!==1||r.hub&&cleanHub(r.hub)!==hub||
-      r.vehicleStatus!=="ยังมาไม่ถึง"||r.unloadingState!==0&&r.unloadingState!=="0")return null;
-    seen.add(k);rows.push({id:rowId(r),proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
+      (!wtr010PositiveProgress(r)&&(r.vehicleStatus!=="ยังมาไม่ถึง"||r.unloadingState!==0&&r.unloadingState!=="0")))return null;
+    seen.add(k);
+    if(wtr010PositiveProgress(r))continue;
+    rows.push({id:rowId(r),proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
       estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
       matchedAt:verified.has(k)&&v.matchedAt===tbr?.observedAt&&wtr010FreshObservation(v.matchedAt,now)?v.matchedAt:""});
   }
+  if(p.rows.length&&!rows.length)return null;
   return {version:1,authority:p.authority,hub,snapshotAt:p.snapshotAt,routeObservedAt:p.routeObservedAt,
     windowStart:p.windowStart,windowEnd:p.windowEnd,scopeComplete:false,rows};
 }
@@ -427,10 +430,13 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
       invalidProof:count(g.invalidProof),nonemptyProof:count(g.nonemptyProof)}:null;
     const exactReview=wtr010PublicReview(e.exactReview,route,tbr,now,wtr010FreshObservation);
     const operationalPending=publicOperationalPending(e.operationalPending,cleanHub(hub),result,route,tbr,now);
+    const routeReportedPending=publicRouteReportedPending(e.routeReportedPending,cleanHub(hub),result,route,tbr,operationalPending,now);
     return {version:1,hub:cleanHub(hub),snapshotAt:result.syncedAt,route,tbr,proofGate,exactReview,
-      operationalPending,routeReportedPending:publicRouteReportedPending(e.routeReportedPending,cleanHub(hub),result,route,tbr,operationalPending,now),
+      operationalPending,routeReportedPending,
       routeReview:e.routeReview&&["ROUTE_NOT_ACCEPTED","ROUTE_OBSERVATION_MISSING","ROUTE_OBSERVATION_STALE","ROUTE_JOIN_INCOMPLETE","ROUTE_PAGES_INCOMPLETE","ROUTE_REPORT_AVAILABLE"].includes(e.routeReview.reason)?{
-        reason:e.routeReview.reason,observed:count(e.routeReview.observed),active:count(e.routeReview.active),unmapped:count(e.routeReview.unmapped),shown:count(e.routeReview.shown)}:null,
+        reason:e.routeReview.reason,observed:count(e.routeReview.observed),active:count(e.routeReview.active),unmapped:count(e.routeReview.unmapped),shown:count(e.routeReview.shown),
+        publicRows:routeReportedPending?routeReportedPending.rows.length:null,
+        publicState:routeReportedPending?"PUBLISHED_SUBSET":e.routeReportedPending?"PROJECTION_REJECTED":"NO_PRODUCER_ENVELOPE"}:null,
       publicationGate:wtr010PublicationPreflight(route,tbr,exactReview),
       reasonCode:reason(route,tbr),pendingAvailable:false,
       negativeArrivalAuthority:"UNVERIFIED",originLinkage:"UNVERIFIED"};

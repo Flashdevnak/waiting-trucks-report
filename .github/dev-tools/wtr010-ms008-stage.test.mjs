@@ -266,4 +266,40 @@ test('MS014 ISO Bangkok dates are independent from browser formatting, clipped p
  assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'—');
 });
 
+test('MS015 actual appended Origin Manifest preserves pending view and strict inbound binding',async()=>{
+ const x=make([raw('1','PENDING'),{...raw('ORIGIN-1','ORIGIN-PROOF'),type_text:'ต้นทาง'}],[],{busTime:at-16001});
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1*');
+ const cache={rows:[{proofId:'origin-proof',manifestOccurrenceKey:'ORIGIN-1',manifestShippedParcels:123,manifestWeightKg:55,manifestSource:'LH_MANIFEST',manifestUpdatedAt:new Date(at).toISOString()}]};
+ a.ctx.localStorage.getItem=name=>name==='ms_origin_manifest_v1_NE1'?JSON.stringify(cache):null;
+ const {appendOriginManifestFrontend}=await load("origin-manifest-v1.js");
+ const composed=await (await appendOriginManifestFrontend(new Response(frontend))).text();
+ assert.ok(composed.startsWith(frontend.trimEnd()));
+ vm.runInContext('render=function(){wtr010RenderView=wtr010PendingView(qaNow);return wtr010Count(wtr010RenderView);};',a.ctx);
+ vm.runInContext(composed.slice(frontend.trimEnd().length),a.ctx);
+ const run=code=>vm.runInContext(code,a.ctx);
+ assert.equal(run('state.currentRows===payload.rows'),false);
+ assert.equal(run('state.currentRows[1].manifestShippedParcels'),123);
+ assert.equal(run('state.currentRows[0]===payload.rows[0]'),true);
+ assert.equal(run('render()'),'1*');
+ assert.equal(run('render()'),'1*');
+ assert.ok(run('wtr010SelectedItem(state.currentRows[0])'));
+ for(const html of run('[tableRow(state.currentRows[0]),card(state.currentRows[0])]')) {
+  assert.match(html,/ตาม Route · รอยืนยัน TBR/);assert.match(html,/รอรถถึงคลัง/);assert.doesNotMatch(html,/ยกเลิกเส้นทาง|ยกเลิกเที่ยวรถ/);
+ }
+ run('const qaOverlay=state.currentRows;');
+ for(const altered of [
+ 'qaOverlay.map((r,i)=>i===0?{...r}:r)',
+ 'qaOverlay.map((r,i)=>i===1?{...r,vehicleStatus:"รถถึงแล้ว"}:r)',
+ 'qaOverlay.map((r,i)=>i===1?{...r,proofId:"OTHER"}:r)',
+ 'qaOverlay.map((r,i)=>i===1?{...r,estimatedArrivalAt:"2026-12-31T01:00:00+07:00"}:r)',
+ 'qaOverlay.slice(0,1)','[...qaOverlay].reverse()']){
+  run('state.currentRows='+altered);
+  assert.equal(run('wtr010PendingView(qaNow).available'),false,altered);
+  assert.equal(run('wtr010SelectedItem(qaOverlay[0])'),undefined,altered);
+ }
+ run('state.currentRows=qaOverlay;');
+ assert.equal(run('wtr010PendingView(qaNow+60001).available'),false);
+ assert.equal(run('wtr010Count(wtr010PendingView(qaNow))'),'1*');
+});
+
 }

@@ -986,12 +986,12 @@
       "size": 5936
     },
     ".github/dev-tools/wtr010-ms008-stage.test.mjs": {
-      "sha256": "ee6f8f38066c1677fe60c76992798b91b846ca2844f3969e93c61f8461d01a10",
-      "size": 52632
+      "sha256": "de246331255e565e579232414d4be91e22cd001109634a026d03efd49f5c0d4f",
+      "size": 58072
     },
     ".github/dev-tools/wtr010-ms008/stage-contract.json": {
-      "sha256": "6c7eed9d24aa17fe79e2c1735b2b5b948f36c80e9c4ea48de67ac094dfad96ec",
-      "size": 67648
+      "sha256": "1f3c12e7247de621571d93b541680c27bfaadc224f3d2c546ac7bbce50056db2",
+      "size": 69148
     },
     ".github/dev-tools/wtr010-ms008/wtr010-live-review-v1.js": {
       "sha256": "4ad76cee0fe37bc65ecbc1f8ef26223dae0b04f057e611bc683373cc5fcddda3",
@@ -1006,7 +1006,7 @@
       "size": 39071
     },
     ".github/dev-tools/wtr010-ms009-dev-scope.json": {
-      "sha256": "d3ece4e5fd01357eef80edee63f3ad1373346420ebb8f4fa6f541a41717e3e48",
+      "sha256": "256419bc7d179e3d0d0cc0fc39677696d76c8f654eee9d67e4f12095d5f07bed",
       "size": 2285
     },
     ".github/dev-tools/wtr010-ms009-qualification.mjs": {
@@ -2109,8 +2109,8 @@
       "size": 35733
     },
     "ms.js": {
-      "sha256": "1b9ad7e5a4d7baf0e32bacf2d4405314af6748eced2c3bca0338a6813171a0e5",
-      "size": 496724
+      "sha256": "2091a5c707a9606c5ece862cc26bb9a0202fcbb207303a551076f440e2b724f5",
+      "size": 497691
     },
     "proof-v2-actions.js": {
       "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
@@ -2141,8 +2141,8 @@
       "size": 404
     },
     "style.css": {
-      "sha256": "57e37b42f860fc42cf49d4dc7973b56415e46a551430b8785aaeb594818d0794",
-      "size": 152063
+      "sha256": "fce27ce2e56e38b9c4ec035695e2b2e07cdca16b81c233fcd9e993bfa942d042",
+      "size": 152473
     },
     "supervisor-context.js": {
       "sha256": "fc5989101022ad1afefa5001bcd999d1e5da660f2a4f6c9f22c1bb88f346584e",
@@ -2307,13 +2307,13 @@
       "size": 39071
     }
   },
-  "assetTree": "a9bdf73324ef73c404c0ba34c846ad48bf4805578fbdf73405b3994d741c9ee1",
+  "assetTree": "62b48fe89f9f2279a19073633115f99800d193da8e3cb9a9268d00077773820b",
   "runtimeTree": "b32ab71157f49a3c34b5c83beb53189f4a785bc310b9a9aa6c5e555fc706bdf9",
   "scriptUrl": "ms.js?v=20261119-wtr009-dev009b-excel365-in-cell-v1",
   "cacheVersion": "20261119-wtr009-dev009b-excel365-in-cell-v1",
   "servedMs": {
-    "sha256": "10e674259971de5c599a039564f09ee635a832e1b52359403d1262b786fd6eb3",
-    "size": 525438,
+    "sha256": "c7718e3e50b2fe3991c9e181bfa346ba03e026e2b47d3667e2a95bd3b1118289",
+    "size": 526405,
     "transform": "appendOriginManifestFrontend",
     "runtimeModuleSHA256": "d3c4c47ce364c6aa65a2b5482f48a8893e992b8e5eaa4d7ea4e145ba2bbf8d6c"
   },

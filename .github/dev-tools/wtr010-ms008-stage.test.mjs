@@ -609,4 +609,67 @@ test('MS020 conflicting previous positive and newest blank Bus page cannot bypas
  assert.equal(browser({...x,result,public:pub},at,{routeReported:true}).count,'—');
 });
 
+
+// MS021: presentation-only compaction, source and admission still fully available.
+function ms021Render(a) {
+ return vm.runInContext('wtr010RenderView=wtr010PendingView(Date.now());[tableRow(state.currentRows[0]),card(state.currentRows[0])]',a.ctx);
+}
+function ms021Released(actual='2026-12-29 22:48:00') {
+ const eta='2026-12-30 20:50:00', route={...raw('1','ACTIVE',3,eta),previous_estimate_start_time:'2026-12-29 23:00:00',previous_actual_start_time:actual};
+ const bus={...br('ACTIVE',eta),leave_store_info:fields('OTHER_DC','attendanceรถออกจากคลังต้นทาง','-','P:2026-12-29 23:00:00','A:'+actual)};
+ return {route,bus,eta};
+}
+test('MS021 selected fresh pending removes empty actuals and routine source status on both existing renderers',()=>{
+ const {route,bus}=ms021Released();
+ const a=browser(make([route],[bus]),at,{routeReported:true});
+ assert.equal(a.count,'1');
+ for(const h of ms021Render(a)){
+  assert.match(h,/wtr010-pending-eta/);assert.match(h,/คาดว่าจะถึง<\/b>/);assert.match(h,/คาดว่าจะถึงใหม่/);
+  assert.match(h,/ปล่อยก่อนเวลา · 12 นาที/);assert.match(h,/ออกต้นทางช้า<\/span><strong>0 นาที/);
+  assert.match(h,/รอรถถึงคลัง/);assert.match(h,/ประมาณจากแผน/);
+  assert.doesNotMatch(h,/ถึงจริง|ยังไม่มีเวลาจริง|arrival-system-row|ตรวจข้อมูลต้นทาง|ข้อมูล KIT\/TBR|พบคู่ TBR ในรอบสด|data-cancel-ms-route/);
+ }
+ const exp=vm.runInContext('wtr010Export(state.currentRows[0],wtr010SelectedItem(state.currentRows[0]),qaNow)',a.ctx);
+ assert.match(exp['ตรวจข้อมูลจุดปล่อยรถ'],/2026-12-30 01:00:00/);
+ assert.equal(exp['ข้อมูล KIT/TBR'],'พบคู่ TBR ในรอบสด');
+ assert.equal(exp['ออกช้า (นาที)'],0);
+ assert.equal(vm.runInContext('wtr010PendingView(qaNow).freshCorrelated',a.ctx),1);
+});
+test('MS021 stale and unmatched pairing keep visible warnings and unverified plan-only countdown',()=>{
+ const {route,bus}=ms021Released();
+ for(const [b,opts,label] of [[[bus],{busTime:at-16001},/รอยืนยันข้อมูลสด/],[[],{},/รอยืนยัน TBR/]]){
+  const a=browser(make([route],b,opts),at,{routeReported:true});assert.equal(a.count,'1');
+  for(const h of ms021Render(a)){assert.match(h,label);assert.match(h,/ข้อมูล KIT\/TBR/);assert.doesNotMatch(h,/arrival-system-row|ถึงจริง|ตรวจข้อมูลต้นทาง|ตรวจข้อมูลสาขาก่อนหน้า/);}
+ }
+ const a=browser(make([raw()],[]),at,{routeReported:true});
+ for(const h of ms021Render(a)){assert.match(h,/ยังไม่พบเวลาปล่อยจริง/);assert.match(h,/ยังประเมินไม่ได้/);assert.match(h,/อิงแผนเดิม/);}
+});
+test('MS021 routine TBR status becomes an actual warning as the same observation ages, no refresh request',()=>{
+ const {route,bus}=ms021Released();
+ const a=browser(make([route],[bus]),at,{routeReported:true});
+ assert.doesNotMatch(ms021Render(a)[0],/ข้อมูล KIT\/TBR/);
+ vm.runInContext('Date.now=()=>qaNow+16001',a.ctx);
+ for(const h of ms021Render(a))assert.match(h,/รอยืนยันข้อมูลสด/);
+ vm.runInContext('Date.now=()=>qaNow+60001',a.ctx);
+ assert.equal(vm.runInContext('wtr010PendingView(Date.now()).available',a.ctx),false);
+});
+test('MS021 nonselected and accepted arrival views preserve actual KIT/TBR fields and waiting queue',()=>{
+ const {route,bus}=ms021Released();
+ const a=browser(make([route],[bus]),at,{routeReported:true});
+ const run=code=>vm.runInContext(code,a.ctx);
+ run('state.summary="all"');
+ for(const h of ms021Render(a)){assert.match(h,/arrival-system-row/);assert.match(h,/ถึงจริงที่ใช้/);assert.doesNotMatch(h,/wtr010-pending-eta/);}
+ run('state.currentRows=state.currentRows.map(r=>({...r,actualArrivalAt:new Date(qaNow-60000).toISOString(),scheduleTbrArrivalAt:new Date(qaNow-30000).toISOString()}));state.rows=state.currentRows;state.summary="waiting";state.queue="queue";');
+ assert.deepEqual(ms019Ids(a.ctx,'filteredRows()'),['1']);
+ assert.equal(run('queueAdmissionArrival(state.currentRows[0]).toISOString()'),new Date(at-60000).toISOString());
+ for(const h of ms021Render(a)){assert.match(h,/arrival-system-row/);assert.match(h,/<em>KIT<\/em>/);assert.match(h,/<em>TBR<\/em>/);assert.match(h,/ถึงจริงที่ใช้/);assert.doesNotMatch(h,/wtr010-pending-eta/);}
+});
+test('MS021 destination and drop retain distinct routing labels, unknown source details stay hidden only in selected pending',()=>{
+ const {route,bus,eta}=ms021Released('2026-12-29 23:20:00');
+ const drop={...route,type_text:'จุดดรอป'};
+ const busDrop={...bus,next_store_info:fields('NE1','จุดดรอป','-','P:'+eta,'A:-')};
+ const a=browser(make([drop],[busDrop]),at,{routeReported:true});assert.equal(a.count,'1');
+ for(const h of ms021Render(a)){assert.match(h,/รอรถถึงจุดดรอป/);assert.match(h,/20 นาที/);assert.match(h,/wtr010-pending-eta/);assert.doesNotMatch(h,/arrival-system-row|data-cancel-ms-route/);}
+});
+
 }

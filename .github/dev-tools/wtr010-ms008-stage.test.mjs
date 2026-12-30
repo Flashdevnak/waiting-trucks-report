@@ -945,16 +945,74 @@ function fixture(){
  add({id:'noproof',proofId:'',attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-29T19:00:00.000Z'});
  for(let i=0;i<1000;i++)add({id:'old'+i,attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-20T10:00:00.000Z'},'2026-12-20T10:01:00.000Z');
  const env={DB:{prepare(sql){assert.match(sql,/^\s*(SELECT|WITH)/i);const entry={sql,args:[],plan:[]};statements.push(entry);return{bind(...v){entry.args=v;return this},async all(){entry.plan=db.prepare('EXPLAIN QUERY PLAN '+sql).all(...entry.args).map(x=>x.detail);return {results:db.prepare(sql).all(...entry.args)}},async first(){return db.prepare(sql).get(...entry.args)}}}}};
- return {db,env,statements,actor:{branches:['NE1']}};
+ return {db,env,statements,add,actor:{branches:['NE1']}};
 }
 test('MS023 report uses pointer + scoped proof, includes cross-midnight, exact last millisecond, distinct repeated barcode, excludes unverified/other HUB/no proof',async()=>{
- const f=fixture();try{const r=await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30');assert.deepEqual(Array.from(r.rows,x=>x.id).sort(),['cross','drop','sched']);assert.equal(r.complete,true);assert.equal(r.upstreamMsCalls,0);assert.equal(r.historyWrites,0);assert.equal(f.statements.length,3);assert.match(f.statements[1].plan.join(' '),/SEARCH l USING INDEX|SEARCH l USING COVERING INDEX/);assert.match(f.statements[1].plan.join(' '),/SEARCH h USING INTEGER PRIMARY KEY/);assert.doesNotMatch(f.statements[1].plan.join(' '),/SEARCH h USING INDEX idx_ms_route_history/);assert.match(f.statements[2].sql,/route_id IN/);console.log('MS023_PLAN',f.statements.map(x=>x.plan.join(' | ')).join('\n'));}finally{f.db.close()}
+ const f=fixture();try{const r=await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30');assert.deepEqual(Array.from(r.rows,x=>x.id).sort(),['cross','drop','sched']);assert.equal(r.complete,true);assert.equal(r.upstreamMsCalls,0);assert.equal(r.historyWrites,0);assert.equal(f.statements.length,4);assert.match(f.statements[2].plan.join(' '),/SEARCH l USING INDEX|SEARCH l USING COVERING INDEX/);assert.match(f.statements[2].plan.join(' '),/SEARCH h USING INTEGER PRIMARY KEY/);assert.doesNotMatch(f.statements[2].plan.join(' '),/SEARCH h USING INDEX idx_ms_route_history/);assert.match(f.statements[3].sql,/route_id IN/);console.log('MS023_PLAN',f.statements.map(x=>x.plan.join(' | ')).join('\n'));}finally{f.db.close()}
 });
 test('MS023 report authorization, ready marker, invalid date, maximum range, zero matches',async()=>{
  const f=fixture();try{await assert.rejects(c.msCompletionReport(f.env,f.actor,'EA2','2026-12-30','2026-12-30'),{code:'FORBIDDEN'});assert.equal(f.statements.length,0);await assert.rejects(c.msCompletionReport(f.env,f.actor,'NE1','2026-02-31','2026-03-04'),{code:'INVALID_DATE_RANGE'});await assert.rejects(c.msCompletionReport(f.env,f.actor,'NE1','2026-11-01','2026-12-30'),{code:'DATE_RANGE_TOO_LARGE'});assert.equal((await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-25','2026-12-25')).rows.length,0);f.db.exec('UPDATE ms_route_latest_meta SET ready=0');await assert.rejects(c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30'),{code:'HISTORY_POINTER_UNAVAILABLE'});}finally{f.db.close()}
 });
 test('MS023 daily 7 inclusive days, 8 rejected before db, completion proof at cutoff, last millisecond',async()=>{
  const f=fixture();try{const r=await c.msDailyArchive(f.env,f.actor,'NE1','2026-12-23','2026-12-29');assert.equal(r.asOf,'2026-12-29T16:59:59.999Z');const cross=r.rows.find(x=>x.id==='cross');assert.equal(cross.unloadingState,1);assert.equal(cross.completionObservedLive,false);const count=f.statements.length;await assert.rejects(c.msDailyArchive(f.env,f.actor,'NE1','2026-12-23','2026-12-30'),{code:'DATE_RANGE_TOO_LARGE'});assert.equal(f.statements.length,count);const next=await c.msDailyArchive(f.env,f.actor,'NE1','2026-12-24','2026-12-30');assert.equal(next.rows.find(x=>x.id==='cross').completionObservedLive,true);assert.equal(next.rows.find(x=>x.id==='unverified').unloadingCompletedAt,'');}finally{f.db.close()}
+});
+
+test('MS023B optional day and finish expression indexes preserve exact results, cross-day corrections, timestamps, and cancellation scope',async()=>{
+ const f=fixture();try{
+  f.add({id:'moved',attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-29T09:00:00.000Z'},'2026-12-29T10:00:00.000Z');
+  f.add({id:'moved',attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-30T12:00:00.000Z'},'2026-12-30T13:00:00.000Z');
+  f.add({id:'tie',attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-29T09:00:00.000Z'},'2026-12-29T10:00:00.000Z');
+  f.add({id:'tie',attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-30T12:00:00.000Z'},'2026-12-29T10:00:00.000Z');
+  f.db.prepare("INSERT INTO ms_route_cancellations VALUES(?,?,?,?,?,?)").run('NE1','cross',1,'2026-12-29T12:00:00.000Z','QA','cancel');
+  f.db.prepare("INSERT INTO ms_route_cancellations VALUES(?,?,?,?,?,?)").run('EA2','cross',1,'2026-12-29T12:00:00.000Z','OTHER','cancel');
+  f.db.prepare("INSERT INTO ms_route_history VALUES(?,?,?,?,?,?,?)").run('invalidJSON','old1','NE1','UPDATED','2026-12-29T13:00:00.000Z','{invalid','QA');
+  const daily=()=>c.msDailyArchive(f.env,f.actor,'NE1','2026-12-29','2026-12-29');
+  const report=()=>c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30');
+  const base=await daily(),baseReport=await report();const baseStatements=f.statements.slice();
+  assert.equal(base.readPlan,'LEGACY_REGISTRY');assert.equal(baseReport.readPlan,'LEGACY_LATEST_POINTER');
+  assert.ok(base.rows.some(r=>r.id==='moved'));assert.ok(!base.rows.some(r=>r.id==='tie'));assert.equal(base.rows.find(r=>r.id==='cross').queueCancelledBy,'QA');
+  f.db.exec(fs.readFileSync(path.join(dir,'wtr010-ms008/ms023b-index-review.sql'),'utf8'));
+  f.statements.length=0;const next=await daily(),nextReport=await report();
+  assert.equal(next.readPlan,'INDEXED_DAY_CANDIDATES');assert.equal(nextReport.readPlan,'INDEXED_FINISH_DAY');
+  assert.deepEqual(JSON.stringify(next.rows),JSON.stringify(base.rows));assert.deepEqual(JSON.stringify(nextReport.rows),JSON.stringify(baseReport.rows));
+  const read=f.statements.find(x=>x.sql.includes('WITH candidate_ids')),finish=f.statements.find(x=>x.sql.includes('INDEXED BY idx_ms023b_history_finish_v1'));
+  assert.match(read.plan.join(' '),/SEARCH ms_route_history USING INDEX idx_ms023b_history_business_day_v1 \(hub=\? AND <expr>>\? AND <expr><\?\)/);
+  assert.match(finish.plan.join(' '),/SEARCH h USING INDEX idx_ms023b_history_finish_v1 \(hub=\? AND <expr>>\? AND <expr><\?\)/);
+  assert.ok(f.statements.filter(x=>x.sql.includes('ms_route_cancellations')).every(x=>x.sql.includes('route_id IN')));
+  // A later correction must remove the stale candidate, even if an older snapshot matched the selected day.
+  const later=await c.msDailyArchive(f.env,f.actor,'NE1','2026-12-29','2026-12-29','2026-12-30T14:00:00.000Z');
+  assert.ok(!later.rows.some(r=>r.id==='moved'||r.id==='tie'));
+  // Add after indexes: no backfill/manual writes needed for normal subsequent history inserts.
+  f.add({id:'new-indexed',attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-30T14:00:00.000Z'},'2026-12-30T14:01:00.000Z');
+  assert.ok((await report()).rows.some(r=>r.id==='new-indexed'));
+  await assert.rejects(c.msDailyArchive(f.env,f.actor,'NE1','2026-02-31','2026-03-04'),{code:'INVALID_DATE_RANGE'});
+  console.log('MS023B_INDEX_PLAN',read.plan.join(' | '),finish.plan.join(' | '));
+  if(process.env.MS023B_QUERY_EVIDENCE)fs.writeFileSync(process.env.MS023B_QUERY_EVIDENCE,JSON.stringify({dailyOld:baseStatements.find(x=>x.sql.includes('WITH latest')),dailyNew:read,reportOld:baseStatements.find(x=>x.sql.includes('CROSS JOIN ms_route_history h ON h.rowid=l.history_rowid')),reportNew:finish}));
+ }finally{f.db.close()}
+});
+test('MS023B v7 accepted daily cache never bootstraps history; invalid/midnight caches rebuild; missing TBR indexed top-one batches only',async()=>{
+ const f=fixture();try{
+  let bootstrap=0,cache;
+  const nowDay='2026-12-30';
+  const row={id:'cross',attendanceType:'ปลายทาง',unloadingState:2,completionObservedLive:true,unloadingCompletedAt:'2026-12-29T17:20:00.000Z',scheduleTbrArrivalAt:'2026-12-29T16:20:00.000Z'};
+  const ctx=vm.createContext({Date,Set,Map,Intl,access:()=>true,fail:()=>{throw Error('denied')},thaiDay:()=>nowDay,readMsLiveCache:async()=>cache,bootstrapCompletedToday:async()=>{bootstrap++;return [row]}});
+  vm.runInContext(section('function normalizeMsAttendance(', 'export function msDate(')+section('function thaiDayForValue(', 'async function bootstrapCompletedToday(')+section('async function recoverCompletedTbrV29(', 'const MS_SYNC_CLAIM_LEASE_MS'),ctx);
+  cache={format:7,completedDay:nowDay,completedRows:[row],rows:[]};
+  for(let i=0;i<50;i++){const r=await ctx.readMsCompletedToday(f.env,f.actor,'NE1');assert.equal(r.total,1);}
+  assert.equal(bootstrap,0);assert.equal(f.statements.length,0);
+  cache={...cache,completedDay:'2026-12-29'};await ctx.readMsCompletedToday(f.env,f.actor,'NE1');assert.equal(bootstrap,1);
+  cache={...cache,format:7,completedDay:nowDay,completedRows:[{...row,completionObservedLive:undefined}]};await ctx.readMsCompletedToday(f.env,f.actor,'NE1');assert.equal(bootstrap,2);
+  cache={format:2,completedDay:nowDay,completedRows:[row],rows:[]};await ctx.readMsCompletedToday(f.env,f.actor,'NE1');assert.equal(bootstrap,3);
+  f.add({id:'cross',scheduleTbrArrivalAt:'2026-12-29T16:05:00.000Z'},'2026-12-29T16:50:00.000Z');
+  f.add({id:'cross',scheduleTbrArrivalAt:'bad'},'2026-12-29T19:00:00.000Z');
+  f.add({id:'cross',scheduleTbrArrivalAt:''},'2026-12-29T20:00:00.000Z');
+  f.add({id:'cross',hub:'EA2',scheduleTbrArrivalAt:'2026-12-29T16:10:00.000Z'},'2026-12-29T22:00:00.000Z');
+  const many=[{...row,scheduleTbrArrivalAt:''},...Array.from({length:161},(_,i)=>({id:'not-found-'+i}))];
+  f.statements.length=0;const got=await ctx.recoverCompletedTbrV29(f.env,'NE1',many);
+  assert.equal(got[0].scheduleTbrArrivalAt,'2026-12-29T16:05:00.000Z');assert.equal(f.statements.length,3);
+  for(const x of f.statements){assert.match(x.sql,/LIMIT 1/);assert.match(x.plan.join(' '),/SEARCH h2 USING INDEX idx_ms_route_history_hub_route_snapshot/);assert.ok(x.args.length<=82);}
+  assert.equal(got.length,many.length);
+ }finally{f.db.close()}
 });
 }
 
@@ -988,3 +1046,12 @@ test('MS023 main archive cache reuses accepted range and rejects incomplete/wron
  vm.runInContext(chunk,ctx);const get=()=>vm.runInContext('ms023ReadArchive("NE1","2026-12-23","2026-12-29")',ctx);await Promise.all([get(),get()]);await get();assert.equal(calls,1);vm.runInContext('ms023ClearArchiveCache()',ctx);reply={...reply,complete:false};await assert.rejects(get(),/ไม่ครบ/);assert.equal(calls,2);
 });
 }
+
+// Hosted required browser lane: real Chromium, localhost fixture only. Local without
+// Chrome reports NOT_RUN explicitly; it cannot be mistaken for the Hosted gate.
+if(process.env.REQUIRE_NODE22==="1" || process.env.MS023B_REQUIRE_BROWSER==="1"){
+ test('MS023B actual Chromium desktop/mobile report, XLSX and PNG download, no provider', {timeout:120000},async()=>{
+  const {qualifyMs023bBrowser}=await import('./wtr010-ms008/ms023b-browser.mjs');
+  const out=await qualifyMs023bBrowser(expected);assert.equal(out.length,2);
+ });
+}else console.log('MS023B_CHROMIUM_LOCAL_NOT_RUN');

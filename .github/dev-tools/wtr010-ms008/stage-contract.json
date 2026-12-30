@@ -268,8 +268,8 @@
         "size": 35733
       },
       "ms.js": {
-        "sha256": "a03d732d0e0de558c1bdbcd7bb04a7882b10096d3a46150f8403f131d721fa91",
-        "size": 501595
+        "sha256": "efcdef4a2dba3364698130b2375ab9008478f48145a9abdc10d0aba38db0f1b6",
+        "size": 501991
       },
       "proof-v2-actions.js": {
         "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
@@ -354,8 +354,8 @@
         "size": 6472
       },
       "index.js": {
-        "sha256": "97c32569620009f31a4b573d600a6530eb769133c76690e326562fe067a273e6",
-        "size": 392799
+        "sha256": "a68743a7832db63c713c7f01d76e2ee739223bd9af78998b1706b7686d54316b",
+        "size": 396269
       },
       "ms-history-pointer-v1.js": {
         "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
@@ -655,14 +655,19 @@
           "after": "  const captureView=state.summary===\"not-arrived\"?wtr010PendingView():null;\n  if(captureView&&!captureView.available)return toast(\"ยังยืนยันข้อมูล KIT/TBR ไม่ครบ\",true);\n  // Use the selected rows, not the inactive/progressively rendered Desktop DOM.\n  const rows = captureView?captureView.rows:dedupeRoutes(filteredRows());\n"
         },
         {
+          "start": 214614,
+          "before": "    stage.style.position = \"static\";\n    stage.style.left = \"auto\";\n    stage.style.top = \"auto\";\n",
+          "after": "    // Measure out of view on mobile and desktop; never expand the live document.\n    stage.style.position = \"fixed\";\n    stage.style.left = \"-100000px\";\n    stage.style.top = \"0\";\n    stage.style.boxSizing = \"border-box\";\n"
+        },
+        {
           "start": 215003,
           "before": "    const table = document.querySelector(\"#desktop-table .ms-table\")?.cloneNode(true);\n    if (!table) throw new Error(\"ไม่พบตารางที่จะแคป\");\n",
           "after": "    const sourceTable=document.querySelector(\"#desktop-table .ms-table\");\n    if(!sourceTable)throw new Error(\"ไม่พบตารางที่จะแคป\");\n    const table=sourceTable.cloneNode(false);\n    table.style.display=\"table\";table.style.width=\"100%\";\n    const head=sourceTable.querySelector(\"thead\");\n    if(head)table.append(head.cloneNode(true));\n    const body=document.createElement(\"tbody\");body.style.display=\"table-row-group\";\n    const priorView=wtr010RenderView;\n    try{\n      if(captureView)wtr010RenderView=captureView;\n      body.innerHTML=rows.map(tableRow).join(\"\");\n    }finally{wtr010RenderView=priorView}\n    if(body.rows.length!==rows.length)throw new Error(\"จำนวนเที่ยวในภาพไม่ตรงกับตาราง\");\n    table.append(body);\n"
         },
         {
-          "start": 215572,
-          "before": "    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n",
-          "after": "    const scale=Math.min(1,8192/Math.max(width,height),Math.sqrt(16000000/(width*height)));\n    const imageWidth=Math.max(1,Math.round(width*scale)), imageHeight=Math.max(1,Math.round(height*scale));\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${imageWidth}\" height=\"${imageHeight}\" viewBox=\"0 0 ${width} ${height}\"><foreignObject width=\"${width}\" height=\"${height}\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n"
+          "start": 215508,
+          "before": "    const xhtml = new XMLSerializer().serializeToString(stage);\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n",
+          "after": "    // The serialised image needs an on-canvas clone, not the off-screen measuring node.\n    const imageStage=stage.cloneNode(true);\n    imageStage.style.position=\"static\";\n    imageStage.style.left=\"auto\";imageStage.style.top=\"auto\";imageStage.style.zIndex=\"auto\";\n    const xhtml = new XMLSerializer().serializeToString(imageStage);\n    const scale=Math.min(1,8192/Math.max(width,height),Math.sqrt(16000000/(width*height)));\n    const imageWidth=Math.max(1,Math.round(width*scale)), imageHeight=Math.max(1,Math.round(height*scale));\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${imageWidth}\" height=\"${imageHeight}\" viewBox=\"0 0 ${width} ${height}\"><foreignObject width=\"${width}\" height=\"${height}\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n"
         },
         {
           "start": 216209,
@@ -867,9 +872,9 @@
           "after": "  if (Array.isArray(selectedIds) && !selectedIds.length) return new Set();\n  if (Array.isArray(selectedIds) && selectedIds.length > 80) {\n    const result = new Set();\n    for (let i=0;i<selectedIds.length;i+=80) for (const id of await verifiedCompletionRouteIds(env,hub,snapshotCutoff,selectedIds.slice(i,i+80))) result.add(id);\n    return result;\n  }\n  const scoped = Array.isArray(selectedIds);\n  const scopeSql = scoped ? \" AND route_id IN (\"+selectedIds.map(()=>\"?\").join(\",\")+\")\" : \"\";\n"
         },
         {
-          "start": 169372,
-          "before": "        WHERE hub=? AND (?='' OR snapshot_at<=?) AND json_valid(payload_json)=1\n",
-          "after": "        WHERE hub=? AND (?='' OR snapshot_at<=?) AND json_valid(payload_json)=1${scopeSql}\n"
+          "start": 169341,
+          "before": "         FROM ms_route_history\n        WHERE hub=? AND (?='' OR snapshot_at<=?) AND json_valid(payload_json)=1\n",
+          "after": "         FROM ms_route_history ${scoped ? \"INDEXED BY idx_ms_route_history_hub_route_snapshot\" : \"\"}\n        WHERE hub=? AND (?='' OR snapshot_at<=?) AND json_valid(payload_json)=1${scopeSql}\n"
         },
         {
           "start": 169603,
@@ -880,6 +885,21 @@
           "start": 170337,
           "before": "  ).bind(hub, cutoff, cutoff).all();\n",
           "after": "  ).bind(hub, cutoff, cutoff, ...(scoped ? selectedIds : [])).all();\n"
+        },
+        {
+          "start": 178109,
+          "before": "  // Read only the missing completed route IDs from the existing indexed history.\n  // This is Turso-only, read-only, user/detail-path work: upstream BusTime calls = 0.\n  const placeholders = missingIds.map(() => \"?\").join(\",\");\n  const history = await env.DB.prepare(\n    \"SELECT route_id,payload_json \" +\n    \"FROM ms_route_history INDEXED BY idx_ms_route_history_hub_route_snapshot \" +\n    \"WHERE hub=? AND route_id IN (\" + placeholders + \") \" +\n    \"AND json_valid(payload_json)=1 \" +\n    \"AND COALESCE(json_extract(payload_json,'$.scheduleTbrArrivalAt'),'')<>'' \" +\n    \"ORDER BY route_id,snapshot_at DESC,rowid DESC\",\n  ).bind(hub, ...missingIds).all();\n\n",
+          "after": "  // MS023B: indexed top-one lookup; do not return every snapshot for each missing route.\n"
+        },
+        {
+          "start": 178802,
+          "before": "  for (const item of history.results || []) {\n    if (tbrByRoute.has(item.route_id)) continue;\n    try {\n      const row = JSON.parse(item.payload_json || \"{}\");\n      const tbr = String(row?.scheduleTbrArrivalAt || \"\").trim();\n      if (tbr && Number.isFinite(Date.parse(tbr))) tbrByRoute.set(item.route_id, tbr);\n    } catch {}\n",
+          "after": "  for (let offset=0; offset<missingIds.length; offset+=80) {\n    const ids=missingIds.slice(offset,offset+80);\n    const values=ids.map(()=>\"(?)\").join(\",\");\n    const history=await env.DB.prepare(\n      `WITH wanted(route_id) AS (VALUES ${values})\n       SELECT wanted.route_id,h.payload_json\n       FROM wanted CROSS JOIN ms_route_history h ON h.rowid=(\n         SELECT h2.rowid FROM ms_route_history h2 INDEXED BY idx_ms_route_history_hub_route_snapshot\n          WHERE h2.hub=? AND h2.route_id=wanted.route_id AND json_valid(h2.payload_json)=1\n            AND julianday(NULLIF(json_extract(h2.payload_json,'$.scheduleTbrArrivalAt'),'')) IS NOT NULL\n          ORDER BY h2.snapshot_at DESC,h2.rowid DESC LIMIT 1\n       ) WHERE h.hub=? AND h.route_id=wanted.route_id`\n    ).bind(...ids,hub,hub).all();\n    for (const item of history.results || []) {\n      try {\n        const tbr=String(JSON.parse(item.payload_json||\"{}\")?.scheduleTbrArrivalAt||\"\").trim();\n        if(tbr&&Number.isFinite(Date.parse(tbr)))tbrByRoute.set(item.route_id,tbr);\n      } catch {}\n    }\n"
+        },
+        {
+          "start": 179670,
+          "before": "  const previous =\n    cache?.format === 2 && cache.completedDay === day\n      ? cache.completedRows\n      : await bootstrapCompletedToday(env, hub, day);\n",
+          "after": "  // MS023B: the producer writes format 7, not 2. Reuse exactly the same\n  // finished-day provenance contract; never replay today's history for a valid cache.\n  const ready = cache?.format === 7 && cache.completedDay === day &&\n    Array.isArray(cache.completedRows) &&\n    cache.completedRows.every(row => typeof row?.completionObservedLive === \"boolean\");\n  const previous = ready ? cache.completedRows : await bootstrapCompletedToday(env, hub, day);\n"
         },
         {
           "start": 186207,
@@ -907,6 +927,11 @@
           "after": "async function msDailyArchive(env, actor, hub, startValue, endValue, asOfValue = \"\") {\n"
         },
         {
+          "start": 291429,
+          "before": "  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs)\n",
+          "after": "  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs ||\n      new Date(startMs+7*3600000).toISOString().slice(0,10)!==start ||\n      new Date(thaiDateBoundary(end,false)+7*3600000).toISOString().slice(0,10)!==end)\n"
+        },
+        {
           "start": 291737,
           "before": "  if (endMs - startMs > 6 * 86400000)\n",
           "after": "  if (thaiDateBoundary(end, false) - startMs > 6 * 86400000)\n"
@@ -917,19 +942,29 @@
           "after": "  const explicitAsOf=String(asOfValue||\"\");\n  if(explicitAsOf&&!Number.isFinite(Date.parse(explicitAsOf))) fail(\"ขอบเขตเวลาประวัติไม่ถูกต้อง\",\"INVALID_HISTORY_AS_OF\");\n  const endInclusive=thaiDateBoundary(end,false)+86400000-1;\n  const historyCutoff=new Date(explicitAsOf?Date.parse(explicitAsOf):endInclusive).toISOString();\n"
         },
         {
+          "start": 292210,
+          "before": "  const [historyResult, cancellationResult] = await Promise.all([\n    env.DB.prepare(\n      `WITH latest AS (\n",
+          "after": "  // MS023B: optional, explicit review-only index migration. The index narrows\n  // candidate route IDs, but latest-at-cutoff is still checked across ALL days.\n  // Never backfill or create indexes from a user request.\n  const indexed = await ms023bIndexPresent(env,\"idx_ms023b_history_business_day_v1\");\n  const query = indexed ? `WITH candidate_ids AS MATERIALIZED (\n    SELECT DISTINCT route_id FROM ms_route_history INDEXED BY idx_ms023b_history_business_day_v1\n    WHERE hub=? AND json_valid(payload_json)=1\n      AND (${MS_CANONICAL_BUSINESS_DAY_SQL})>=? AND (${MS_CANONICAL_BUSINESS_DAY_SQL})<=?\n      AND snapshot_at<=?\n  ), latest AS (\n    SELECT h.route_id,h.payload_json,h.snapshot_at,h.synced_by,h.event_type\n    FROM candidate_ids c\n    CROSS JOIN ms_route_registry r ON r.hub=? AND r.route_id=c.route_id\n    CROSS JOIN ms_route_history h ON h.rowid=(\n      SELECT h2.rowid FROM ms_route_history h2 INDEXED BY idx_ms_route_history_hub_route_snapshot\n      WHERE h2.hub=r.hub AND h2.route_id=r.route_id AND h2.snapshot_at<=?\n      ORDER BY h2.snapshot_at DESC,h2.rowid DESC LIMIT 1\n    ) WHERE h.hub=r.hub AND h.route_id=r.route_id AND json_valid(h.payload_json)=1\n  ), daily AS (\n    SELECT route_id,payload_json,snapshot_at,synced_by,event_type,\n      ${MS_CANONICAL_BUSINESS_DAY_SQL} AS business_day FROM latest\n  )\n  SELECT route_id,payload_json,snapshot_at,synced_by,event_type,business_day FROM daily\n  WHERE business_day>=? AND business_day<=? ORDER BY business_day DESC,snapshot_at DESC,route_id DESC LIMIT 5001`\n  : `WITH latest AS (\n"
+        },
+        {
           "start": 293242,
-          "before": "      LIMIT 5000`,\n",
-          "after": "      LIMIT 5001`,\n"
+          "before": "      LIMIT 5000`,\n    )\n      .bind(historyCutoff, hub, hub, start, end)\n      .all(),\n    env.DB.prepare(\n      \"SELECT route_id,cancelled_at,cancelled_by,reason FROM ms_route_cancellations WHERE hub=? AND active=1 AND cancelled_at<=?\",\n    )\n      .bind(hub, historyCutoff)\n      .all(),\n  ]);\n\n",
+          "after": "      LIMIT 5001`;\n  const args=indexed ? [hub,start,end,historyCutoff,hub,historyCutoff,start,end]\n    : [historyCutoff,hub,hub,start,end];\n  const historyResult=await env.DB.prepare(query).bind(...args).all();\n"
         },
         {
           "start": 293668,
-          "before": "  const verifiedCompletionRoutes = await verifiedCompletionRouteIds(env, hub, historyCutoff);\n",
-          "after": "  if(historyResult.results.length>5000) fail(\"ข้อมูลมากเกินขอบเขต กรุณาเลือกช่วงวันที่สั้นลง\",\"REPORT_RANGE_LIMIT\",422);\n  const completionCandidates=historyResult.results.map(item=>{try{return {id:item.route_id,at:JSON.parse(item.payload_json)?.unloadingCompletedAt}}catch{return null}}).filter(item=>item?.at);\n  const modernOnly=completionCandidates.every(item=>Date.parse(item.at)>=Date.parse(\"2026-09-08T12:39:00.000Z\"));\n  const verifiedCompletionRoutes = await verifiedCompletionRouteIds(env, hub, historyCutoff, modernOnly?completionCandidates.map(item=>item.id):null);\n"
+          "before": "  const verifiedCompletionRoutes = await verifiedCompletionRouteIds(env, hub, historyCutoff);\n  const cancellations = new Map(\n    cancellationResult.results.map((row) => [row.route_id, row]),\n  );\n",
+          "after": "  if(historyResult.results.length>5000) fail(\"ข้อมูลมากเกินขอบเขต กรุณาเลือกช่วงวันที่สั้นลง\",\"REPORT_RANGE_LIMIT\",422);\n  const completionCandidates=historyResult.results.map(item=>{try{return {id:item.route_id,at:JSON.parse(item.payload_json)?.unloadingCompletedAt}}catch{return null}}).filter(item=>item?.at);\n  const modernOnly=completionCandidates.every(item=>Date.parse(item.at)>=Date.parse(\"2026-09-08T12:39:00.000Z\"));\n  const verifiedCompletionRoutes = await verifiedCompletionRouteIds(env, hub, historyCutoff, modernOnly?completionCandidates.map(item=>item.id):null);\n  const cancellations=new Map();\n  const selectedIds=[...new Set(historyResult.results.map(item=>item.route_id))];\n  for(let offset=0;offset<selectedIds.length;offset+=80){\n    const ids=selectedIds.slice(offset,offset+80);\n    const result=await env.DB.prepare(\n      \"SELECT route_id,cancelled_at,cancelled_by,reason FROM ms_route_cancellations WHERE hub=? AND active=1 AND cancelled_at<=? AND route_id IN (\"+ids.map(()=>\"?\").join(\",\")+\")\"\n    ).bind(hub,historyCutoff,...ids).all();\n    for(const row of result.results||[])cancellations.set(row.route_id,row);\n  }\n"
+        },
+        {
+          "start": 295071,
+          "before": "",
+          "after": "    readPlan: indexed ? \"INDEXED_DAY_CANDIDATES\" : \"LEGACY_REGISTRY\",\n"
         },
         {
           "start": 295181,
           "before": "",
-          "after": "}\n\n\n// MS023A: read-only completion report. The daily business-day view and\n// completion-day report are different products. Never use msRange for report reads.\nasync function msCompletionReport(env, actor, hub, startValue, endValue) {\n  if (!access(hub, actor)) fail(\"ไม่มีสิทธิ์ดู HUB นี้\", \"FORBIDDEN\", 403);\n  const start=String(startValue||\"\"), end=String(endValue||start);\n  const first=thaiDateBoundary(start,false), last=thaiDateBoundary(end,false);\n  if (!Number.isFinite(first)||!Number.isFinite(last)||last<first ||\n      new Date(first+7*3600000).toISOString().slice(0,10)!==start ||\n      new Date(last+7*3600000).toISOString().slice(0,10)!==end)\n    fail(\"กรุณาเลือกช่วงวันที่ให้ถูกต้อง\",\"INVALID_DATE_RANGE\");\n  if (last-first>30*86400000) fail(\"เลือกย้อนหลังได้ครั้งละไม่เกิน 31 วัน\",\"DATE_RANGE_TOO_LARGE\");\n  const meta=await env.DB.prepare(\"SELECT ready FROM ms_route_latest_meta WHERE id=1 LIMIT 1\").first();\n  if(Number(meta?.ready)!==1) fail(\"ยังยืนยันดัชนีรายงานย้อนหลังไม่ครบ\",\"HISTORY_POINTER_UNAVAILABLE\",503);\n  const from=new Date(first).toISOString(), until=new Date(last+86400000).toISOString();\n  const read=await env.DB.prepare(`WITH latest AS (\n    SELECT l.route_id,h.payload_json,h.snapshot_at,\n      CASE WHEN COALESCE(json_extract(h.payload_json,'$.attendanceType'),'') NOT LIKE '%จุดดร%' AND COALESCE(json_extract(h.payload_json,'$.attendanceType'),'') LIKE '%ปลายทาง%'\n        THEN json_extract(h.payload_json,'$.unloadingCompletedAt')\n        ELSE json_extract(h.payload_json,'$.actualDepartureAt') END AS finished_at\n    FROM ms_route_latest l\n    CROSS JOIN ms_route_history h ON h.rowid=l.history_rowid AND h.hub=l.hub AND h.route_id=l.route_id\n    WHERE l.hub=? AND json_valid(h.payload_json)=1\n  )\n  SELECT route_id,payload_json,snapshot_at,finished_at FROM latest\n   WHERE julianday(finished_at)>=julianday(?) AND julianday(finished_at)<julianday(?)\n   ORDER BY finished_at,route_id LIMIT 5001`).bind(hub,from,until).all();\n  if(read.results.length>5000) fail(\"ข้อมูลมากเกินขอบเขต กรุณาเลือกช่วงวันที่สั้นลง\",\"REPORT_RANGE_LIMIT\",422);\n  const candidates=[];\n  for(const item of read.results){\n    const row=JSON.parse(item.payload_json);\n    if(!row||typeof row!==\"object\"||Array.isArray(row)||(row.hub&&row.hub!==hub)||(row.id&&row.id!==item.route_id))\n      fail(\"ข้อมูลรายงานไม่ตรงกับ HUB หรือเที่ยวรถ\",\"REPORT_SCOPE_MISMATCH\",502);\n    if(!String(row.proofId||\"\").trim()) continue;\n    row.id=item.route_id;row.hub=hub;row.archivedAt=item.snapshot_at;\n    candidates.push(row);\n  }\n  const destination=candidates.filter(row=>normalizeMsAttendance(row.attendanceType)===\"ปลายทาง\");\n  const legacy=destination.some(row=>Date.parse(row.unloadingCompletedAt)<Date.parse(\"2026-09-08T12:39:00.000Z\"));\n  const verified=await verifiedCompletionRouteIds(env,hub,\"\",legacy?null:destination.map(row=>row.id));\n  const rows=candidates.filter(row=>normalizeMsAttendance(row.attendanceType)!==\"ปลายทาง\" ||\n    (Number(row.unloadingState)===2 && verified.has(row.id)));\n  for(const row of rows) if(normalizeMsAttendance(row.attendanceType)===\"ปลายทาง\") row.completionObservedLive=true;\n  return {branch:hub,start,end,rows,total:rows.length,complete:true,source:\"TURSO_COMPLETION_REPORT\",\n    historyMode:\"LATEST_ACCEPTED\",upstreamMsCalls:0,historyWrites:0,generatedAt:new Date().toISOString()};\n"
+          "after": "}\n\n\nasync function ms023bIndexPresent(env,name){\n  const result=await env.DB.prepare(\"SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='ms_route_history' AND name=?\").bind(name).first();\n  return result?.name===name;\n}\n\n// MS023A: read-only completion report. The daily business-day view and\n// completion-day report are different products. Never use msRange for report reads.\nasync function msCompletionReport(env, actor, hub, startValue, endValue) {\n  if (!access(hub, actor)) fail(\"ไม่มีสิทธิ์ดู HUB นี้\", \"FORBIDDEN\", 403);\n  const start=String(startValue||\"\"), end=String(endValue||start);\n  const first=thaiDateBoundary(start,false), last=thaiDateBoundary(end,false);\n  if (!Number.isFinite(first)||!Number.isFinite(last)||last<first ||\n      new Date(first+7*3600000).toISOString().slice(0,10)!==start ||\n      new Date(last+7*3600000).toISOString().slice(0,10)!==end)\n    fail(\"กรุณาเลือกช่วงวันที่ให้ถูกต้อง\",\"INVALID_DATE_RANGE\");\n  if (last-first>30*86400000) fail(\"เลือกย้อนหลังได้ครั้งละไม่เกิน 31 วัน\",\"DATE_RANGE_TOO_LARGE\");\n  const meta=await env.DB.prepare(\"SELECT ready FROM ms_route_latest_meta WHERE id=1 LIMIT 1\").first();\n  if(Number(meta?.ready)!==1) fail(\"ยังยืนยันดัชนีรายงานย้อนหลังไม่ครบ\",\"HISTORY_POINTER_UNAVAILABLE\",503);\n  const from=new Date(first).toISOString(), until=new Date(last+86400000).toISOString();\n  const finishedSql=`CASE WHEN COALESCE(json_extract(payload_json,'$.attendanceType'),'') NOT LIKE '%จุดดร%' AND COALESCE(json_extract(payload_json,'$.attendanceType'),'') LIKE '%ปลายทาง%'\n        THEN json_extract(payload_json,'$.unloadingCompletedAt')\n        ELSE json_extract(payload_json,'$.actualDepartureAt') END`;\n  const indexed=await ms023bIndexPresent(env,\"idx_ms023b_history_finish_v1\");\n  const query=indexed ? `SELECT h.route_id,h.payload_json,h.snapshot_at,(${finishedSql}) AS finished_at\n    FROM ms_route_history h INDEXED BY idx_ms023b_history_finish_v1\n    CROSS JOIN ms_route_latest l ON l.hub=h.hub AND l.route_id=h.route_id AND l.history_rowid=h.rowid\n    WHERE h.hub=? AND json_valid(h.payload_json)=1\n      AND julianday(${finishedSql})>=julianday(?) AND julianday(${finishedSql})<julianday(?)\n    ORDER BY finished_at,h.route_id LIMIT 5001`\n    : `WITH latest AS (\n      SELECT l.route_id,h.payload_json,h.snapshot_at,(${finishedSql}) AS finished_at\n      FROM ms_route_latest l\n      CROSS JOIN ms_route_history h ON h.rowid=l.history_rowid AND h.hub=l.hub AND h.route_id=l.route_id\n      WHERE l.hub=? AND json_valid(h.payload_json)=1\n    ) SELECT route_id,payload_json,snapshot_at,finished_at FROM latest\n    WHERE julianday(finished_at)>=julianday(?) AND julianday(finished_at)<julianday(?)\n    ORDER BY finished_at,route_id LIMIT 5001`;\n  const read=await env.DB.prepare(query).bind(hub,from,until).all();\n  if(read.results.length>5000) fail(\"ข้อมูลมากเกินขอบเขต กรุณาเลือกช่วงวันที่สั้นลง\",\"REPORT_RANGE_LIMIT\",422);\n  const candidates=[];\n  for(const item of read.results){\n    const row=JSON.parse(item.payload_json);\n    if(!row||typeof row!==\"object\"||Array.isArray(row)||(row.hub&&row.hub!==hub)||(row.id&&row.id!==item.route_id))\n      fail(\"ข้อมูลรายงานไม่ตรงกับ HUB หรือเที่ยวรถ\",\"REPORT_SCOPE_MISMATCH\",502);\n    if(!String(row.proofId||\"\").trim()) continue;\n    row.id=item.route_id;row.hub=hub;row.archivedAt=item.snapshot_at;\n    candidates.push(row);\n  }\n  const destination=candidates.filter(row=>normalizeMsAttendance(row.attendanceType)===\"ปลายทาง\");\n  const legacy=destination.some(row=>Date.parse(row.unloadingCompletedAt)<Date.parse(\"2026-09-08T12:39:00.000Z\"));\n  const verified=await verifiedCompletionRouteIds(env,hub,\"\",legacy?null:destination.map(row=>row.id));\n  const rows=candidates.filter(row=>normalizeMsAttendance(row.attendanceType)!==\"ปลายทาง\" ||\n    (Number(row.unloadingState)===2 && verified.has(row.id)));\n  for(const row of rows) if(normalizeMsAttendance(row.attendanceType)===\"ปลายทาง\") row.completionObservedLive=true;\n  return {branch:hub,start,end,rows,total:rows.length,complete:true,source:\"TURSO_COMPLETION_REPORT\",\n    readPlan:indexed?\"INDEXED_FINISH_DAY\":\"LEGACY_LATEST_POINTER\",historyMode:\"LATEST_ACCEPTED\",upstreamMsCalls:0,historyWrites:0,generatedAt:new Date().toISOString()};\n"
         },
         {
           "start": 311197,

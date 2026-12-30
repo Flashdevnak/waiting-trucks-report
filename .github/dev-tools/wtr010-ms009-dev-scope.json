@@ -28,18 +28,20 @@
     ".github/dev-tools/wtr010-ms009-qualification.mjs",
     ".github/dev-tools/wtr010-ms009-scope.test.mjs",
     ".github/dev-tools/wtr010-ms009-sealed-publisher.mjs",
-    ".github/workflows/wtr-010-ms009-validation.yml"
+    ".github/workflows/wtr-010-ms009-validation.yml",
+    ".github/dev-tools/wtr010-ms008/ms023b-index-review.sql",
+    ".github/dev-tools/wtr010-ms008/ms023b-browser.mjs"
   ],
   "expected": {
     "assetFiles": 28,
     "runtimeFiles": 30,
     "nodeVersion": "22.16.0",
     "wranglerVersion": "4.127.1",
-    "assetTree": "c85767801f4c64d3577891b6887fd83f4ec609a2d29180a735ec274d452ca3a2",
-    "runtimeTree": "eb2132a24ffb21be004310572020bbca474dff1fc88dfbfb55343080d9ca04ea",
+    "assetTree": "f1cbf84a8ecd8264f9990b3ee975d8015d79a6f0120425c558e78ec6d2b1dbe9",
+    "runtimeTree": "45a53e9bcef19cfdd4141808d55792f23103787f5d882e6eecfb5aed7c79a40a",
     "servedMs": {
-      "sha256": "a9a98e22dbce13442e2ae6bbc7a3d7ab114c65b82284ce6a29357fb87acdda24",
-      "size": 530309
+      "sha256": "63d7ae33a5dd24915084c7e38790c7debf31810fc23c9d0e1b081bfdffc8e49f",
+      "size": 530705
     }
   },
   "releaseGates": {

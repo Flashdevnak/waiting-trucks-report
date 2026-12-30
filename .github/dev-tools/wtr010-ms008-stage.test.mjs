@@ -486,4 +486,67 @@ test('MS018 degraded transport invalidates selected count without displaying zer
  assert.equal(a.run('wtr010.evidence.envelope.routeObservedAt'),new Date(at).toISOString());
 });
 
+// MS019: exact real producer + frontend sorting/transition tests, no network.
+const ms019Ids=(ctx,expr)=>JSON.parse(vm.runInContext('JSON.stringify(('+expr+').map(r=>String(r.id)))',ctx));
+const ms019Release=(id,eta,planned,actual)=>({...raw(id,'Q-'+id,3,eta),
+ previous_estimate_start_time:planned,previous_actual_start_time:actual});
+test('MS019 released first, revised ETA ascending, no-release ETA ascending, deterministic tie',()=>{
+ const r=[
+  ms019Release('5','2026-12-30 00:05:00','2026-12-29 20:00:00',null),
+  ms019Release('3','2026-12-30 00:30:00','2026-12-29 20:00:00','2026-12-29 21:00:00'),
+  ms019Release('1','2026-12-30 01:10:00','2026-12-29 20:00:00','2026-12-29 20:00:00'),
+  ms019Release('2','2026-12-30 01:10:00','2026-12-29 20:00:00','2026-12-29 20:00:00'),
+  ms019Release('4','2026-12-29 23:55:00','2026-12-29 20:00:00',null),
+  ms019Release('6','2026-12-30 00:01:00','2026-12-29 20:00:00','2026-12-30 02:00:00')
+ ];
+ for(const rows of [r,[...r].reverse()]){
+  const a=browser(make(rows,[]),at,{routeReported:true});
+  assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),['1','2','3','4','6','5']);
+  assert.equal(a.result.rows.length,6);
+  assert.equal(vm.runInContext('wtr010Timing(wtr010PendingView(qaNow).rows[4],wtr010PendingView(qaNow).byRow.get(wtr010PendingView(qaNow).rows[4]),qaNow).actual',a.ctx),null);
+ }
+});
+test('MS019 release is promoted on accepted new round without duplicate',()=>{
+ const rr=ms019Release('1','2026-12-30 02:00:00','2026-12-29 20:00:00',null);
+ const other=ms019Release('2','2026-12-30 01:00:00','2026-12-29 20:00:00',null);
+ const a=browser(make([rr,other],[]),at,{routeReported:true});
+ assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),['2','1']);
+ const next=make([{...rr,previous_actual_start_time:'2026-12-29 20:01:00'},other],[]);
+ a.ctx.next={branch:hub,msStatus:'synced',rows:next.result.rows,lastSync:next.result.syncedAt,wtr010SourceEvidence:next.public};
+ vm.runInContext('state.currentRows=next.rows;state.rows=next.rows;wtr010Accept(next,qaNow)',a.ctx);
+ assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),['1','2']);
+});
+test('MS019 same snapshot KIT or TBR arrival moves pending into waiting FIFO across Bangkok midnight',()=>{
+ const r=[raw('1','Q-1'),raw('2','Q-2'),raw('3','Q-3'),raw('4','Q-4'),raw('5','Q-5')];
+ const a=browser(make(r,[]),at,{routeReported:true});
+ assert.equal(a.result.rows.length,5);
+ const nextRows=r.map(map);
+ Object.assign(nextRows[0],{actualArrivalAt:'2026-12-29T16:50:00Z',scheduleTbrArrivalAt:'2026-12-29T17:05:00Z'});
+ Object.assign(nextRows[1],{scheduleTbrArrivalAt:'2026-12-29T17:10:00Z'});
+ Object.assign(nextRows[2],{actualArrivalAt:'2026-12-29T17:40:00Z',scheduleTbrArrivalAt:'2026-12-29T17:01:00Z'});
+ Object.assign(nextRows[3],{actualArrivalAt:'2026-12-29T17:30:00Z',unloadingState:1});
+ Object.assign(nextRows[4],{queueCancelledAt:'2026-12-29T17:00:00Z'});
+ const n=make(r,[],{current:nextRows});
+ a.ctx.next={branch:hub,msStatus:'synced',rows:n.result.rows,lastSync:n.result.syncedAt,wtr010SourceEvidence:n.public};
+ vm.runInContext('state.currentRows=next.rows;state.rows=next.rows;wtr010Accept(next,qaNow);state.summary="waiting";state.queue="queue"',a.ctx);
+ assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),[]);
+ assert.deepEqual(ms019Ids(a.ctx,'filteredRows()'),['1','3','2']);
+ assert.deepEqual(ms019Ids(a.ctx,'filteredRows(false,"all")'),['1','3','2']);
+ assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'0');
+ assert.equal(vm.runInContext('inboundOperationalStage(state.currentRows[3])',a.ctx),'unloading');
+ assert.equal(vm.runInContext('inboundOperationalStage(state.currentRows[4])',a.ctx),'none');
+ // Older data must not resurrect any already progressed pending row.
+ vm.runInContext('state.currentRows=payload.rows;state.rows=payload.rows;wtr010Accept(payload,qaNow)',a.ctx);
+ assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),[]);
+});
+test('MS019 no Proof, estimated-only arrival and supplementary KIT never create waiting admission',()=>{
+ const r=[raw('1',''),raw('2','Q-2'),raw('3','Q-3')];
+ const rows=r.map(map);
+ rows[2].scheduleKitArrivalAt='2026-12-29T17:00:00Z';
+ const a=browser(make(r,[],{current:rows}),at,{routeReported:true});
+ assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),['2']);
+ vm.runInContext('state.summary="waiting";state.queue="queue"',a.ctx);
+ assert.deepEqual(ms019Ids(a.ctx,'filteredRows()'),[]);
+});
+
 }

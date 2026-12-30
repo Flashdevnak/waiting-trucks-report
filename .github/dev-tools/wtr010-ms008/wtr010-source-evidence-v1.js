@@ -6,6 +6,10 @@ import {wtr010ProjectRoute,wtr010ExactReview,wtr010PublicReview,wtr010Publicatio
 const exactRouteObservations=new WeakMap();
 export const WTR010_SOURCE_EVIDENCE_VERSION = 1;
 export const WTR010_SOURCE_MAX_AGE_MS = 16000;
+// A labeled Route-only observation may remain visible for one existing cron interval.
+// Exact KIT/TBR confirmation and durable publication keep the 16 second limit.
+const ROUTE_REPORT_MAX_AGE_MS=60000;
+const reportFresh=(v,now)=>{const t=asTime(v);return Number.isFinite(t)&&t<=now&&now-t<=ROUTE_REPORT_MAX_AGE_MS;};
 const PAGE_SIZE=100, MAX_ROUTE_PAGES=20;
 const iso=(x)=>Number.isFinite(x)&&Math.abs(x)<=8640000000000000?new Date(x).toISOString():"";
 const asTime=(x)=>typeof x==="string"&&x?Date.parse(x):NaN;
@@ -38,7 +42,10 @@ export function wtr010RouteCoverage({pages,rows,start,end,projectRoute}) {
   const total=list[0]?.explicitTotal??null;
   const wanted=total===null?null:Math.max(1,Math.ceil(total/PAGE_SIZE));
   const times=list.map(p=>asTime(p?.observedAt));
-  const validTimes=times.length>0&&times.every(Number.isFinite)&&times.every((t,i)=>i===0||t>=times[i-1]);
+  const validTimes=times.length>0&&times.every(Number.isFinite);
+  const subsetObserved=validTimes&&list.length<=MAX_ROUTE_PAGES&&data.length<=MAX_ROUTE_PAGES*PAGE_SIZE&&
+    list.every((p,i)=>p.page===i+1&&Number.isInteger(p.itemCount)&&p.itemCount>=0&&p.itemCount<=PAGE_SIZE)&&
+    list.reduce((sum,p)=>sum+p.itemCount,0)===data.length;
   const uniqueIds=new Set();
   let identitiesComplete=true;
   for(const row of data) {
@@ -47,14 +54,14 @@ export function wtr010RouteCoverage({pages,rows,start,end,projectRoute}) {
     uniqueIds.add(id);
   }
   const enumerationComplete=Boolean(wanted!==null&&wanted<=MAX_ROUTE_PAGES&&
-    list.length===wanted&&data.length===total&&identitiesComplete&&validTimes&&
+    list.length===wanted&&data.length===total&&identitiesComplete&&validTimes&&times.every((t,i)=>i===0||t>=times[i-1])&&
     list.every((p,i)=>p.page===i+1&&p.explicitTotal===total&&
       p.itemCount===Math.max(0,Math.min(PAGE_SIZE,total-i*PAGE_SIZE))));
   const coverage={
     responsePaginationVerified:enumerationComplete&&list.every(p=>p.responsePaginationVerified===true),
     // Enumeration is not a proof that planned arrivals are all covered; the
     // provider supplies no atomic multi-page snapshot token or time-field contract.
-    enumerationComplete,
+    enumerationComplete,subsetObserved,
     singlePage:enumerationComplete&&list.length===1,
     atomicSnapshotQualified:false,
     plannedArrivalScopeQualified:false,
@@ -65,10 +72,10 @@ export function wtr010RouteCoverage({pages,rows,start,end,projectRoute}) {
     identitiesComplete,
     windowStart:iso(start),
     windowEnd:iso(end),
-    observedAt:validTimes?iso(times[0]):"",
-    lastPageAt:validTimes?iso(times.at(-1)):"",
+    observedAt:validTimes?iso(Math.min(...times)):"",
+    lastPageAt:validTimes?iso(Math.max(...times)):"",
   };
-  if(enumerationComplete&&data.length<=MAX_ROUTE_PAGES*PAGE_SIZE&&typeof projectRoute==="function"){
+  if(subsetObserved&&typeof projectRoute==="function"){
     try{exactRouteObservations.set(coverage,data.map(raw=>wtr010ProjectRoute(raw,projectRoute)));}catch{}
   }
   return coverage;
@@ -240,9 +247,13 @@ const routePending=r=>r?.sourceCarState===3&&r.vehicleStatus==="ยังมา�
   [2,3,7].includes(r.proofState)&&Number.isFinite(exactEta(r))&&
   wtr010ProofState(r.proofId)==="PRESENT";
 const busOccurrence=r=>JSON.stringify([proof(r?.proofId),attendance(r?.attendanceType),text(r?.routeName),exactEta(r)]);
-function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operationalPending,now}) {
-  if(!route?.accepted||!route.enumerationComplete||!route.fresh||
-      !Array.isArray(rawRoute)||rawRoute.length>2000||!wtr010FreshObservation(result.syncedAt,now))return null;
+function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operationalPending,now,review}) {
+  const reject=reason=>{review.reason=reason;return null;};
+  if(!route?.accepted)return reject("ROUTE_NOT_ACCEPTED");
+  if(!route.subsetObserved||!Array.isArray(rawRoute)||rawRoute.length>2000)return reject("ROUTE_OBSERVATION_MISSING");
+  if(!route.reportFresh||!reportFresh(result.syncedAt,now))return reject("ROUTE_OBSERVATION_STALE");
+  review.observed=rawRoute.length;
+  review.active=rawRoute.filter(r=>inbound(r)&&routePending(r)).length;
   const current=result.rows,ids=countBy(current,rowId),proofs=countBy(current.filter(inbound),keyFor),
     sourceIds=countBy(rawRoute,rowId),sourceProofs=countBy(rawRoute.filter(inbound),keyFor);
   const byOccurrence=routeJoin(rawRoute,current);
@@ -254,6 +265,7 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
   const acceptedNatural=new Set(current.filter(r=>inbound(r)&&(!r.hub||cleanHub(r.hub)===hub)&&!rowId(r).startsWith("TBR:")&&byOccurrence.find(r)).map(routeJoinKey));
   const sourceUnmapped=rawRoute.filter(r=>inbound(r)&&routePending(r)&&sourceIds.get(rowId(r))===1&&
     sourceProofs.get(keyFor(r))===1&&!acceptedNatural.has(routeJoinKey(r))).length;
+  review.unmapped=sourceUnmapped;
   const rows=[];
   for(const r of current){
     if(!inbound(r)||wtr010PositiveProgress(r)||r.hub&&cleanHub(r.hub)!==hub)continue;
@@ -274,17 +286,21 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
   // A source candidate that did not survive the accepted-response join must
   // never be presented as a confirmed empty list. Preserve positive results
   // as an explicitly incomplete Route-reported subset.
-  if(!rows.length&&sourceUnmapped>0)return null;
+  review.shown=rows.length;
+  if(!rows.length&&sourceUnmapped>0)return reject("ROUTE_JOIN_INCOMPLETE");
+  if(!rows.length&&!route.enumerationComplete)return reject("ROUTE_PAGES_INCOMPLETE");
+  review.reason="ROUTE_REPORT_AVAILABLE";
   return {version:1,authority:"ROUTE_REPORTED_PENDING_ONLY",hub,snapshotAt:result.syncedAt,
     routeObservedAt:route.observedAt,windowStart:route.windowStart,windowEnd:route.windowEnd,
     scopeComplete:false,rows};
 }
 function publicRouteReportedPending(p,hub,result,route,tbr,matched,now){
   if(p?.version!==1||p.authority!=="ROUTE_REPORTED_PENDING_ONLY"||p.scopeComplete!==false||
-    p.hub!==hub||p.snapshotAt!==result.syncedAt||!wtr010FreshObservation(p.snapshotAt,now)||
-    p.routeObservedAt!==route?.observedAt||!route?.accepted||!route.enumerationComplete||!route.fresh||
+    p.hub!==hub||p.snapshotAt!==result.syncedAt||!reportFresh(p.snapshotAt,now)||
+    p.routeObservedAt!==route?.observedAt||!route?.accepted||!route.subsetObserved||!route.reportFresh||
     p.windowStart!==route.windowStart||p.windowEnd!==route.windowEnd||
-    !Array.isArray(p.rows)||p.rows.length>2000)return null;
+    !Array.isArray(p.rows)||p.rows.length>2000||(!p.rows.length&&!route.enumerationComplete)||
+    !reportFresh(route.observedAt,now)||!reportFresh(route.lastPageAt,now))return null;
   const actual=new Map(result.rows.map(r=>[occurrence(r),r])),counts=countBy(result.rows,occurrence),
     ids=countBy(result.rows,rowId),proofs=countBy(result.rows.filter(inbound),keyFor);
   const verified=new Set((matched?.rows||[]).map(occurrence)),seen=new Set(),rows=[];
@@ -310,7 +326,7 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   if(!branch||result?.status!=="synced"||result.error||!hasDate(result.syncedAt)||!Array.isArray(result.rows))return null;
   const route=routeCoverage?{
     accepted:routeAccepted===true,
-    enumerationComplete:routeCoverage.enumerationComplete===true,
+    enumerationComplete:routeCoverage.enumerationComplete===true,subsetObserved:routeCoverage.subsetObserved===true,
     responsePaginationVerified:routeCoverage.responsePaginationVerified===true,
     singlePage:routeCoverage.singlePage===true,
     atomicSnapshotQualified:false,plannedArrivalScopeQualified:false,
@@ -318,7 +334,8 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
     rowCount:count(routeCoverage.rowCount),identitiesComplete:routeCoverage.identitiesComplete===true,
     windowStart:routeCoverage.windowStart||"",windowEnd:routeCoverage.windowEnd||"",
     observedAt:routeCoverage.observedAt||"",lastPageAt:routeCoverage.lastPageAt||"",
-    fresh:wtr010FreshObservation(routeCoverage.observedAt,now)&&wtr010FreshObservation(routeCoverage.lastPageAt,now)
+    fresh:wtr010FreshObservation(routeCoverage.observedAt,now)&&wtr010FreshObservation(routeCoverage.lastPageAt,now),
+    reportFresh:reportFresh(routeCoverage.observedAt,now)&&reportFresh(routeCoverage.lastPageAt,now)
   }:null;
   const rawRoute=routeCoverage&&exactRouteObservations.get(routeCoverage);
   if(route&&rawRoute)exactRouteObservations.set(route,rawRoute);
@@ -327,7 +344,8 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   const reviewed=route?.accepted&&route.fresh&&tbr?.fresh&&rawRoute&&Array.isArray(rawBus)?
     wtr010ExactReview(rawRoute,rawBus,{routeObservedAt:route.observedAt,busObservedAt:tbr.observedAt}):null;
   const operationalPending=buildOperationalPending({hub:branch,result,route,tbr,rawRoute,rawBus,bus,now});
-  const routeReportedPending=buildRouteReportedPending({hub:branch,result,route,rawRoute,rawBus,bus,operationalPending,now});
+  const routeReview={reason:"ROUTE_OBSERVATION_MISSING",observed:0,active:0,unmapped:0,shown:0};
+  const routeReportedPending=buildRouteReportedPending({hub:branch,result,route,rawRoute,rawBus,bus,operationalPending,now,review:routeReview});
   const gate={version:1,excludedNoProof:0,invalidProof:0,nonemptyProof:0};
   for(const row of result.rows){
     if(!inbound(row)||wtr010PositiveProgress(row)||row?.hub&&cleanHub(row.hub)!==branch)continue;
@@ -336,7 +354,7 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
   }
   return {
     version:WTR010_SOURCE_EVIDENCE_VERSION,hub:branch,snapshotAt:result.syncedAt,
-    route,tbr,proofGate:gate,exactReview:reviewed,operationalPending,routeReportedPending,publicationGate:wtr010PublicationPreflight(route,tbr,reviewed),
+    route,tbr,proofGate:gate,exactReview:reviewed,operationalPending,routeReportedPending,routeReview,publicationGate:wtr010PublicationPreflight(route,tbr,reviewed),
     reasonCode:reason(route,tbr),
     pendingAvailable:false, negativeArrivalAuthority:"UNVERIFIED", originLinkage:"UNVERIFIED",
   };
@@ -352,7 +370,7 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
   // create new candidates without a new complete Route observation.
   if(exact&&next&&!next.routeReportedPending&&!exactRouteObservations.has(prev.route)){
     const previous=publicRouteReportedPending(prev.routeReportedPending,cleanHub(hub),input,prev.route,null,null,now);
-    if(previous&&next.route?.accepted&&next.route.enumerationComplete&&next.route.fresh){
+    if(previous&&next.route?.accepted&&next.route.subsetObserved&&next.route.reportFresh){
       const oldRows=new Map(input.rows.map(r=>[occurrence(r),r]));
       const newRows=new Map(output.rows.map(r=>[occurrence(r),r]));
       const counts=countBy(output.rows,occurrence),ids=countBy(output.rows,rowId),proofs=countBy(output.rows.filter(inbound),keyFor);
@@ -369,7 +387,7 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
             (bus instanceof Map&&wtr010PositiveProgress(bus.get(key))))continue;
         retained.push({...item,matchedAt:""});
       }
-      if(complete)next.routeReportedPending={...previous,rows:retained};
+      if(complete&&(retained.length||next.route.enumerationComplete)){next.routeReportedPending={...previous,rows:retained};next.routeReview={...prev.routeReview,reason:"ROUTE_REPORT_AVAILABLE",shown:retained.length};}
     }
   }
   return next;
@@ -383,7 +401,7 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
     // arbitrary data from a remembered/internal coordinator response.
     const r=e.route, b=e.tbr;
     const route=r?{
-      accepted:r.accepted===true,enumerationComplete:r.enumerationComplete===true,
+      accepted:r.accepted===true,enumerationComplete:r.enumerationComplete===true,subsetObserved:r.subsetObserved===true,
       responsePaginationVerified:r.responsePaginationVerified===true,
       singlePage:r.singlePage===true,atomicSnapshotQualified:false,plannedArrivalScopeQualified:false,
       reportedTotal:count(r.reportedTotal),pagesRead:count(r.pagesRead),pagesExpected:count(r.pagesExpected),
@@ -391,6 +409,7 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
       windowStart:iso(asTime(r.windowStart)),windowEnd:iso(asTime(r.windowEnd)),
       observedAt:iso(asTime(r.observedAt)),lastPageAt:iso(asTime(r.lastPageAt)),
       fresh:wtr010FreshObservation(r.observedAt,now)&&wtr010FreshObservation(r.lastPageAt,now),
+      reportFresh:reportFresh(r.observedAt,now)&&reportFresh(r.lastPageAt,now),
     }:null;
     const tbr=b&&["HOT","BACKGROUND"].includes(b.lane)&&/^\d{4}-\d{2}-\d{2}$/.test(b.day)?{
       day:b.day,lane:b.lane,filter:"ACTIVE_FLEET_ONLY",page:count(b.page),
@@ -410,6 +429,8 @@ export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
     const operationalPending=publicOperationalPending(e.operationalPending,cleanHub(hub),result,route,tbr,now);
     return {version:1,hub:cleanHub(hub),snapshotAt:result.syncedAt,route,tbr,proofGate,exactReview,
       operationalPending,routeReportedPending:publicRouteReportedPending(e.routeReportedPending,cleanHub(hub),result,route,tbr,operationalPending,now),
+      routeReview:e.routeReview&&["ROUTE_NOT_ACCEPTED","ROUTE_OBSERVATION_MISSING","ROUTE_OBSERVATION_STALE","ROUTE_JOIN_INCOMPLETE","ROUTE_PAGES_INCOMPLETE","ROUTE_REPORT_AVAILABLE"].includes(e.routeReview.reason)?{
+        reason:e.routeReview.reason,observed:count(e.routeReview.observed),active:count(e.routeReview.active),unmapped:count(e.routeReview.unmapped),shown:count(e.routeReview.shown)}:null,
       publicationGate:wtr010PublicationPreflight(route,tbr,exactReview),
       reasonCode:reason(route,tbr),pendingAvailable:false,
       negativeArrivalAuthority:"UNVERIFIED",originLinkage:"UNVERIFIED"};

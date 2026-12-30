@@ -22,6 +22,7 @@ function routeTime(raw,k,parsed) {
   if(blank(raw[k]))return "";
   return date(parsed);
 }
+const enumValue=v=>typeof v==="number"&&Number.isInteger(v)?v:typeof v==="string"&&/^[0-9]$/.test(v)?Number(v):undefined;
 export function wtr010ProjectRoute(raw,mapRow) {
   const m=mapRow(raw);
   return {id:typeof m.id==="number"?m.id:safeText(m.id,220),proofId:raw.proof_id===null?"":safeText(raw.proof_id,220),
@@ -29,9 +30,9 @@ export function wtr010ProjectRoute(raw,mapRow) {
     estimatedArrivalAt:routeTime(raw,"estimate_end_time",m.estimatedArrivalAt),
     actualArrivalAt:routeTime(raw,"actual_end_time",m.actualArrivalAt),
     actualDepartureAt:routeTime(raw,"actual_start_time",m.actualDepartureAt),
-    sourceCarState:typeof raw.car_state==="number"?raw.car_state:undefined,
-    proofState:typeof raw.proof_state==="number"?raw.proof_state:undefined,
-    unloadingState:typeof raw.unloading_state==="number"?raw.unloading_state:undefined,
+    sourceCarState:enumValue(raw.car_state),
+    proofState:enumValue(raw.proof_state),
+    unloadingState:enumValue(raw.unloading_state),
     vehicleStatus:safeText(m.vehicleStatus)};
 }
 export function wtr010ProjectBus(raw,{msDate,extractTbr,hub}) {

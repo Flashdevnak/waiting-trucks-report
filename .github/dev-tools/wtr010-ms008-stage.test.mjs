@@ -103,8 +103,8 @@ const map=vm.runInNewContext(source.slice(source.indexOf('function mapMsRow('),s
 const frontend=fs.readFileSync(path.join(expected,'.dev-assets/ms.js'),'utf8');
 const meta=(page,total,rawItems,observedAt)=>wtr010PageMeta({page,total,rawItems,responsePage:page,responseSize:100,observedAt});
 const at=Date.parse('2026-12-30T01:00:00+07:00'), hub='NE1';
-const make=(r,b,{routeTime=at,busTime=at,now=at,accepted=true,current,ambiguousKeys}={})=>{
-  const pages=[];for(let i=0;i<Math.max(1,Math.ceil(r.length/100));i++)pages.push(meta(i+1,r.length,r.slice(i*100,i*100+100),routeTime));
+const make=(r,b,{routeTime=at,busTime=at,now=at,accepted=true,current,ambiguousKeys,total=r.length}={})=>{
+  const pages=[];for(let i=0;i<Math.max(1,Math.ceil(r.length/100));i++)pages.push(meta(i+1,total,r.slice(i*100,i*100+100),routeTime));
   const coverage=wtr010RouteCoverage({pages,rows:r,start:at-86400000,end:at+86400000,projectRoute:map});
   const bus=new Map();bus.ambiguousKeys=ambiguousKeys||new Set();
   bus.wtr010ActivePage=wtr010BusPage({hub,day:'2026-12-30',lane:'HOT',meta:meta(1,b.length,b,busTime),
@@ -165,8 +165,11 @@ test('MS011 active proof repeated on distinct occurrences or same id cannot prod
 test('MS011 fresh exact match stays distinguished, stale match downgraded; future or wrong route timestamp cannot count',()=>{
  const x=make([raw()],[br()]);assert.equal(declared(x).rows[0].matchedAt,new Date(at).toISOString());
  const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1*');assert.equal(a.result.matched,1);
- assert.equal(vm.runInContext('wtr010PendingView(qaNow+16001).available',a.ctx),false);
- assert.equal(declared(make([raw()],[br()],{routeTime:at-16001})),null);
+ assert.equal(vm.runInContext('wtr010PendingView(qaNow+16001).available',a.ctx),true);
+ assert.equal(vm.runInContext('wtr010PendingView(qaNow+16001).matched',a.ctx),0);
+ assert.equal(vm.runInContext('wtr010PendingView(qaNow+60001).available',a.ctx),false);
+ assert.equal(declared(make([raw()],[br()],{routeTime:at-16001})).rows.length,1);
+ assert.equal(declared(make([raw()],[br()],{routeTime:at-60001})),null);
  assert.equal(declared(make([raw()],[br()],{accepted:false})),null);
 });
 test('MS011 no eligible rows can show 0* only in the current observed Route scope, not an unqualified zero',()=>{
@@ -213,6 +216,32 @@ test('MS012 serialized accepted source survives optional enrichment with stale T
  let e=wtr010MergeSourceEvidence(hub,serialized,output,x.bus,at);assert.equal(e.routeReportedPending.rows.length,1);
  output.rows[0].scheduleTbrArrivalAt=new Date(at).toISOString();e=wtr010MergeSourceEvidence(hub,serialized,output,x.bus,at);assert.equal(e.routeReportedPending.rows.length,0);
  const bad={...serialized,rows:[{...db,routeName:'OTHER'}]};assert.equal(wtr010MergeSourceEvidence(hub,serialized,bad,x.bus,at).routeReportedPending,null);
+});
+
+
+test('MS013 bounded partial Route positive row is explicitly incomplete, not empty authority',()=>{
+ const x=make([raw()],[],{total:101,busTime:at-16001});
+ assert.equal(x.public.route.enumerationComplete,false);assert.equal(x.public.route.subsetObserved,true);
+ assert.equal(declared(x).rows.length,1);assert.equal(x.public.routeReview.shown,1);
+ assert.equal(x.public.publicationGate.canPublish,false);assert.equal(x.public.operationalPending,null);
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1*');assert.equal(a.result.routeIncomplete,true);
+ const y=make([raw('1','',1)],[],{total:101});assert.equal(declared(y),null);
+ assert.equal(browser(y,at,{routeReported:true}).count,'—');
+});
+test('MS013 age and observation diagnostics distinguish live Route report from confirmed matching',()=>{
+ const x=make([raw()],[],{routeTime:at-30000,busTime:at-30000});
+ const a=browser(x,at,{routeReported:true});
+ assert.equal(a.count,'1*');assert.equal(a.result.reportAgeSeconds,30);assert.equal(a.result.matched,0);
+ assert.equal(wtr010PublicSourceEvidence(hub,x.result,at+30001).routeReportedPending,null);
+ const y=make([raw()],[],{routeTime:at-60001});
+ assert.equal(y.public.routeReview.reason,'ROUTE_OBSERVATION_STALE');assert.equal(declared(y),null);
+});
+
+test('MS013 documented numeric-string states normalize without admitting malformed states',()=>{
+ const good={...raw('1','GOOD'),car_state:'3',proof_state:'3',unloading_state:'0'};
+ const bad={...raw('2','BAD'),car_state:'03',proof_state:'3',unloading_state:'0'};
+ const x=make([good,bad],[],{total:101});
+ assert.equal(declared(x).rows.length,1);assert.equal(declared(x).rows[0].proofId,'GOOD');
 });
 
 }

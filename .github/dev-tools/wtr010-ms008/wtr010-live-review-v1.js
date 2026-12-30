@@ -25,11 +25,14 @@ function routeTime(raw,k,parsed) {
 const enumValue=v=>typeof v==="number"&&Number.isInteger(v)?v:typeof v==="string"&&/^[0-9]$/.test(v)?Number(v):undefined;
 export function wtr010ProjectRoute(raw,mapRow) {
   const m=mapRow(raw);
+  const prev=mapRow({...raw,estimate_start_time:raw.previous_estimate_start_time,actual_start_time:raw.previous_actual_start_time});
   return {id:typeof m.id==="number"?m.id:safeText(m.id,220),proofId:raw.proof_id===null?"":safeText(raw.proof_id,220),
     attendanceType:safeText(m.attendanceType),routeName:safeText(m.routeName),
     estimatedArrivalAt:routeTime(raw,"estimate_end_time",m.estimatedArrivalAt),
     actualArrivalAt:routeTime(raw,"actual_end_time",m.actualArrivalAt),
     actualDepartureAt:routeTime(raw,"actual_start_time",m.actualDepartureAt),
+    previousPlannedAt:routeTime(raw,"previous_estimate_start_time",prev.estimatedDepartureAt),
+    previousActualAt:routeTime(raw,"previous_actual_start_time",prev.actualDepartureAt),
     sourceCarState:enumValue(raw.car_state),
     proofState:enumValue(raw.proof_state),
     unloadingState:enumValue(raw.unloading_state),
@@ -42,7 +45,11 @@ export function wtr010ProjectBus(raw,{msDate,extractTbr,hub}) {
   return {hub:safeText(hub,30),proofId:safeText(val(raw,"proof_id"),220),attendanceType:safeText(val(raw,"next_store_info",1)),
     routeName:safeText(val(raw,"line_info")),estimatedArrivalAt:labelled(val(raw,"next_store_info",3),"P",msDate),
     kit:rawTime(val(raw,"kit_arrive_time"),msDate),tbr:date(tbr)||(explicitBlank?"":undefined),
-    nextActual:labelled(val(raw,"next_store_info",4),"A",msDate)};
+    nextActual:labelled(val(raw,"next_store_info",4),"A",msDate),
+    leaveType:val(raw,"leave_store_info",1)==="attendanceรถออกจากคลังต้นทาง"?"ORIGIN":val(raw,"leave_store_info",1)==="attendanceรถออกจากจุดดรอป"?"DROP":"",
+    leaveHub:safeText(val(raw,"leave_store_info",0),100),
+    leavePlannedAt:labelled(val(raw,"leave_store_info",3),"P",msDate),
+    leaveActualAt:labelled(val(raw,"leave_store_info",4),"A",msDate)};
 }
 const n=(x)=>Number.isSafeInteger(x)&&x>=0?x:null;
 const REVIEW_KEYS=["NOT_INBOUND","POSITIVE_ROUTE","NOT_EXPLICIT_PENDING","NO_PROOF","INVALID_PROOF","AMBIGUOUS_ROUTE","PROOF_NOT_IN_BUS","NO_UNIQUE_BUS_OCCURRENCE","BUS_HUB_MISMATCH","POSITIVE_BUS","INVALID_BUS_TIMES","CORRELATED_PENDING_REVIEW"];

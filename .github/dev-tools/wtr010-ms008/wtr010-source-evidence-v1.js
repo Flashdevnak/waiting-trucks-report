@@ -101,7 +101,8 @@ export function wtr010BusPage({hub,day,lane,meta,observations,exactRows}) {
     // existing optional coordinator Map but never the public allowlist.
     exactRows:Array.isArray(exactRows)&&exactRows.length<=PAGE_SIZE?exactRows.map(r=>({
       hub:r.hub,proofId:r.proofId,attendanceType:r.attendanceType,routeName:r.routeName,
-      estimatedArrivalAt:r.estimatedArrivalAt,kit:r.kit,tbr:r.tbr,nextActual:r.nextActual
+      estimatedArrivalAt:r.estimatedArrivalAt,kit:r.kit,tbr:r.tbr,nextActual:r.nextActual,
+      leaveType:r.leaveType,leavePlannedAt:r.leavePlannedAt,leaveActualAt:r.leaveActualAt
     })):null,
     negativeArrivalQualified:false,
     observedAt:meta.observedAt,
@@ -247,6 +248,45 @@ const routePending=r=>r?.sourceCarState===3&&r.vehicleStatus==="ยังมา�
   [2,3,7].includes(r.proofState)&&Number.isFinite(exactEta(r))&&
   wtr010ProofState(r.proofId)==="PRESENT";
 const busOccurrence=r=>JSON.stringify([proof(r?.proofId),attendance(r?.attendanceType),text(r?.routeName),exactEta(r)]);
+// Match observations from the existing bounded P1 pages, never an implicit
+// absence, proof-only hit, stale source, or negative arrival authority.
+function observedBusRows(bus,hub,now){
+  if(!(bus instanceof Map)||bus.sourceStale||bus.sourceFailed||bus.sourceCode)return [];
+  const pages=Array.isArray(bus.wtr010ObservedPages)?bus.wtr010ObservedPages.slice(-12):[bus.wtr010ActivePage];
+  if(!pages.length&&bus.wtr010ActivePage)pages.push(bus.wtr010ActivePage);
+  return pages.filter(p=>p&&p.hub===hub&&["HOT","BACKGROUND"].includes(p.lane)&&p.filter==="ACTIVE_FLEET_ONLY"&&reportFresh(p.observedAt,now)&&Array.isArray(p.exactRows)&&p.exactRows.length<=100)
+    .flatMap(p=>p.exactRows.filter(r=>r.hub===hub).map(r=>({...r,observedAt:p.observedAt})));
+}
+const explicitEmpty=v=>v===""||v===null;
+function busWitness(row,busRows){
+  const same=busRows.filter(b=>busOccurrence(b)===busOccurrence(row));
+  if(same.length!==1||![same[0].kit,same[0].tbr,same[0].nextActual].every(explicitEmpty))return null;
+  return same[0];
+}
+function previousDeparture(src,row,route,b,now){
+  const planned=asTime(src.previousPlannedAt),actual=asTime(src.previousActualAt),eta=exactEta(row),observed=asTime(route.observedAt);
+  if(!Number.isFinite(planned)||planned>eta||!reportFresh(route.observedAt,now))return null;
+  // Previous-stop times are observed in the same unique Route occurrence.
+  // Only a matching Bus leave attendance can identify that stop as origin/drop.
+  const validActual=Number.isFinite(actual)&&actual<=observed;
+  const samePlan=b&&Number.isFinite(asTime(b.leavePlannedAt))&&Math.abs(asTime(b.leavePlannedAt)-planned)<1000;
+  const sameActual=validActual?b&&Number.isFinite(asTime(b.leaveActualAt))&&Math.abs(asTime(b.leaveActualAt)-actual)<1000:
+    b&&explicitEmpty(b.leaveActualAt)&&explicitEmpty(src.previousActualAt);
+  const type=samePlan&&sameActual&&["ORIGIN","DROP"].includes(b.leaveType)?b.leaveType:"PREVIOUS";
+  return {occurrenceId:occurrence(row),plannedAt:iso(planned),actualAt:validActual?iso(actual):"",observedAt:route.observedAt,
+    stopType:type,source:"ROUTE_PREVIOUS_STOP",etaBaseAt:iso(eta)};
+}
+function publicPrevious(v,row,route,now){
+  if(v?.source!=="ROUTE_PREVIOUS_STOP"||v.occurrenceId!==occurrence(row)||v.observedAt!==route?.observedAt||
+    !reportFresh(v.observedAt,now)||!hasDate(v.plannedAt)||asTime(v.plannedAt)>exactEta(row)||
+    v.etaBaseAt!==iso(exactEta(row))||!["PREVIOUS","ORIGIN","DROP"].includes(v.stopType)||
+    (v.actualAt!==""&&(!hasDate(v.actualAt)||asTime(v.actualAt)>asTime(v.observedAt))))return null;
+  return {occurrenceId:v.occurrenceId,plannedAt:v.plannedAt,actualAt:v.actualAt,observedAt:v.observedAt,stopType:v.stopType,source:v.source,etaBaseAt:v.etaBaseAt};
+}
+function publicCorrelation(v,row,now){
+  return v?.occurrenceId===occurrence(row)&&v.source==="EXACT_P1_BUS_OCCURRENCE"&&reportFresh(v.observedAt,now)?
+    {occurrenceId:v.occurrenceId,source:v.source,observedAt:v.observedAt}:null;
+}
 function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operationalPending,now,review}) {
   const reject=reason=>{review.reason=reason;return null;};
   if(!route?.accepted)return reject("ROUTE_NOT_ACCEPTED");
@@ -259,7 +299,8 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
   const byOccurrence=routeJoin(rawRoute,current);
   // Positive Bus evidence vetoes the same exact occurrence even if its page
   // isn't fresh enough for the stricter matched view.
-  const observedPositive=new Set((Array.isArray(rawBus)?rawBus:[]).filter(b=>
+  const busRows=observedBusRows(bus,hub,now);
+  const observedPositive=new Set([...(Array.isArray(rawBus)?rawBus:[]),...busRows].filter(b=>
     [b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
   const matched=new Set((operationalPending?.rows||[]).map(occurrence));
   const acceptedNatural=new Set(current.filter(r=>inbound(r)&&(!r.hub||cleanHub(r.hub)===hub)&&!rowId(r).startsWith("TBR:")&&byOccurrence.find(r)).map(routeJoinKey));
@@ -281,7 +322,9 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
     if(cached&&wtr010PositiveProgress(cached))continue;
     rows.push({id,proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
       estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
-      matchedAt:matched.has(k)?operationalPending.tbrObservedAt:""});
+      matchedAt:matched.has(k)?operationalPending.tbrObservedAt:"",
+      correlation:((b)=>b?{occurrenceId:k,source:"EXACT_P1_BUS_OCCURRENCE",observedAt:b.observedAt}:null)(busWitness(src,busRows)),
+      previousDeparture:previousDeparture(src,r,route,busWitness(src,busRows),now)});
   }
   // A source candidate that did not survive the accepted-response join must
   // never be presented as a confirmed empty list. Preserve positive results
@@ -314,7 +357,8 @@ function publicRouteReportedPending(p,hub,result,route,tbr,matched,now){
     if(wtr010PositiveProgress(r))continue;
     rows.push({id:rowId(r),proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
       estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
-      matchedAt:verified.has(k)&&v.matchedAt===tbr?.observedAt&&wtr010FreshObservation(v.matchedAt,now)?v.matchedAt:""});
+      matchedAt:verified.has(k)&&v.matchedAt===tbr?.observedAt&&wtr010FreshObservation(v.matchedAt,now)?v.matchedAt:"",
+      correlation:publicCorrelation(v.correlation,r,now),previousDeparture:publicPrevious(v.previousDeparture,r,route,now)});
   }
   if(p.rows.length&&!rows.length)return null;
   return {version:1,authority:p.authority,hub,snapshotAt:p.snapshotAt,routeObservedAt:p.routeObservedAt,
@@ -378,7 +422,8 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
       const newRows=new Map(output.rows.map(r=>[occurrence(r),r]));
       const counts=countBy(output.rows,occurrence),ids=countBy(output.rows,rowId),proofs=countBy(output.rows.filter(inbound),keyFor);
       const rawBus=bus instanceof Map?bus.wtr010ActivePage?.exactRows:null;
-      const positive=new Set((Array.isArray(rawBus)?rawBus:[]).filter(b=>[b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
+      const busRows=observedBusRows(bus,cleanHub(hub),now);
+      const positive=new Set([...(Array.isArray(rawBus)?rawBus:[]),...busRows].filter(b=>[b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
       const retained=[];
       let complete=true;
       for(const item of previous.rows){
@@ -388,7 +433,15 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
         if(wtr010PositiveProgress(row)||row.vehicleStatus!=="ยังมาไม่ถึง"||row.unloadingState!==0&&row.unloadingState!=="0"||
             bus?.ambiguousKeys?.has(key)||positive.has(busOccurrence(row))||
             (bus instanceof Map&&wtr010PositiveProgress(bus.get(key))))continue;
-        retained.push({...item,matchedAt:""});
+        const b=busWitness(row,busRows);
+        // Re-correlate only the accepted exact occurrence, never a new candidate.
+        // Preserve Route previous-stop witness from the same accepted snapshot;
+        // origin/drop identity is upgraded only by corroborated identical times.
+        const prior=item.previousDeparture;
+        const dep=prior?previousDeparture({previousPlannedAt:prior.plannedAt,previousActualAt:prior.actualAt},row,next.route,b,now):null;
+        retained.push({...item,matchedAt:"",
+          correlation:b?{occurrenceId:k,source:"EXACT_P1_BUS_OCCURRENCE",observedAt:b.observedAt}:null,
+          previousDeparture:dep});
       }
       if(complete&&(retained.length||next.route.enumerationComplete)){next.routeReportedPending={...previous,rows:retained};next.routeReview={...prev.routeReview,reason:"ROUTE_REPORT_AVAILABLE",shown:retained.length};}
     }

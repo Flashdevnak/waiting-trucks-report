@@ -986,27 +986,27 @@
       "size": 5936
     },
     ".github/dev-tools/wtr010-ms008-stage.test.mjs": {
-      "sha256": "69e715ea6e7a85af603984795f077474a72b8ff077e463cdab2a832721183dae",
-      "size": 25405
+      "sha256": "2340b692875885baa880aec8e8f99a7a42a0f5890852badeadfe77e3afbcb4d1",
+      "size": 31241
     },
     ".github/dev-tools/wtr010-ms008/stage-contract.json": {
-      "sha256": "63d63ae150026b1403635415cc9109172187de51993c3327d9adde7df823f078",
-      "size": 60934
+      "sha256": "2d2621ee4eeb03fa6189f4f2e4781e928ba83f4960bf0014a3913ab945107b5a",
+      "size": 63393
     },
     ".github/dev-tools/wtr010-ms008/wtr010-live-review-v1.js": {
-      "sha256": "1043bef24c0032cee8ac452c4d36764cb3bb328c8644d8de7b30a723cd1f7ef7",
-      "size": 5163
+      "sha256": "4ad76cee0fe37bc65ecbc1f8ef26223dae0b04f057e611bc683373cc5fcddda3",
+      "size": 5902
     },
     ".github/dev-tools/wtr010-ms008/wtr010-proof-gate-v1.js": {
       "sha256": "3e9ba4e21a9146f76e9b8c2365793e90538be42efaa3206453fcd09eb8b8608a",
       "size": 3873
     },
     ".github/dev-tools/wtr010-ms008/wtr010-source-evidence-v1.js": {
-      "sha256": "7256633f9a55ac0a0515ff6e5491b9e389392ae8a3763db848de5898ded615af",
-      "size": 29415
+      "sha256": "3738afe1ab3d8438791ab0e43c63edc298cdcab1a98a74265a1e8f223a8b99cb",
+      "size": 33554
     },
     ".github/dev-tools/wtr010-ms009-dev-scope.json": {
-      "sha256": "e647ce1958e6b4ccd07a29d97385f44ca43df4b5aab7f0554babb0c4dcef4643",
+      "sha256": "5c70e0de96651e7417ac1aab1db4c75755b9505310deffa0b82718d4b721ff36",
       "size": 2285
     },
     ".github/dev-tools/wtr010-ms009-qualification.mjs": {
@@ -2109,8 +2109,8 @@
       "size": 35733
     },
     "ms.js": {
-      "sha256": "9a09092cf53b3e81b7c73b84c33bc3c24c0570a711e7fd331389f5dcea55349d",
-      "size": 491524
+      "sha256": "610f30b6ad4fb78e76389568a480cf0fb8bc7bd5883be274d571cd67f6c7ae64",
+      "size": 492848
     },
     "proof-v2-actions.js": {
       "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
@@ -2141,8 +2141,8 @@
       "size": 404
     },
     "style.css": {
-      "sha256": "fb15daa808a490776f055bcfecba8065ba5dd1256eeb3edbdd9b86c3fc48f9c1",
-      "size": 151851
+      "sha256": "57e37b42f860fc42cf49d4dc7973b56415e46a551430b8785aaeb594818d0794",
+      "size": 152063
     },
     "supervisor-context.js": {
       "sha256": "fc5989101022ad1afefa5001bcd999d1e5da660f2a4f6c9f22c1bb88f346584e",
@@ -2187,8 +2187,8 @@
   },
   "runtime": {
     "bus-time-hot-lane-v14.js": {
-      "sha256": "ced09778e12f23ca413e1efdf44580cac5126a41cabd036fcabb8435d506c406",
-      "size": 87313
+      "sha256": "868561196c07dc94e7f8db72c1f763a2017432f3a0ea7b5857eeb285e654aed4",
+      "size": 88175
     },
     "dev-acceptance-evidence.js": {
       "sha256": "7cbcbda0d52c0573ed9dca754fdc52b3e658c7cb0e0e4522ac7432b143a005e2",
@@ -2295,25 +2295,25 @@
       "size": 10063
     },
     "wtr010-live-review-v1.js": {
-      "sha256": "1043bef24c0032cee8ac452c4d36764cb3bb328c8644d8de7b30a723cd1f7ef7",
-      "size": 5163
+      "sha256": "4ad76cee0fe37bc65ecbc1f8ef26223dae0b04f057e611bc683373cc5fcddda3",
+      "size": 5902
     },
     "wtr010-proof-gate-v1.js": {
       "sha256": "3e9ba4e21a9146f76e9b8c2365793e90538be42efaa3206453fcd09eb8b8608a",
       "size": 3873
     },
     "wtr010-source-evidence-v1.js": {
-      "sha256": "7256633f9a55ac0a0515ff6e5491b9e389392ae8a3763db848de5898ded615af",
-      "size": 29415
+      "sha256": "3738afe1ab3d8438791ab0e43c63edc298cdcab1a98a74265a1e8f223a8b99cb",
+      "size": 33554
     }
   },
-  "assetTree": "ef5e2dab5c3d156e62f96b9a4af5b2ad3986472a328c93cef96873a1331060cb",
-  "runtimeTree": "ab16869e79206ec7c7028bf3f4deea3e74c0f0ff9f73bae73aee7818a6718b14",
+  "assetTree": "ea36c704750099a92ca5d74655cd36681cd3f843c2fd3e3012774343035d942a",
+  "runtimeTree": "77a25b1209656fce895fdd7c923dc61e0cf5d18031538789c3f566d45878d006",
   "scriptUrl": "ms.js?v=20261119-wtr009-dev009b-excel365-in-cell-v1",
   "cacheVersion": "20261119-wtr009-dev009b-excel365-in-cell-v1",
   "servedMs": {
-    "sha256": "593120cf85804efe70ee15d05c39b35f1d1857f7844a9e2d3ad7b888137c0835",
-    "size": 520238,
+    "sha256": "ee51b5a70728748267ddfa368638f0b60ce30149fe59cecba8be41f399da9c99",
+    "size": 521562,
     "transform": "appendOriginManifestFrontend",
     "runtimeModuleSHA256": "d3c4c47ce364c6aa65a2b5482f48a8893e992b8e5eaa4d7ea4e145ba2bbf8d6c"
   },

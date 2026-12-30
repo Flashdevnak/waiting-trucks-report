@@ -143,7 +143,7 @@ test('MS011 fresh Route with stale TBR remains a clearly labeled source-reported
  assert.equal(observed(x),null);assert.equal(declared(x).rows.length,1);
  assert.equal(declared(x).rows[0].matchedAt,'');assert.equal(declared(x).scopeComplete,false);
  assert.equal(x.public.publicationGate.canPublish,false);assert.equal(x.public.pendingAvailable,false);
- const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1*');assert.equal(a.result.matched,0);
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1');assert.equal(a.result.matched,0);
 });
 test('MS011 current Route only: unassigned, unopened, cancelled, ended, pending cancel excluded',()=>{
  const r=[raw('1','ACTIVE',3),raw('2','',1),raw('3','NOTOPEN',1),raw('4','CANCEL',5),raw('5','END',4),raw('6','CANCELWAIT',6),raw('7','UNKNOWN',8)];
@@ -164,7 +164,7 @@ test('MS011 active proof repeated on distinct occurrences or same id cannot prod
 });
 test('MS011 fresh exact match stays distinguished, stale match downgraded; future or wrong route timestamp cannot count',()=>{
  const x=make([raw()],[br()]);assert.equal(declared(x).rows[0].matchedAt,new Date(at).toISOString());
- const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1*');assert.equal(a.result.matched,1);
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1');assert.equal(a.result.matched,1);
  assert.equal(vm.runInContext('wtr010PendingView(qaNow+16001).available',a.ctx),true);
  assert.equal(vm.runInContext('wtr010PendingView(qaNow+16001).matched',a.ctx),0);
  assert.equal(vm.runInContext('wtr010PendingView(qaNow+60001).available',a.ctx),false);
@@ -172,8 +172,8 @@ test('MS011 fresh exact match stays distinguished, stale match downgraded; futur
  assert.equal(declared(make([raw()],[br()],{routeTime:at-60001})),null);
  assert.equal(declared(make([raw()],[br()],{accepted:false})),null);
 });
-test('MS011 no eligible rows can show 0* only in the current observed Route scope, not an unqualified zero',()=>{
- const a=browser(make([raw('1','',1)],[]),at,{routeReported:true});assert.equal(a.count,'0*');
+test('MS011 no eligible rows can show scoped zero only in the current observed Route scope, not an unqualified zero',()=>{
+ const a=browser(make([raw('1','',1)],[]),at,{routeReported:true});assert.equal(a.count,'0');assert.equal(a.result.routeReported,true);
  vm.runInContext('state.dateFrom="2026-12-27";state.dateTo="2026-12-31";',a.ctx);
  assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'—');
 });
@@ -192,7 +192,7 @@ test('MS011 late optional BusTime merge evicts arrived route reported row and pr
 test('MS011 desktop and mobile actual renderers show source distinction and no cancel action',()=>{
  const a=browser(make([raw()],[br()],{busTime:at-16001}),at,{routeReported:true});
  const h=vm.runInContext('wtr010RenderView=wtr010PendingView(qaNow);[tableRow(state.currentRows[0]),card(state.currentRows[0])]',a.ctx);
- for(const html of h){assert.match(html,/ตาม Route · รอยืนยัน TBR/);assert.match(html,/รอรถถึงคลัง/);assert.doesNotMatch(html,/ยกเลิกเส้นทาง|ยกเลิกเที่ยวรถ/);}
+ for(const html of h){assert.match(html,/พบคู่ TBR ล่าสุด · รอยืนยันข้อมูลสด/);assert.match(html,/รอรถถึงคลัง/);assert.doesNotMatch(html,/ยกเลิกเส้นทาง|ยกเลิกเที่ยวรถ/);}
 });
 
 // MS012 reproduce the exact production-shaped ID written by syncMs.
@@ -201,7 +201,7 @@ test('MS012 raw provider ID differs from persisted ID; exact Proof/attendance/ET
  const r=raw('PROVIDER-177','ACTIVE');const db=persisted(r);assert.notEqual(db.id,r.id);
  const x=make([r],[br('ACTIVE')],{current:[db]});
  assert.equal(declared(x).rows.length,1);assert.equal(observed(x).rows.length,1);assert.equal(declared(x).rows[0].id,db.id);
- assert.equal(browser(x,at,{routeReported:true}).count,'1*');
+ assert.equal(browser(x,at,{routeReported:true}).count,'1');
 });
 
 test('MS012 persisted raw route identity requires exact route name, full date and unique source/result',()=>{
@@ -224,14 +224,14 @@ test('MS013 bounded partial Route positive row is explicitly incomplete, not emp
  assert.equal(x.public.route.enumerationComplete,false);assert.equal(x.public.route.subsetObserved,true);
  assert.equal(declared(x).rows.length,1);assert.equal(x.public.routeReview.shown,1);
  assert.equal(x.public.publicationGate.canPublish,false);assert.equal(x.public.operationalPending,null);
- const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1*');assert.equal(a.result.routeIncomplete,true);
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1');assert.equal(a.result.routeIncomplete,true);
  const y=make([raw('1','',1)],[],{total:101});assert.equal(declared(y),null);
  assert.equal(browser(y,at,{routeReported:true}).count,'—');
 });
 test('MS013 age and observation diagnostics distinguish live Route report from confirmed matching',()=>{
  const x=make([raw()],[],{routeTime:at-30000,busTime:at-30000});
  const a=browser(x,at,{routeReported:true});
- assert.equal(a.count,'1*');assert.equal(a.result.reportAgeSeconds,30);assert.equal(a.result.matched,0);
+ assert.equal(a.count,'1');assert.equal(a.result.reportAgeSeconds,30);assert.equal(a.result.matched,0);
  assert.equal(wtr010PublicSourceEvidence(hub,x.result,at+30001).routeReportedPending,null);
  const y=make([raw()],[],{routeTime:at-60001});
  assert.equal(y.public.routeReview.reason,'ROUTE_OBSERVATION_STALE');assert.equal(declared(y),null);
@@ -250,7 +250,7 @@ test('MS014 a positive progress observation during projection does not suppress 
  const p=wtr010PublicSourceEvidence(hub,x.result,at);
  assert.equal(p.routeReview.shown,2);assert.equal(p.routeReview.publicRows,1);
  assert.equal(p.routeReview.publicState,'PUBLISHED_SUBSET');assert.equal(p.routeReportedPending.rows[0].proofId,'ACTIVE-2');
- const a=browser({...x,public:p},at,{routeReported:true});assert.equal(a.count,'1*');
+ const a=browser({...x,public:p},at,{routeReported:true});assert.equal(a.count,'1');
  const y=make([raw()],[]);y.result.wtr010SourceEvidence.routeReportedPending.rows[0].occurrenceId='MISMATCH';
  const rejected=wtr010PublicSourceEvidence(hub,y.result,at);
  assert.equal(rejected.routeReview.publicRows,null);assert.equal(rejected.routeReview.publicState,'PROJECTION_REJECTED');
@@ -258,9 +258,9 @@ test('MS014 a positive progress observation during projection does not suppress 
 });
 test('MS014 ISO Bangkok dates are independent from browser formatting, clipped positive Route scope remains explicit',()=>{
  const x=make([raw()],[],{start:at-3600000,end:at+3600000});const a=browser(x,at,{routeReported:true});
- assert.equal(a.count,'1*');assert.equal(a.result.routeIncomplete,true);assert.equal(a.result.viewReason,'VISIBLE');
+ assert.equal(a.count,'1');assert.equal(a.result.routeIncomplete,true);assert.equal(a.result.viewReason,'VISIBLE');
  vm.runInContext('bangkokDateValue=()=>"12/30/2026";',a.ctx);
- assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'1*');
+ assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'1');
  vm.runInContext('state.dateFrom="2026-12-31";state.dateTo="2026-12-31";',a.ctx);
  assert.equal(vm.runInContext('wtr010PendingView(qaNow).viewReason',a.ctx),'VIEW_WINDOW');
  assert.equal(vm.runInContext('wtr010Count(wtr010PendingView(qaNow))',a.ctx),'—');
@@ -268,7 +268,7 @@ test('MS014 ISO Bangkok dates are independent from browser formatting, clipped p
 
 test('MS015 actual appended Origin Manifest preserves pending view and strict inbound binding',async()=>{
  const x=make([raw('1','PENDING'),{...raw('ORIGIN-1','ORIGIN-PROOF'),type_text:'ต้นทาง'}],[],{busTime:at-16001});
- const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1*');
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1');
  const cache={rows:[{proofId:'origin-proof',manifestOccurrenceKey:'ORIGIN-1',manifestShippedParcels:123,manifestWeightKg:55,manifestSource:'LH_MANIFEST',manifestUpdatedAt:new Date(at).toISOString()}]};
  a.ctx.localStorage.getItem=name=>name==='ms_origin_manifest_v1_NE1'?JSON.stringify(cache):null;
  const {appendOriginManifestFrontend}=await load("origin-manifest-v1.js");
@@ -280,8 +280,8 @@ test('MS015 actual appended Origin Manifest preserves pending view and strict in
  assert.equal(run('state.currentRows===payload.rows'),false);
  assert.equal(run('state.currentRows[1].manifestShippedParcels'),123);
  assert.equal(run('state.currentRows[0]===payload.rows[0]'),true);
- assert.equal(run('render()'),'1*');
- assert.equal(run('render()'),'1*');
+ assert.equal(run('render()'),'1');
+ assert.equal(run('render()'),'1');
  assert.ok(run('wtr010SelectedItem(state.currentRows[0])'));
  for(const html of run('[tableRow(state.currentRows[0]),card(state.currentRows[0])]')) {
   assert.match(html,/ตาม Route · รอยืนยัน TBR/);assert.match(html,/รอรถถึงคลัง/);assert.doesNotMatch(html,/ยกเลิกเส้นทาง|ยกเลิกเที่ยวรถ/);
@@ -299,7 +299,62 @@ test('MS015 actual appended Origin Manifest preserves pending view and strict in
  }
  run('state.currentRows=qaOverlay;');
  assert.equal(run('wtr010PendingView(qaNow+60001).available'),false);
- assert.equal(run('wtr010Count(wtr010PendingView(qaNow))'),'1*');
+ assert.equal(run('wtr010Count(wtr010PendingView(qaNow))'),'1');
+});
+
+test('MS016 exact previous-stop and P1 correlation survive midnight and serialized optional merge without elevating TBR authority',()=>{
+ const route={...raw('1','ACTIVE'),previous_estimate_start_time:'2026-12-29 20:00:00',previous_actual_start_time:'2026-12-29 20:20:00'};
+ const busRow={...br('ACTIVE'),leave_store_info:fields('OTHER_DC','attendanceรถออกจากคลังต้นทาง','-','P:2026-12-29 20:00:00','A:2026-12-29 20:20:00')};
+ const x=make([route],[busRow],{busTime:at-16001});
+ const p=declared(x).rows[0];assert.equal(p.matchedAt,'');assert.equal(p.correlation.observedAt,new Date(at-16001).toISOString());
+ assert.equal(p.previousDeparture.stopType,'ORIGIN');assert.equal(p.previousDeparture.actualAt,'2026-12-29T13:20:00.000Z');
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1');assert.equal(a.result.matched,0);assert.equal(a.result.correlated,1);
+ const t=vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)',a.ctx);
+ assert.equal(t.delay,20);assert.equal(t.revised.toISOString(),'2026-12-29T18:20:00.000Z');
+ for(const h of vm.runInContext('wtr010RenderView=wtr010PendingView(qaNow);[tableRow(state.currentRows[0]),card(state.currentRows[0])]',a.ctx)){
+  assert.match(h,/ปล่อยรถ \(ต้นทาง\)/);assert.match(h,/ประมาณจากแผน/);assert.match(h,/พบคู่ TBR ล่าสุด/);assert.doesNotMatch(h,/ยกเลิกเที่ยวรถ/);
+ }
+ const input=JSON.parse(JSON.stringify(x.result)),output=JSON.parse(JSON.stringify(input));
+ const merged=wtr010MergeSourceEvidence(hub,input,output,x.bus,at);
+ assert.equal(merged.routeReportedPending.rows[0].previousDeparture.stopType,'ORIGIN');
+ assert.ok(merged.routeReportedPending.rows[0].correlation);
+ output.wtr010SourceEvidence=merged;
+ assert.equal(wtr010PublicSourceEvidence(hub,output,at).routeReportedPending.rows[0].previousDeparture.actualAt,p.previousDeparture.actualAt);
+ assert.equal(wtr010PublicSourceEvidence(hub,output,at+60001).routeReportedPending,null);
+});
+test('MS016 P1 pages are distinct, newest unrelated page cannot erase prior exact match; conflict, stale, ambiguous and positive arrival fail closed',()=>{
+ const r={...raw('1','ACTIVE'),previous_estimate_start_time:'2026-12-29 20:00:00',previous_actual_start_time:'2026-12-29 20:30:00'};
+ const a={...br('ACTIVE'),leave_store_info:fields('OTHER_DC','attendanceรถออกจากจุดดรอป','-','P:2026-12-29 20:00:00','A:2026-12-29 20:30:00')};
+ const x=make([r],[a],{busTime:at-30000});const y=make([r],[br('OTHER')]);
+ const recompute=pages=>{x.bus.wtr010ObservedPages=pages;x.bus.wtr010ActivePage=y.bus.wtr010ActivePage;const result={...x.result};result.wtr010SourceEvidence=wtr010BuildSourceEvidence({hub,result,routeCoverage:x.result.wtr010SourceEvidence.route,routeAccepted:true,bus:x.bus,now:at});return wtr010PublicSourceEvidence(hub,result,at).routeReportedPending;};
+ const page=x.bus.wtr010ActivePage, other=y.bus.wtr010ActivePage;
+ let p=recompute([page,other]);assert.equal(p.rows[0].previousDeparture.stopType,'DROP');assert.ok(p.rows[0].correlation);assert.equal(p.rows[0].matchedAt,'');
+ p=recompute([{...page,observedAt:new Date(at-60001).toISOString()},other]);assert.equal(p.rows[0].correlation,null);assert.equal(p.rows[0].previousDeparture.stopType,'PREVIOUS');
+ p=recompute([page,{...page,page:2}]);assert.equal(p.rows[0].correlation,null);
+ const positive={...page,page:2,exactRows:page.exactRows.map(x=>({...x,tbr:new Date(at-3000).toISOString()}))};
+ p=recompute([page,positive]);assert.equal(p.rows.length,0);
+});
+test('MS016 rejects invalid future release and wrong-stop/ETA evidence, never claims unknown previous stop as origin',()=>{
+ const route={...raw('1','ACTIVE'),previous_estimate_start_time:'2026-12-29 20:00:00',previous_actual_start_time:'2026-12-30 02:00:00'};
+ const x=make([route],[]);const p=declared(x).rows[0].previousDeparture;
+ assert.equal(p.stopType,'PREVIOUS');assert.equal(p.actualAt,'');
+ const a=browser(x,at,{routeReported:true});const t=vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)',a.ctx);
+ assert.equal(t.revised,null);assert.equal(t.actual,null);
+ x.result.wtr010SourceEvidence.routeReportedPending.rows[0].previousDeparture={...p,occurrenceId:'WRONG'};
+ assert.equal(wtr010PublicSourceEvidence(hub,x.result,at).routeReportedPending.rows[0].previousDeparture,null);
+});
+
+test('MS016 owner plain count and neutral plan-only countdown, amber overdue without actual evidence',()=>{
+ const x=make([raw('1','ACTIVE',3,'2026-12-30 01:31:00')],[]);
+ const a=browser(x,at,{routeReported:true});assert.equal(a.count,'1');assert.equal(a.result.routeReported,true);
+ const t=vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)',a.ctx);
+ assert.equal(t.severity,'neutral');assert.equal(t.minutes,31);assert.match(t.status,/เหลือ 31 นาที · อิงแผนเดิม/);
+ const past=vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow+32*60000)',a.ctx);
+ assert.equal(past.severity,'warning');assert.match(past.status,/เกินเวลาตามแผน 1 นาที/);
+ for(const html of vm.runInContext('wtr010RenderView=wtr010PendingView(qaNow);[tableRow(state.currentRows[0]),card(state.currentRows[0])]',a.ctx)){
+  assert.match(html,/classic-operation-summary compact-summary is-neutral/);assert.match(html,/เหลือ 31 นาที · อิงแผนเดิม/);
+ }
+ assert.match(frontend,/summary-source-note">ตาม Route/);
 });
 
 }

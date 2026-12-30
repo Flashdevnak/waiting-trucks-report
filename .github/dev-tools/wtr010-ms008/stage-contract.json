@@ -268,8 +268,8 @@
         "size": 35733
       },
       "ms.js": {
-        "sha256": "efcdef4a2dba3364698130b2375ab9008478f48145a9abdc10d0aba38db0f1b6",
-        "size": 501991
+        "sha256": "d3be076cbd5f799062cba0a3b9911c0bb763df1c093329798fa159445d497c2d",
+        "size": 502355
       },
       "proof-v2-actions.js": {
         "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
@@ -655,6 +655,11 @@
           "after": "  const captureView=state.summary===\"not-arrived\"?wtr010PendingView():null;\n  if(captureView&&!captureView.available)return toast(\"ยังยืนยันข้อมูล KIT/TBR ไม่ครบ\",true);\n  // Use the selected rows, not the inactive/progressively rendered Desktop DOM.\n  const rows = captureView?captureView.rows:dedupeRoutes(filteredRows());\n"
         },
         {
+          "start": 214436,
+          "before": "  let svgUrl;\n",
+          "after": ""
+        },
+        {
           "start": 214614,
           "before": "    stage.style.position = \"static\";\n    stage.style.left = \"auto\";\n    stage.style.top = \"auto\";\n",
           "after": "    // Measure out of view on mobile and desktop; never expand the live document.\n    stage.style.position = \"fixed\";\n    stage.style.left = \"-100000px\";\n    stage.style.top = \"0\";\n    stage.style.boxSizing = \"border-box\";\n"
@@ -665,13 +670,28 @@
           "after": "    const sourceTable=document.querySelector(\"#desktop-table .ms-table\");\n    if(!sourceTable)throw new Error(\"ไม่พบตารางที่จะแคป\");\n    const table=sourceTable.cloneNode(false);\n    table.style.display=\"table\";table.style.width=\"100%\";\n    const head=sourceTable.querySelector(\"thead\");\n    if(head)table.append(head.cloneNode(true));\n    const body=document.createElement(\"tbody\");body.style.display=\"table-row-group\";\n    const priorView=wtr010RenderView;\n    try{\n      if(captureView)wtr010RenderView=captureView;\n      body.innerHTML=rows.map(tableRow).join(\"\");\n    }finally{wtr010RenderView=priorView}\n    if(body.rows.length!==rows.length)throw new Error(\"จำนวนเที่ยวในภาพไม่ตรงกับตาราง\");\n    table.append(body);\n"
         },
         {
-          "start": 215508,
-          "before": "    const xhtml = new XMLSerializer().serializeToString(stage);\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n",
-          "after": "    // The serialised image needs an on-canvas clone, not the off-screen measuring node.\n    const imageStage=stage.cloneNode(true);\n    imageStage.style.position=\"static\";\n    imageStage.style.left=\"auto\";imageStage.style.top=\"auto\";imageStage.style.zIndex=\"auto\";\n    const xhtml = new XMLSerializer().serializeToString(imageStage);\n    const scale=Math.min(1,8192/Math.max(width,height),Math.sqrt(16000000/(width*height)));\n    const imageWidth=Math.max(1,Math.round(width*scale)), imageHeight=Math.max(1,Math.round(height*scale));\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${imageWidth}\" height=\"${imageHeight}\" viewBox=\"0 0 ${width} ${height}\"><foreignObject width=\"${width}\" height=\"${height}\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n"
+          "start": 215381,
+          "before": "      try { return [...sheet.cssRules].map((rule) => rule.cssText).join(\"\\n\"); }\n",
+          "after": "      try { return [...sheet.cssRules].filter(rule=>rule.type!==3).map((rule) => rule.cssText).join(\"\\n\"); }\n"
+        },
+        {
+          "start": 215489,
+          "before": "    }).join(\"\\n\");\n    const xhtml = new XMLSerializer().serializeToString(stage);\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n    svgUrl = URL.createObjectURL(new Blob([svg], { type: \"image/svg+xml;charset=utf-8\" }));\n",
+          "after": "    }).join(\"\\n\").replace(/url\\s*\\(\\s*(?:\"[^\"]*\"|'[^']*'|[^)]*)\\s*\\)/gi,\"none\");\n    // SVG is XML, so raw CSS containing ampersands or angle brackets must be escaped.\n    const xmlCss=css.replace(/[&<>]/g,c=>({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\"}[c]));\n    // The serialised image needs an on-canvas clone, not the off-screen measuring node.\n    const imageStage=stage.cloneNode(true);\n    imageStage.style.position=\"static\";\n    imageStage.style.left=\"auto\";imageStage.style.top=\"auto\";imageStage.style.zIndex=\"auto\";\n    const xhtml = new XMLSerializer().serializeToString(imageStage);\n    const scale=Math.min(1,8192/Math.max(width,height),Math.sqrt(16000000/(width*height)));\n    const imageWidth=Math.max(1,Math.round(width*scale)), imageHeight=Math.max(1,Math.round(height*scale));\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${imageWidth}\" height=\"${imageHeight}\" viewBox=\"0 0 ${width} ${height}\"><foreignObject width=\"${width}\" height=\"${height}\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${xmlCss}</style>${xhtml}</div></foreignObject></svg>`;\n    // Chromium can mark a canvas sourced from a blob: SVG foreignObject as tainted.\n    // A self-contained data URL is same-origin-clean and carries no remote assets.\n    const svgData = \"data:image/svg+xml;charset=utf-8,\"+encodeURIComponent(svg);\n"
+        },
+        {
+          "start": 216175,
+          "before": "      image.src = svgUrl;\n",
+          "after": "      image.src = svgData;\n"
         },
         {
           "start": 216209,
           "before": "    const scale = Math.min(1, 30000 / height);\n",
+          "after": ""
+        },
+        {
+          "start": 217427,
+          "before": "    if (svgUrl) URL.revokeObjectURL(svgUrl);\n",
           "after": ""
         },
         {

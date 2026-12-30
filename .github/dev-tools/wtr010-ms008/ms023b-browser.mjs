@@ -21,7 +21,7 @@ class CDP{
  close(){this.socket.close()}
 }
 async function waitFor(fn,label){const until=Date.now()+20000;while(Date.now()<until){const v=await fn();if(v)return v;await pause(100)}throw Error('BROWSER_WAIT '+label)}
-async function evalJS(c,s,expression){const r=await c.call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value}
+async function evalJS(c,s,expression){const r=await c.call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true},s);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result?.value}
 function chromePath(){
  for(const name of ['google-chrome','google-chrome-stable','chromium','chromium-browser']){
   try{const p=execFileSync('bash',['-lc','command -v '+name],{encoding:'utf8'}).trim();if(p)return p}catch{}
@@ -84,8 +84,11 @@ export async function qualifyMs023bBrowser(worker){
    await waitFor(()=>evalJS(c,sessionId,"document.readyState==='complete'&&typeof captureVisibleTable==='function'&&!!document.querySelector('#capture-table-btn')?.onclick"),'MS ready');
    const setup=await evalJS(c,sessionId,`(()=>{Object.assign(state,{auth:{token:'QA',username:'QA',role:'admin'},branch:'NE1',currentRows:${JSON.stringify(rows)},rows:${JSON.stringify(rows)},queue:'all',summary:'all',status:'all',dateFrom:'',dateTo:'',query:'',attendance:'all',attribute:'all',region:'all',route:'all',archiveView:false,standards:{}});document.querySelector('#table-body').innerHTML='';return {count:filteredRows().length,table:!!document.querySelector('#desktop-table .ms-table')}})()`);
    assert.deepEqual(setup,{count:2,table:true});
-   await evalJS(c,sessionId,"captureVisibleTable()");
-   const png=await waitFor(()=>fs.readdirSync(download).find(f=>f.endsWith('.png')),'PNG download');
+   const captured=await evalJS(c,sessionId,"(async()=>{await captureVisibleTable();return {toast:document.querySelector('#toast').textContent,serialized:window.__qaCaptureRows}})()");
+   console.log('MS023B_CAPTURE_RESULT '+label+' '+JSON.stringify(captured));
+   assert.match(captured.toast,/บันทึกภาพตาราง/);
+   assert.deepEqual(captured.serialized,[2]);
+   const png=await waitFor(()=>fs.readdirSync(download).find(f=>f.endsWith('.png')),'PNG download '+JSON.stringify(captured));
    const pb=fs.readFileSync(path.join(download,png));assert.equal(pb.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(pb.readUInt32BE(16),1800);assert.ok(pb.readUInt32BE(20)>100&&pb.length>10000);assert.deepEqual(await evalJS(c,sessionId,'window.__qaCaptureRows'),[2]);fs.unlinkSync(path.join(download,png));
    outputs.push({viewport:label,width,height,xlsxBytes:xb.length,pngBytes:pb.length,pngWidth:pb.readUInt32BE(16),pngHeight:pb.readUInt32BE(20),rows:2,reportRequests:1});
    await c.call('Target.disposeBrowserContext',{browserContextId});

@@ -168,6 +168,20 @@ function reason(route,tbr) {
 const rowId=r=>text(r?.id);
 const exactEta=r=>asTime(r?.estimatedArrivalAt);
 const occurrence=r=>JSON.stringify([rowId(r),proof(r?.proofId),attendance(r?.attendanceType),exactEta(r)]);
+// Route's provider row ID is NOT the accepted runtime row ID. syncMs hashes
+// HUB + normalized Proof + attendance + ISO ETA. Join only exact natural
+// occurrence and exact Route name; enforce each source's own ID uniqueness.
+// The resulting envelope is still bound to the accepted persisted row ID.
+function routeJoinKey(r){
+  const p=proof(r?.proofId),a=attendance(r?.attendanceType),eta=exactEta(r),name=text(r?.routeName);
+  return p&&a&&name&&Number.isFinite(eta)?JSON.stringify([p,a,eta,name]):"";
+}
+function routeJoin(raw,current){
+  const byKey=new Map(),sourceKeys=countBy(raw,routeJoinKey),currentKeys=countBy(current,routeJoinKey);
+  for(const r of raw){const key=routeJoinKey(r);if(key&&sourceKeys.get(key)===1)byKey.set(key,r);}
+  return {find(r){const key=routeJoinKey(r);return key&&currentKeys.get(key)===1?byKey.get(key):undefined;}};
+}
+
 function countBy(rows,key) {
   const m=new Map();for(const r of rows){const k=key(r);if(k)m.set(k,(m.get(k)||0)+1);}return m;
 }
@@ -177,15 +191,15 @@ function buildOperationalPending({hub,result,route,tbr,rawRoute,rawBus,bus,now})
       !wtr010FreshObservation(result.syncedAt,now)||rawRoute.length>2000||rawBus.length>100)return null;
   const current=result.rows, byId=countBy(current,rowId), byProof=countBy(current.filter(inbound),keyFor);
   const routeId=countBy(rawRoute,rowId), routeProof=countBy(rawRoute.filter(inbound),keyFor);
-  const indexed=new Map(rawRoute.map(r=>[occurrence(r),r]));
+  const indexed=routeJoin(rawRoute,current);
   const decisions=wtr010ReviewCapture(rawRoute,rawBus).decisions;
-  const matched=new Set(rawRoute.filter((r,i)=>decisions[i]==="CORRELATED_PENDING_REVIEW"&&[2,3,7].includes(r.proofState)).map(occurrence));
+  const matched=new Set(rawRoute.filter((r,i)=>decisions[i]==="CORRELATED_PENDING_REVIEW"&&[2,3,7].includes(r.proofState)).map(routeJoinKey));
   const rows=[];
   for(const r of current){
     if(!inbound(r)||wtr010PositiveProgress(r)||r.hub&&cleanHub(r.hub)!==hub)continue;
-    const k=occurrence(r),p=keyFor(r),id=rowId(r),src=indexed.get(k);
-    if(!id||!p||!src||!matched.has(k)||byId.get(id)!==1||byProof.get(p)!==1||
-      routeId.get(id)!==1||routeProof.get(p)!==1||bus?.ambiguousKeys?.has(p)||
+    const k=occurrence(r),p=keyFor(r),id=rowId(r),src=indexed.find(r);
+    if(!id||id.startsWith("TBR:")||!p||!src||!matched.has(routeJoinKey(src))||byId.get(id)!==1||byProof.get(p)!==1||
+      routeId.get(rowId(src))!==1||routeProof.get(p)!==1||bus?.ambiguousKeys?.has(p)||
       text(r.routeName)!==text(src.routeName)||r.vehicleStatus!=="ยังมาไม่ถึง"||
       r.unloadingState!==0&&r.unloadingState!=="0")continue;
     rows.push({id,proofId:proof(r.proofId),attendanceType:attendance(r.attendanceType),
@@ -231,18 +245,21 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
       !Array.isArray(rawRoute)||rawRoute.length>2000||!wtr010FreshObservation(result.syncedAt,now))return null;
   const current=result.rows,ids=countBy(current,rowId),proofs=countBy(current.filter(inbound),keyFor),
     sourceIds=countBy(rawRoute,rowId),sourceProofs=countBy(rawRoute.filter(inbound),keyFor);
-  const byOccurrence=new Map(rawRoute.map(r=>[occurrence(r),r]));
+  const byOccurrence=routeJoin(rawRoute,current);
   // Positive Bus evidence vetoes the same exact occurrence even if its page
   // isn't fresh enough for the stricter matched view.
   const observedPositive=new Set((Array.isArray(rawBus)?rawBus:[]).filter(b=>
     [b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
   const matched=new Set((operationalPending?.rows||[]).map(occurrence));
+  const acceptedNatural=new Set(current.filter(r=>inbound(r)&&(!r.hub||cleanHub(r.hub)===hub)&&!rowId(r).startsWith("TBR:")&&byOccurrence.find(r)).map(routeJoinKey));
+  const sourceUnmapped=rawRoute.filter(r=>inbound(r)&&routePending(r)&&sourceIds.get(rowId(r))===1&&
+    sourceProofs.get(keyFor(r))===1&&!acceptedNatural.has(routeJoinKey(r))).length;
   const rows=[];
   for(const r of current){
     if(!inbound(r)||wtr010PositiveProgress(r)||r.hub&&cleanHub(r.hub)!==hub)continue;
-    const k=occurrence(r),key=keyFor(r),id=rowId(r),src=byOccurrence.get(k);
+    const k=occurrence(r),key=keyFor(r),id=rowId(r),src=byOccurrence.find(r);
     if(!id||id.startsWith("TBR:")||!key||!src||!routePending(src)||
-      ids.get(id)!==1||proofs.get(key)!==1||sourceIds.get(id)!==1||sourceProofs.get(key)!==1||
+      ids.get(id)!==1||proofs.get(key)!==1||sourceIds.get(rowId(src))!==1||sourceProofs.get(key)!==1||
       text(r.routeName)!==text(src.routeName)||r.vehicleStatus!=="ยังมาไม่ถึง"||
       r.unloadingState!==0&&r.unloadingState!=="0"||bus?.ambiguousKeys?.has(key)||
       observedPositive.has(busOccurrence(src)))continue;
@@ -254,6 +271,10 @@ function buildRouteReportedPending({hub,result,route,rawRoute,rawBus,bus,operati
       estimatedArrivalAt:iso(exactEta(r)),occurrenceId:k,eligible:true,
       matchedAt:matched.has(k)?operationalPending.tbrObservedAt:""});
   }
+  // A source candidate that did not survive the accepted-response join must
+  // never be presented as a confirmed empty list. Preserve positive results
+  // as an explicitly incomplete Route-reported subset.
+  if(!rows.length&&sourceUnmapped>0)return null;
   return {version:1,authority:"ROUTE_REPORTED_PENDING_ONLY",hub,snapshotAt:result.syncedAt,
     routeObservedAt:route.observedAt,windowStart:route.windowStart,windowEnd:route.windowEnd,
     scopeComplete:false,rows};
@@ -323,8 +344,35 @@ function buildSourceEvidence({hub,result,routeCoverage,routeAccepted,bus,now=Dat
 export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
   const prev=input?.wtr010SourceEvidence;
   const exact=prev?.version===1&&prev.hub===cleanHub(hub)&&prev.snapshotAt===output?.syncedAt;
-  return wtr010BuildSourceEvidence({hub,result:output,
+  const next=wtr010BuildSourceEvidence({hub,result:output,
     routeCoverage:exact?prev.route:null,routeAccepted:exact&&prev.route?.accepted===true,bus,now});
+  // A coordinator serialization boundary may discard the process-local
+  // WeakMap, but does not invalidate an already accepted bounded witness.
+  // Preserve only the prior positively identified source subset, never
+  // create new candidates without a new complete Route observation.
+  if(exact&&next&&!next.routeReportedPending&&!exactRouteObservations.has(prev.route)){
+    const previous=publicRouteReportedPending(prev.routeReportedPending,cleanHub(hub),input,prev.route,null,null,now);
+    if(previous&&next.route?.accepted&&next.route.enumerationComplete&&next.route.fresh){
+      const oldRows=new Map(input.rows.map(r=>[occurrence(r),r]));
+      const newRows=new Map(output.rows.map(r=>[occurrence(r),r]));
+      const counts=countBy(output.rows,occurrence),ids=countBy(output.rows,rowId),proofs=countBy(output.rows.filter(inbound),keyFor);
+      const rawBus=bus instanceof Map?bus.wtr010ActivePage?.exactRows:null;
+      const positive=new Set((Array.isArray(rawBus)?rawBus:[]).filter(b=>[b.kit,b.tbr,b.nextActual].some(hasDate)).map(busOccurrence));
+      const retained=[];
+      let complete=true;
+      for(const item of previous.rows){
+        const k=occurrence(item),old=oldRows.get(k),row=newRows.get(k),key=keyFor(row);
+        if(!old||!row||counts.get(k)!==1||ids.get(rowId(row))!==1||proofs.get(key)!==1||
+            routeJoinKey(old)!==routeJoinKey(row)||row.hub&&cleanHub(row.hub)!==cleanHub(hub)){complete=false;break;}
+        if(wtr010PositiveProgress(row)||row.vehicleStatus!=="ยังมาไม่ถึง"||row.unloadingState!==0&&row.unloadingState!=="0"||
+            bus?.ambiguousKeys?.has(key)||positive.has(busOccurrence(row))||
+            (bus instanceof Map&&wtr010PositiveProgress(bus.get(key))))continue;
+        retained.push({...item,matchedAt:""});
+      }
+      if(complete)next.routeReportedPending={...previous,rows:retained};
+    }
+  }
+  return next;
 }
 export function wtr010PublicSourceEvidence(hub,result,now=Date.now()) {
   try {

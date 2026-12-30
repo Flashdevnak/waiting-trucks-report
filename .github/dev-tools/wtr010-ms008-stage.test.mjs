@@ -192,4 +192,27 @@ test('MS011 desktop and mobile actual renderers show source distinction and no c
  for(const html of h){assert.match(html,/ตาม Route · รอยืนยัน TBR/);assert.match(html,/รอรถถึงคลัง/);assert.doesNotMatch(html,/ยกเลิกเส้นทาง|ยกเลิกเที่ยวรถ/);}
 });
 
+// MS012 reproduce the exact production-shaped ID written by syncMs.
+const persisted=(row,branch=hub)=>{const r=map(row);const p=String(r.proofId||'').trim().toUpperCase().replace(/\s+/g,'');const stamp=r.estimatedArrivalAt||r.estimatedDepartureAt||'';const natural=p?[p,r.attendanceType,stamp?new Date(stamp).toISOString():''].join('|'):String(r.id).trim();return {...r,id:createHash('sha256').update(`${branch}|${natural}`).digest('hex'),hub:branch};};
+test('MS012 raw provider ID differs from persisted ID; exact Proof/attendance/ETA/route still joins',()=>{
+ const r=raw('PROVIDER-177','ACTIVE');const db=persisted(r);assert.notEqual(db.id,r.id);
+ const x=make([r],[br('ACTIVE')],{current:[db]});
+ assert.equal(declared(x).rows.length,1);assert.equal(observed(x).rows.length,1);assert.equal(declared(x).rows[0].id,db.id);
+ assert.equal(browser(x,at,{routeReported:true}).count,'1*');
+});
+
+test('MS012 persisted raw route identity requires exact route name, full date and unique source/result',()=>{
+ const r=raw('MS-123','ACTIVE'), db=persisted(r);
+ for(const patch of [{routeName:'OTHER'},{estimatedArrivalAt:'2026-12-28T18:00:00.000Z'},{hub:'EA2'},{proofId:'OTHER'}]){
+ const x=make([r],[],{current:[{...db,...patch}],busTime:at-16001});assert.equal(declared(x),null);}
+ const x=make([r],[],{current:[db,{...db,id:'OTHER'}],busTime:at-16001});assert.equal(declared(x),null);
+});
+test('MS012 serialized accepted source survives optional enrichment with stale TBR, never revives positive row',()=>{
+ const r=raw('MS-123','ACTIVE'),db=persisted(r);const x=make([r],[],{current:[db],busTime:at-16001});
+ const serialized=JSON.parse(JSON.stringify(x.result));const output=JSON.parse(JSON.stringify(serialized));
+ let e=wtr010MergeSourceEvidence(hub,serialized,output,x.bus,at);assert.equal(e.routeReportedPending.rows.length,1);
+ output.rows[0].scheduleTbrArrivalAt=new Date(at).toISOString();e=wtr010MergeSourceEvidence(hub,serialized,output,x.bus,at);assert.equal(e.routeReportedPending.rows.length,0);
+ const bad={...serialized,rows:[{...db,routeName:'OTHER'}]};assert.equal(wtr010MergeSourceEvidence(hub,serialized,bad,x.bus,at).routeReportedPending,null);
+});
+
 }

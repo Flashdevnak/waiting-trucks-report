@@ -140,7 +140,8 @@ export function loadWtr010Identity(root,env=process.env){
   if(!changed.includes(name))demand(JSON.stringify(r.source[name])===JSON.stringify(entry),'WTR010_SOURCE_UNCHANGED:'+name);
   else demand(r.source[name].sha256!==entry.sha256,'WTR010_SOURCE_CHANGE:'+name);
  }
- const alternatives={assets:['ms.html','ms.js','style.css'],runtime:['bus-time-hot-lane-v14.js','index.js']};
+ const alternatives={assets:['ms.html','ms.js','style.css','ms-report.html','ms-report.js'],runtime:['bus-time-hot-lane-v14.js','index.js','turso-index.js']};
+ demand(JSON.stringify(scope.stageChanged)===JSON.stringify(alternatives),'WTR010_STAGE_CHANGE_ALLOWLIST');
  const newRuntime=['wtr010-live-review-v1.js','wtr010-proof-gate-v1.js','wtr010-source-evidence-v1.js'];
  for(const [group,names] of Object.entries(alternatives)){
   const additions=group==='runtime'?newRuntime:[];

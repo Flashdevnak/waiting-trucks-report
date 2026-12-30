@@ -966,8 +966,8 @@
       "size": 71
     },
     ".github/dev-tools/verify-wtr009-dev-identity.mjs": {
-      "sha256": "46e08e560383f33ab4e4a6aeb9975d62a38419ac7dfbdd3103ec432309375a82",
-      "size": 15456
+      "sha256": "dadd3e63fdb92c4690637f6b332416f30dbeb9d1c8a5e9021fb637cabd3f4e41",
+      "size": 15613
     },
     ".github/dev-tools/wait-mobile-style-release.mjs": {
       "sha256": "68667b2c8c8b9780e2e0694c04d855473b91592bf9a1ef452ffdabae4906e4d5",
@@ -986,12 +986,12 @@
       "size": 5936
     },
     ".github/dev-tools/wtr010-ms008-stage.test.mjs": {
-      "sha256": "4c4268815116fa6f26d9ae3b5f8dc52353bd340c9854aafbfe2c1d67157901fa",
-      "size": 77734
+      "sha256": "91d5685e8dc266427be5ec8a3d0297efefaea7bfb55a00d2e4c0a36f6f7f3a4c",
+      "size": 89424
     },
     ".github/dev-tools/wtr010-ms008/stage-contract.json": {
-      "sha256": "e360e56d1a78f1d259109625cb03d492f371295ed34fedcf4634c40d64182d1e",
-      "size": 83627
+      "sha256": "debaf6fe8eb6609586ffaeebb691351419f40d74bf3cb2c28fb86ed16b2eb44f",
+      "size": 133326
     },
     ".github/dev-tools/wtr010-ms008/wtr010-live-review-v1.js": {
       "sha256": "4ad76cee0fe37bc65ecbc1f8ef26223dae0b04f057e611bc683373cc5fcddda3",
@@ -1006,8 +1006,8 @@
       "size": 39071
     },
     ".github/dev-tools/wtr010-ms009-dev-scope.json": {
-      "sha256": "ad6f50e406ccbebe5ab346994c981583d9aba0099612857b6fa09be375ae1bbe",
-      "size": 2285
+      "sha256": "13601ec10747bd611db855b587b72507d2f669306456c3315da33c515de5a5bd",
+      "size": 2527
     },
     ".github/dev-tools/wtr010-ms009-qualification.mjs": {
       "sha256": "ce54f0967444e0988098e652a70365eb91e18ac76c42a086b18a693fcaac5a71",
@@ -2093,12 +2093,12 @@
       "size": 448
     },
     "ms-report.html": {
-      "sha256": "d3534d7d4094775d8a6a57ff95c7b09305281238ede28f36e1dd6eef339332dc",
-      "size": 7681
+      "sha256": "2ed9d4b64d83e9e917fe86c5d29edcf7763828094277ceea69b4ca4e0d242eaf",
+      "size": 7595
     },
     "ms-report.js": {
-      "sha256": "67acf22c6bc4688599738b1ebb9b3167cf41a21e11ca2847157223aa72b63d29",
-      "size": 11777
+      "sha256": "cb389da83c043e3f382739e687f8de5fb4dcb0ef9e67fc66c564d8f4556dab5f",
+      "size": 18596
     },
     "ms-v4.css": {
       "sha256": "70be045c4d5851b9cf41db00c24426f8ce99c59a535fb779cb6a5d96993976b1",
@@ -2109,8 +2109,8 @@
       "size": 35733
     },
     "ms.js": {
-      "sha256": "fcd18807859eb91a18e620db67f6cd6f850d2e65cdb5e5932c06228272bff7a1",
-      "size": 498039
+      "sha256": "a03d732d0e0de558c1bdbcd7bb04a7882b10096d3a46150f8403f131d721fa91",
+      "size": 501595
     },
     "proof-v2-actions.js": {
       "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
@@ -2195,8 +2195,8 @@
       "size": 6472
     },
     "index.js": {
-      "sha256": "8dbdb9089d3ac681544192b420616461f9e714343b2f6d524feac2b4721ea7b7",
-      "size": 387176
+      "sha256": "97c32569620009f31a4b573d600a6530eb769133c76690e326562fe067a273e6",
+      "size": 392799
     },
     "ms-history-pointer-v1.js": {
       "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
@@ -2291,8 +2291,8 @@
       "size": 16279
     },
     "turso-index.js": {
-      "sha256": "3847b6a26565b3506376a8d1c0a519c7473e36686375b772668435b37136e2db",
-      "size": 10063
+      "sha256": "9154449004f200e64e18ea3b0e577076dc1dad47715507389dc49f95c039bd7e",
+      "size": 9904
     },
     "wtr010-live-review-v1.js": {
       "sha256": "4ad76cee0fe37bc65ecbc1f8ef26223dae0b04f057e611bc683373cc5fcddda3",
@@ -2307,13 +2307,13 @@
       "size": 39071
     }
   },
-  "assetTree": "e4ecf95dfaf30dd334ceacab4975807d74a9b1f7a819005e1c6c708de229a34f",
-  "runtimeTree": "b8556827648f2a4fd18c61d49fa21593856e3426c9d60af265e264690685b975",
+  "assetTree": "c85767801f4c64d3577891b6887fd83f4ec609a2d29180a735ec274d452ca3a2",
+  "runtimeTree": "eb2132a24ffb21be004310572020bbca474dff1fc88dfbfb55343080d9ca04ea",
   "scriptUrl": "ms.js?v=20261119-wtr009-dev009b-excel365-in-cell-v1",
   "cacheVersion": "20261119-wtr009-dev009b-excel365-in-cell-v1",
   "servedMs": {
-    "sha256": "cb58d3911b59829ac64893c93eeb5fe534d307589ac00e865443763f96ac256c",
-    "size": 526753,
+    "sha256": "a9a98e22dbce13442e2ae6bbc7a3d7ab114c65b82284ce6a29357fb87acdda24",
+    "size": 530309,
     "transform": "appendOriginManifestFrontend",
     "runtimeModuleSHA256": "d3c4c47ce364c6aa65a2b5482f48a8893e992b8e5eaa4d7ea4e145ba2bbf8d6c"
   },

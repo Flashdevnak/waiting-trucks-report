@@ -252,12 +252,12 @@
         "size": 448
       },
       "ms-report.html": {
-        "sha256": "d3534d7d4094775d8a6a57ff95c7b09305281238ede28f36e1dd6eef339332dc",
-        "size": 7681
+        "sha256": "2ed9d4b64d83e9e917fe86c5d29edcf7763828094277ceea69b4ca4e0d242eaf",
+        "size": 7595
       },
       "ms-report.js": {
-        "sha256": "67acf22c6bc4688599738b1ebb9b3167cf41a21e11ca2847157223aa72b63d29",
-        "size": 11777
+        "sha256": "cb389da83c043e3f382739e687f8de5fb4dcb0ef9e67fc66c564d8f4556dab5f",
+        "size": 18596
       },
       "ms-v4.css": {
         "sha256": "70be045c4d5851b9cf41db00c24426f8ce99c59a535fb779cb6a5d96993976b1",
@@ -268,8 +268,8 @@
         "size": 35733
       },
       "ms.js": {
-        "sha256": "fcd18807859eb91a18e620db67f6cd6f850d2e65cdb5e5932c06228272bff7a1",
-        "size": 498039
+        "sha256": "a03d732d0e0de558c1bdbcd7bb04a7882b10096d3a46150f8403f131d721fa91",
+        "size": 501595
       },
       "proof-v2-actions.js": {
         "sha256": "bfebd5d8c7656c89e476cbc235f07c8ef4496b92eb412b18cbd64438bcf7790e",
@@ -354,8 +354,8 @@
         "size": 6472
       },
       "index.js": {
-        "sha256": "8dbdb9089d3ac681544192b420616461f9e714343b2f6d524feac2b4721ea7b7",
-        "size": 387176
+        "sha256": "97c32569620009f31a4b573d600a6530eb769133c76690e326562fe067a273e6",
+        "size": 392799
       },
       "ms-history-pointer-v1.js": {
         "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
@@ -450,8 +450,8 @@
         "size": 16279
       },
       "turso-index.js": {
-        "sha256": "3847b6a26565b3506376a8d1c0a519c7473e36686375b772668435b37136e2db",
-        "size": 10063
+        "sha256": "9154449004f200e64e18ea3b0e577076dc1dad47715507389dc49f95c039bd7e",
+        "size": 9904
       },
       "wtr010-live-review-v1.js": {
         "sha256": "4ad76cee0fe37bc65ecbc1f8ef26223dae0b04f057e611bc683373cc5fcddda3",
@@ -479,6 +479,11 @@
     },
     "assets/ms.js": {
       "hunks": [
+        {
+          "start": 1624,
+          "before": "",
+          "after": "// MS023A: accepted archive requests are scoped to the login identity and HUB.\n// Cache is browser-memory only; no shared persistent PII or background polling.\nlet ms023ArchiveCache = new Map(), ms023ArchivePending = new Map(), ms023RangeGeneration=0;\nfunction ms023ClearArchiveCache(){ms023ArchiveCache.clear();ms023ArchivePending.clear();ms023RangeGeneration++;}\nasync function ms023ReadArchive(branch,start,end){\n  const auth=state.auth, key=JSON.stringify([auth?.token,branch,start,end]);\n  if(!auth?.token)throw new Error(\"กรุณาเข้าสู่ระบบ\");\n  const cached=ms023ArchiveCache.get(key);\n  if(cached?.until>Date.now())return cached.data;\n  if(ms023ArchivePending.has(key))return ms023ArchivePending.get(key);\n  const promise=(async()=>{\n    const data=await apiGetOnce(\"msDailyArchive\",{branch,start,end});\n    if(state.auth!==auth||state.branch!==branch)throw new Error(\"เปลี่ยนบัญชีหรือ HUB แล้ว\");\n    if(data?.branch!==branch||data.start!==start||data.end!==end||data.complete!==true||!Array.isArray(data.rows)||data.rows.length!==data.total)\n      throw new Error(\"ข้อมูลรายวันไม่ครบหรือไม่ตรงช่วงที่เลือก\");\n    const until=Date.now()+(end<wtr010BangkokDay(Date.now())?300000:15000);\n    ms023ArchiveCache.set(key,{data,until});\n    while(ms023ArchiveCache.size>8)ms023ArchiveCache.delete(ms023ArchiveCache.keys().next().value);\n    return data;\n  })();\n  ms023ArchivePending.set(key,promise);\n  try{return await promise}finally{if(ms023ArchivePending.get(key)===promise)ms023ArchivePending.delete(key)}\n}\n\n"
+        },
         {
           "start": 25069,
           "before": "",
@@ -535,6 +540,16 @@
           "after": "  wtr010RememberLive(result);\n  wtr010Accept(result);\n"
         },
         {
+          "start": 52282,
+          "before": "",
+          "after": "  ms023ClearArchiveCache();\n"
+        },
+        {
+          "start": 54888,
+          "before": "      const archive = await apiGetOnce(\"msDailyArchive\", { branch, start, end });\n      if (state.branch !== branch) return false;\n",
+          "after": "      const auth=state.auth, generation=ms023RangeGeneration;\n      const archive = await ms023ReadArchive(branch,start,end);\n      if (state.branch !== branch||state.auth!==auth||generation!==ms023RangeGeneration) return false;\n"
+        },
+        {
           "start": 81635,
           "before": "",
           "after": "  if (!ignoreSummary && state.summary === \"not-arrived\") return wtr010PendingView().rows;\n"
@@ -543,6 +558,26 @@
           "start": 86416,
           "before": "",
           "after": "      if (!ignoreSummary && state.summary === \"waiting\") {\n        // MS019: FIFO by earliest trusted KIT/TBR admission, even if the\n        // selected queue filter changes. Never sort waiting by planned ETA.\n        const aArrival = queueAdmissionArrival(a)?.getTime() ?? Infinity;\n        const bArrival = queueAdmissionArrival(b)?.getTime() ?? Infinity;\n        return aArrival-bArrival || String(a.id||a.proofId||\"\").localeCompare(String(b.id||b.proofId||\"\"));\n      }\n"
+        },
+        {
+          "start": 88614,
+          "before": "",
+          "after": "  const generation=++ms023RangeGeneration, auth=state.auth, branch=state.branch;\n  const current=()=>generation===ms023RangeGeneration&&state.auth===auth&&state.branch===branch;\n"
+        },
+        {
+          "start": 88622,
+          "before": "    const result = await apiGetOnce(\"msDailyArchive\", {\n      branch: state.branch,\n      start,\n      end,\n    });\n",
+          "after": "    if(!Number.isFinite(rangeStartMs)||!Number.isFinite(rangeEndMs)||rangeEndMs<rangeStartMs)throw new Error(\"กรุณาเลือกช่วงวันที่ให้ถูกต้อง\");\n    const result = await ms023ReadArchive(branch,start,end);\n    if(!current())return;\n"
+        },
+        {
+          "start": 89835,
+          "before": "    toast(error.message, true);\n",
+          "after": "    if(current())toast(error.message, true);\n"
+        },
+        {
+          "start": 89917,
+          "before": "",
+          "after": "  ms023RangeGeneration++;\n"
         },
         {
           "start": 90175,
@@ -605,9 +640,49 @@
           "after": "  const compactSchedule = wtr010Schedule(row,scheduleSection(row, \"arrival\"));\n"
         },
         {
+          "start": 213208,
+          "before": "function exportCurrent() {\n  if (!state.dateFrom || !state.dateTo)\n    return toast(\"เลือกวันที่เริ่มต้นและสิ้นสุดก่อน Export\", true);\n  downloadRows(\n    `MS_รายวัน_${state.branch}_${state.dateFrom}_${state.dateTo}.csv`,\n    dedupeRoutes(state.rows.filter((row) => {\n      const day = rowBusinessDay(row);\n      return day >= state.dateFrom && day <= state.dateTo;\n    })).map(exportRow),\n  );\n",
+          "after": "async function exportCurrent() {\n  const start=state.dateFrom,end=state.dateTo,auth=state.auth,branch=state.branch;\n  if(!start||!end)return toast(\"เลือกวันที่เริ่มต้นและสิ้นสุดก่อน Export\",true);\n  try{\n    const key=`${branch}|${start}|${end}`;\n    const accepted=state.archiveLoaded&&state.archiveRangeKey===key?state.archiveRows:(await ms023ReadArchive(branch,start,end)).rows;\n    if(state.auth!==auth||state.branch!==branch||state.dateFrom!==start||state.dateTo!==end)return;\n    downloadRows(`MS_รายวัน_${branch}_${start}_${end}.csv`,dedupeRoutes(accepted.filter(row=>{\n      const day=rowBusinessDay(row);return day>=start&&day<=end;\n    })).map(exportRow));\n  }catch(e){if(state.auth===auth&&state.branch===branch)toast(e.message,true)}\n"
+        },
+        {
           "start": 213710,
           "before": "",
           "after": "  if (state.summary === \"not-arrived\") {\n    const now=Date.now(), view=wtr010PendingView(now);\n    if (!view.available) return toast(\"ยังยืนยันข้อมูล KIT/TBR ไม่ครบ\",true);\n    downloadRows(`MS_ตารางปัจจุบัน_${state.branch}_${localDateValue(new Date())}.csv`,\n      view.rows.map(row=>wtr010Export(row,view.byRow.get(row),now)));\n    if (view.rows.length) toast(`Export ตารางที่แสดง ${nf.format(view.rows.length)} เที่ยวแล้ว`);\n    return;\n  }\n"
+        },
+        {
+          "start": 214073,
+          "before": "  const rows = dedupeRoutes(filteredRows());\n",
+          "after": "  const captureView=state.summary===\"not-arrived\"?wtr010PendingView():null;\n  if(captureView&&!captureView.available)return toast(\"ยังยืนยันข้อมูล KIT/TBR ไม่ครบ\",true);\n  // Use the selected rows, not the inactive/progressively rendered Desktop DOM.\n  const rows = captureView?captureView.rows:dedupeRoutes(filteredRows());\n"
+        },
+        {
+          "start": 215003,
+          "before": "    const table = document.querySelector(\"#desktop-table .ms-table\")?.cloneNode(true);\n    if (!table) throw new Error(\"ไม่พบตารางที่จะแคป\");\n",
+          "after": "    const sourceTable=document.querySelector(\"#desktop-table .ms-table\");\n    if(!sourceTable)throw new Error(\"ไม่พบตารางที่จะแคป\");\n    const table=sourceTable.cloneNode(false);\n    table.style.display=\"table\";table.style.width=\"100%\";\n    const head=sourceTable.querySelector(\"thead\");\n    if(head)table.append(head.cloneNode(true));\n    const body=document.createElement(\"tbody\");body.style.display=\"table-row-group\";\n    const priorView=wtr010RenderView;\n    try{\n      if(captureView)wtr010RenderView=captureView;\n      body.innerHTML=rows.map(tableRow).join(\"\");\n    }finally{wtr010RenderView=priorView}\n    if(body.rows.length!==rows.length)throw new Error(\"จำนวนเที่ยวในภาพไม่ตรงกับตาราง\");\n    table.append(body);\n"
+        },
+        {
+          "start": 215572,
+          "before": "    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${width}\" height=\"${height}\"><foreignObject width=\"100%\" height=\"100%\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n",
+          "after": "    const scale=Math.min(1,8192/Math.max(width,height),Math.sqrt(16000000/(width*height)));\n    const imageWidth=Math.max(1,Math.round(width*scale)), imageHeight=Math.max(1,Math.round(height*scale));\n    const svg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"${imageWidth}\" height=\"${imageHeight}\" viewBox=\"0 0 ${width} ${height}\"><foreignObject width=\"${width}\" height=\"${height}\"><div xmlns=\"http://www.w3.org/1999/xhtml\"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;\n"
+        },
+        {
+          "start": 216209,
+          "before": "    const scale = Math.min(1, 30000 / height);\n",
+          "after": ""
+        },
+        {
+          "start": 217898,
+          "before": "",
+          "after": "  const auth=state.auth, branch=state.branch;\n"
+        },
+        {
+          "start": 217906,
+          "before": "    const rangeKey = `${state.branch}|${start}|${end}`;\n    if (!state.archiveLoaded || state.archiveRangeKey !== rangeKey) {\n      const archive = await apiGetOnce(\"msDailyArchive\", { branch: state.branch, start, end });\n      state.archiveRows = Array.isArray(archive?.rows) ? archive.rows : [];\n      state.archiveTotal = Number(archive?.total) || state.archiveRows.length;\n      state.archiveLoaded = true;\n      state.archiveRangeKey = rangeKey;\n    }\n    const rows = dedupeRoutes(state.archiveRows);\n",
+          "after": "    const rangeKey = `${branch}|${start}|${end}`;\n    const accepted=state.archiveLoaded&&state.archiveRangeKey===rangeKey\n      ? state.archiveRows : (await ms023ReadArchive(branch,start,end)).rows;\n    if(state.auth!==auth||state.branch!==branch)return;\n    const rows = dedupeRoutes(accepted);\n"
+        },
+        {
+          "start": 218544,
+          "before": "    toast(`Export ช่วงวันที่ ${nf.format(rows.length)} เที่ยวแล้ว`);\n",
+          "after": "    if(rows.length)toast(`Export ช่วงวันที่ ${nf.format(rows.length)} เที่ยวแล้ว`);\n"
         }
       ]
     },
@@ -702,6 +777,16 @@
           "after": "      errorCode: live.errorCode || \"\",\n"
         },
         {
+          "start": 24330,
+          "before": "",
+          "after": "        url.searchParams.get(\"asOf\"),\n"
+        },
+        {
+          "start": 24574,
+          "before": "",
+          "after": "  if (action === \"msCompletionReport\") {\n    const branch = pickBranch(actor, url.searchParams.get(\"branch\"));\n    return ok(await msCompletionReport(env, actor, branch, url.searchParams.get(\"start\"), url.searchParams.get(\"end\")));\n  }\n"
+        },
+        {
           "start": 76316,
           "before": "",
           "after": "// Result scope is checked at the actual Worker send boundary, in addition to\n// the browser ingress guard. Legacy results with no row HUB remain supported.\nfunction wtr010TransportScopeMatches(branch,result) {\n  if(typeof branch!==\"string\"||!branch||branch!==branch.trim().toUpperCase())return false;\n  const matches=v=>v==null||v===\"\"||typeof v===\"string\"&&v.trim().toUpperCase()===branch;\n  return matches(result?.branch)&&matches(result?.wtr010SourceEvidence?.hub)&&\n    (!Array.isArray(result?.rows)||result.rows.every(row=>matches(row?.hub)));\n}\n"
@@ -772,6 +857,31 @@
           "after": "    result.wtr010SourceEvidence = wtr010BuildSourceEvidence({\n      hub:branch,result,routeCoverage:rows.wtr010RouteCoverage,\n      routeAccepted:sourceAccepted || Boolean(publishSource && cacheWrite),bus:busData\n    });\n"
         },
         {
+          "start": 168122,
+          "before": "async function verifiedCompletionRouteIds(env, hub, snapshotCutoff = \"\") {\n",
+          "after": "async function verifiedCompletionRouteIds(env, hub, snapshotCutoff = \"\", selectedIds = null) {\n"
+        },
+        {
+          "start": 168649,
+          "before": "",
+          "after": "  if (Array.isArray(selectedIds) && !selectedIds.length) return new Set();\n  if (Array.isArray(selectedIds) && selectedIds.length > 80) {\n    const result = new Set();\n    for (let i=0;i<selectedIds.length;i+=80) for (const id of await verifiedCompletionRouteIds(env,hub,snapshotCutoff,selectedIds.slice(i,i+80))) result.add(id);\n    return result;\n  }\n  const scoped = Array.isArray(selectedIds);\n  const scopeSql = scoped ? \" AND route_id IN (\"+selectedIds.map(()=>\"?\").join(\",\")+\")\" : \"\";\n"
+        },
+        {
+          "start": 169372,
+          "before": "        WHERE hub=? AND (?='' OR snapshot_at<=?) AND json_valid(payload_json)=1\n",
+          "after": "        WHERE hub=? AND (?='' OR snapshot_at<=?) AND json_valid(payload_json)=1${scopeSql}\n"
+        },
+        {
+          "start": 169603,
+          "before": "",
+          "after": "          ${scoped ? \"AND completion_at>='2026-09-08T12:39:00.000Z'\" : \"\"}\n"
+        },
+        {
+          "start": 170337,
+          "before": "  ).bind(hub, cutoff, cutoff).all();\n",
+          "after": "  ).bind(hub, cutoff, cutoff, ...(scoped ? selectedIds : [])).all();\n"
+        },
+        {
           "start": 186207,
           "before": "",
           "after": "  const wtr010Pages = [first.wtr010Page];\n"
@@ -790,6 +900,36 @@
           "start": 197812,
           "before": "",
           "after": "    wtr010Page: wtr010PageMeta({page,total:json.data?.pagination?.total_count,\n      responsePage:json.data?.pagination?.current_page,responseSize:json.data?.pagination?.per_page,\n      rawItems:json.data?.items,observedAt:Date.now()}),\n"
+        },
+        {
+          "start": 291080,
+          "before": "async function msDailyArchive(env, actor, hub, startValue, endValue) {\n",
+          "after": "async function msDailyArchive(env, actor, hub, startValue, endValue, asOfValue = \"\") {\n"
+        },
+        {
+          "start": 291737,
+          "before": "  if (endMs - startMs > 6 * 86400000)\n",
+          "after": "  if (thaiDateBoundary(end, false) - startMs > 6 * 86400000)\n"
+        },
+        {
+          "start": 292154,
+          "before": "  const historyCutoff = new Date(endMs).toISOString();\n",
+          "after": "  const explicitAsOf=String(asOfValue||\"\");\n  if(explicitAsOf&&!Number.isFinite(Date.parse(explicitAsOf))) fail(\"ขอบเขตเวลาประวัติไม่ถูกต้อง\",\"INVALID_HISTORY_AS_OF\");\n  const endInclusive=thaiDateBoundary(end,false)+86400000-1;\n  const historyCutoff=new Date(explicitAsOf?Date.parse(explicitAsOf):endInclusive).toISOString();\n"
+        },
+        {
+          "start": 293242,
+          "before": "      LIMIT 5000`,\n",
+          "after": "      LIMIT 5001`,\n"
+        },
+        {
+          "start": 293668,
+          "before": "  const verifiedCompletionRoutes = await verifiedCompletionRouteIds(env, hub, historyCutoff);\n",
+          "after": "  if(historyResult.results.length>5000) fail(\"ข้อมูลมากเกินขอบเขต กรุณาเลือกช่วงวันที่สั้นลง\",\"REPORT_RANGE_LIMIT\",422);\n  const completionCandidates=historyResult.results.map(item=>{try{return {id:item.route_id,at:JSON.parse(item.payload_json)?.unloadingCompletedAt}}catch{return null}}).filter(item=>item?.at);\n  const modernOnly=completionCandidates.every(item=>Date.parse(item.at)>=Date.parse(\"2026-09-08T12:39:00.000Z\"));\n  const verifiedCompletionRoutes = await verifiedCompletionRouteIds(env, hub, historyCutoff, modernOnly?completionCandidates.map(item=>item.id):null);\n"
+        },
+        {
+          "start": 295181,
+          "before": "",
+          "after": "}\n\n\n// MS023A: read-only completion report. The daily business-day view and\n// completion-day report are different products. Never use msRange for report reads.\nasync function msCompletionReport(env, actor, hub, startValue, endValue) {\n  if (!access(hub, actor)) fail(\"ไม่มีสิทธิ์ดู HUB นี้\", \"FORBIDDEN\", 403);\n  const start=String(startValue||\"\"), end=String(endValue||start);\n  const first=thaiDateBoundary(start,false), last=thaiDateBoundary(end,false);\n  if (!Number.isFinite(first)||!Number.isFinite(last)||last<first ||\n      new Date(first+7*3600000).toISOString().slice(0,10)!==start ||\n      new Date(last+7*3600000).toISOString().slice(0,10)!==end)\n    fail(\"กรุณาเลือกช่วงวันที่ให้ถูกต้อง\",\"INVALID_DATE_RANGE\");\n  if (last-first>30*86400000) fail(\"เลือกย้อนหลังได้ครั้งละไม่เกิน 31 วัน\",\"DATE_RANGE_TOO_LARGE\");\n  const meta=await env.DB.prepare(\"SELECT ready FROM ms_route_latest_meta WHERE id=1 LIMIT 1\").first();\n  if(Number(meta?.ready)!==1) fail(\"ยังยืนยันดัชนีรายงานย้อนหลังไม่ครบ\",\"HISTORY_POINTER_UNAVAILABLE\",503);\n  const from=new Date(first).toISOString(), until=new Date(last+86400000).toISOString();\n  const read=await env.DB.prepare(`WITH latest AS (\n    SELECT l.route_id,h.payload_json,h.snapshot_at,\n      CASE WHEN COALESCE(json_extract(h.payload_json,'$.attendanceType'),'') NOT LIKE '%จุดดร%' AND COALESCE(json_extract(h.payload_json,'$.attendanceType'),'') LIKE '%ปลายทาง%'\n        THEN json_extract(h.payload_json,'$.unloadingCompletedAt')\n        ELSE json_extract(h.payload_json,'$.actualDepartureAt') END AS finished_at\n    FROM ms_route_latest l\n    CROSS JOIN ms_route_history h ON h.rowid=l.history_rowid AND h.hub=l.hub AND h.route_id=l.route_id\n    WHERE l.hub=? AND json_valid(h.payload_json)=1\n  )\n  SELECT route_id,payload_json,snapshot_at,finished_at FROM latest\n   WHERE julianday(finished_at)>=julianday(?) AND julianday(finished_at)<julianday(?)\n   ORDER BY finished_at,route_id LIMIT 5001`).bind(hub,from,until).all();\n  if(read.results.length>5000) fail(\"ข้อมูลมากเกินขอบเขต กรุณาเลือกช่วงวันที่สั้นลง\",\"REPORT_RANGE_LIMIT\",422);\n  const candidates=[];\n  for(const item of read.results){\n    const row=JSON.parse(item.payload_json);\n    if(!row||typeof row!==\"object\"||Array.isArray(row)||(row.hub&&row.hub!==hub)||(row.id&&row.id!==item.route_id))\n      fail(\"ข้อมูลรายงานไม่ตรงกับ HUB หรือเที่ยวรถ\",\"REPORT_SCOPE_MISMATCH\",502);\n    if(!String(row.proofId||\"\").trim()) continue;\n    row.id=item.route_id;row.hub=hub;row.archivedAt=item.snapshot_at;\n    candidates.push(row);\n  }\n  const destination=candidates.filter(row=>normalizeMsAttendance(row.attendanceType)===\"ปลายทาง\");\n  const legacy=destination.some(row=>Date.parse(row.unloadingCompletedAt)<Date.parse(\"2026-09-08T12:39:00.000Z\"));\n  const verified=await verifiedCompletionRouteIds(env,hub,\"\",legacy?null:destination.map(row=>row.id));\n  const rows=candidates.filter(row=>normalizeMsAttendance(row.attendanceType)!==\"ปลายทาง\" ||\n    (Number(row.unloadingState)===2 && verified.has(row.id)));\n  for(const row of rows) if(normalizeMsAttendance(row.attendanceType)===\"ปลายทาง\") row.completionObservedLive=true;\n  return {branch:hub,start,end,rows,total:rows.length,complete:true,source:\"TURSO_COMPLETION_REPORT\",\n    historyMode:\"LATEST_ACCEPTED\",upstreamMsCalls:0,historyWrites:0,generatedAt:new Date().toISOString()};\n"
         },
         {
           "start": 311197,
@@ -896,6 +1036,58 @@
     },
     "src/wtr010-source-evidence-v1.js": {
       "template": "wtr010-source-evidence-v1.js"
+    },
+    "assets/ms-report.js": {
+      "hunks": [
+        {
+          "start": 0,
+          "before": "const API=`${location.hostname.endsWith(\"github.io\")?\"https://waiting-trucks-report-api-dev.26nak-testdev.workers.dev\":location.origin}/api`,AUTH_KEY=\"bnak_operator_auth_v2\",$=id=>document.getElementById(id),nf=new Intl.NumberFormat(\"th-TH\");let sourceRows=[],filtersReady=false;\n",
+          "after": "const API=`${location.hostname.endsWith(\"github.io\")?\"https://waiting-trucks-report-api-dev.26nak-testdev.workers.dev\":location.origin}/api`,AUTH_KEY=\"bnak_operator_auth_v2\",$=id=>document.getElementById(id),nf=new Intl.NumberFormat(\"th-TH\");let sourceRows=[],filtersReady=false,reportOwner=0,reportCache=null,reportPending=null,reportScope=null;\n"
+        },
+        {
+          "start": 1028,
+          "before": "const defs=[[\"attendance\",\"ประเภทงาน\",r=>attendance(r),[\"ปลายทาง\",\"ต้นทาง\",\"จุดดรอป\"]],[\"vehicle\",\"ขนาดรถ\",r=>val(r.vehicleType)],[\"region\",\"ภูมิภาค\",r=>val(r.region)],[\"route\",\"ประเภทเส้นทาง\",r=>val(r.routeType||r.routeCategory)],[\"character\",\"ลักษณะเส้นทาง\",r=>val(r.routeCharacteristic||r.characteristic)],[\"supplier\",\"บริษัทซัพ\",r=>val(r.supplierName||r.subcontractorName)]];\ndocument.addEventListener(\"DOMContentLoaded\",()=>{const n=new Date(),s=new Date(n),e=new Date(n);s.setHours(0,0,0,0);e.setHours(23,59,0,0);$(\"report-from\").value=inputDate(s);$(\"report-to\").value=inputDate(e);$(\"report-load\").onclick=load;$(\"report-export\").onclick=exportExcel;buildFilters([]);syncReportRuntimeAuthState();window.addEventListener(\"storage\",syncReportRuntimeAuthState)});\n",
+          "after": "const defs=[[\"attendance\",\"ประเภทงาน\",r=>attendance(r),[\"ปลายทาง\",\"ต้นทาง\",\"จุดดรอป\"]],[\"vehicle\",\"ขนาดรถ\",r=>val(r.vehicleType)],[\"region\",\"ภูมิภาค\",r=>val(r.region)],[\"route\",\"ประเภทเส้นทาง\",r=>val(r.routeType||r.routeCategory)],[\"character\",\"ลักษณะเส้นทาง\",r=>val(r.routeAttribute||r.routeCharacteristic||r.characteristic)],[\"supplier\",\"บริษัทซัพ\",r=>val(r.supplier||r.supplierName||r.subcontractorName)]];\ndocument.addEventListener(\"DOMContentLoaded\",()=>{const d=day(new Date());$(\"report-from\").value=d+\"T00:00\";$(\"report-to\").value=d+\"T23:59\";$(\"report-load\").onclick=load;$(\"report-export\").onclick=exportExcel;for(const id of [\"report-from\",\"report-to\",\"report-hub\"])$(id).addEventListener(\"input\",()=>{reportOwner++;reportScope=null;sourceRows=[];$(\"report-export\").disabled=true;$(\"report-results\").innerHTML=\"\";note(\"กดค้นหาเพื่อแสดงข้อมูลช่วงที่เลือก\")});buildFilters([]);syncReportRuntimeAuthState();window.addEventListener(\"storage\",()=>{reportOwner++;reportCache=null;reportPending=null;reportScope=null;sourceRows=[];filtersReady=false;$(\"report-export\").disabled=true;$(\"report-results\").innerHTML=\"\";syncReportRuntimeAuthState()})});\n"
+        },
+        {
+          "start": 2083,
+          "before": "const pad=n=>String(n).padStart(2,\"0\"),inputDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`,day=d=>{d=new Date(d);return isNaN(d)?\"\":`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`},val=v=>String(v||\"ไม่ระบุ\").trim()||\"ไม่ระบุ\",esc=v=>String(v??\"\").replace(/[&<>\"']/g,x=>({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[x]));\n",
+          "after": "const pad=n=>String(n).padStart(2,\"0\"),thaiShift=d=>new Date(new Date(d).getTime()+7*3600000),day=d=>{const x=thaiShift(d);return isNaN(x)?\"\":x.toISOString().slice(0,10)},hour=d=>thaiShift(d).getUTCHours(),thaiInput=v=>/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(v)?new Date(v+\":00+07:00\"):new Date(NaN),val=v=>String(v||\"ไม่ระบุ\").trim()||\"ไม่ระบุ\",esc=v=>String(v??\"\").replace(/[&<>\"']/g,x=>({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\",\"'\":\"&#39;\"}[x]));\n"
+        },
+        {
+          "start": 3552,
+          "before": "function dedupeByBarcode(rows){const latest=new Map;for(const r of rows||[]){const key=String(r.proofId||\"\").trim().toUpperCase();if(!key)continue;const old=latest.get(key),t=Date.parse(r.syncedAt||r.archivedAt||r.sourceUpdatedAt||0),ot=Date.parse(old?.syncedAt||old?.archivedAt||old?.sourceUpdatedAt||0);if(!old||t>=ot)latest.set(key,r)}return [...latest.values()]}\nfunction buildFilters(rows){const old=Object.fromEntries(defs.map(([k])=>[k,new Set([...document.querySelectorAll(`[data-filter-key=\"${k}\"] [data-option]:checked`)].map(x=>x.value))]));$(\"report-filters\").innerHTML=defs.map(([k,label,get,defaults])=>{let opts=defaults||[...new Set(rows.map(get).filter(Boolean))].sort((a,b)=>a.localeCompare(b,\"th\",{numeric:true}));if(!opts.length)opts=[\"ไม่ระบุ\"];const previous=old[k]||new Set(),hasValidPrevious=opts.some(o=>previous.has(o)),selected=filtersReady&&hasValidPrevious?new Set(opts.filter(o=>previous.has(o))):new Set(opts);return `<details class=\"multi-filter\" data-filter-key=\"${k}\"><summary><span>${esc(label)}</span><strong>ทั้งหมด</strong></summary><div class=\"multi-menu\"><label class=\"select-all\"><input type=\"checkbox\" data-all checked> เลือกทั้งหมด</label>${opts.map(o=>`<label><input type=\"checkbox\" data-option value=\"${esc(o)}\" ${selected.has(o)?\"checked\":\"\"}> ${esc(o)}</label>`).join(\"\")}</div></details>`}).join(\"\");document.querySelectorAll(\".multi-filter\").forEach(bind);filtersReady=true}\n",
+          "after": "function dedupeByBarcode(rows){const latest=new Map;for(const r of rows||[]){const proof=String(r.proofId||\"\").trim().toUpperCase();if(!proof)continue;const key=String(r.id||\"\").trim()||[proof,attendance(r),r.estimatedArrivalAt||r.estimatedDepartureAt||\"\"].join(\"|\"),old=latest.get(key),t=Date.parse(r.syncedAt||r.archivedAt||r.sourceUpdatedAt||0),ot=Date.parse(old?.syncedAt||old?.archivedAt||old?.sourceUpdatedAt||0);if(!old||t>=ot)latest.set(key,r)}return [...latest.values()]}\nfunction buildFilters(rows){const old=Object.fromEntries(defs.map(([k])=>{const items=[...document.querySelectorAll(`[data-filter-key=\"${k}\"] [data-option]`)];return [k,{selected:new Set(items.filter(x=>x.checked).map(x=>x.value)),all:items.length===0||items.every(x=>x.checked)}]}));$(\"report-filters\").innerHTML=defs.map(([k,label,get,defaults])=>{let opts=defaults||[...new Set(rows.map(get).filter(Boolean))].sort((a,b)=>a.localeCompare(b,\"th\",{numeric:true}));if(!opts.length)opts=[\"ไม่ระบุ\"];const previous=old[k],selected=filtersReady&&!previous.all?new Set(opts.filter(o=>previous.selected.has(o))):new Set(opts);return `<details class=\"multi-filter\" data-filter-key=\"${k}\"><summary><span>${esc(label)}</span><strong>ทั้งหมด</strong></summary><div class=\"multi-menu\"><label class=\"select-all\"><input type=\"checkbox\" data-all checked> เลือกทั้งหมด</label>${opts.map(o=>`<label><input type=\"checkbox\" data-option value=\"${esc(o)}\" ${selected.has(o)?\"checked\":\"\"}> ${esc(o)}</label>`).join(\"\")}</div></details>`}).join(\"\");document.querySelectorAll(\".multi-filter\").forEach(bind);filtersReady=true}\n"
+        },
+        {
+          "start": 5738,
+          "before": "async function load(){if(!readReportRuntimeAuth()?.token){setReportRuntimeStatus(\"ต้องเข้าสู่ระบบ\",\"offline\");return note(\"กรุณาเข้าสู่ระบบจากหน้าติดตาม MS ก่อน\",true)}const from=new Date($(\"report-from\").value),to=new Date($(\"report-to\").value),branch=normalizeHub($(\"report-hub\").value);if(isNaN(from)||isNaN(to)||to<from)return note(\"กรุณาเลือกวันและเวลาเริ่มต้น–สิ้นสุดให้ถูกต้อง\",true);note(\"กำลังดึงข้อมูลและตรวจบาร์โค้ดรถ…\");setReportRuntimeStatus(\"กำลังตรวจสอบ\",\"neutral\");$(\"report-export\").disabled=true;try{await api(\"msRange\",{branch,start:day(from),end:day(to)});const result=await api(\"msArchive\",{branch});sourceRows=dedupeByBarcode(result.rows||[]).filter(r=>{const t=new Date(finish(r));return !isNaN(t)&&t>=from&&t<=to});buildFilters(sourceRows);render();$(\"report-export\").disabled=!sourceRows.length;setReportRuntimeStatus(\"พร้อมใช้งาน\",\"online\")}catch(e){const authProblem=/เข้าสู่ระบบ|session|เซสชัน|สิทธิ์/i.test(String(e?.message||\"\"));setReportRuntimeStatus(authProblem?\"ต้องเข้าสู่ระบบ\":\"เชื่อมต่อขัดข้อง\",authProblem?\"offline\":\"offline\");note(e.message,true)}}\nfunction render(){const rows=sourceRows.filter(r=>finish(r)&&passes(r));if(!rows.length){$(\"report-results\").innerHTML='<div class=\"panel empty-state\">ไม่พบรถที่จบงานตามช่วงเวลาและตัวกรองที่เลือก</div>';return note(\"ไม่พบข้อมูลที่ตรงเงื่อนไข\")}const map=new Map;rows.forEach(r=>{const d=day(finish(r));if(!map.has(d))map.set(d,[]);map.get(d).push(r)});$(\"report-results\").innerHTML=[...map.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([d,x])=>renderDay(d,x)).join(\"\");note(`พบ ${nf.format(rows.length)} เที่ยว · แสดงแยก ${nf.format(map.size)} วัน · ไม่รวมยอดข้ามวัน`)}\nfunction renderDay(d,rows){const from=new Date($(\"report-from\").value),to=new Date($(\"report-to\").value),date=new Date(`${d}T00:00:00`),start=day(from)===d?from.getHours():0,end=day(to)===d?to.getHours():23,hours=[];for(let h=start;h<=end;h++)hours.push(h);const groups=new Map;rows.forEach(r=>{const k=`${vehicle(r)}|${attendance(r)}`;if(!groups.has(k))groups.set(k,{car:vehicle(r),type:attendance(r),n:new Map});const h=new Date(finish(r)).getHours(),g=groups.get(k);g.n.set(h,(g.n.get(h)||0)+1)});const body=[...groups.values()].sort((a,b)=>`${a.car}|${a.type}`.localeCompare(`${b.car}|${b.type}`,\"th\",{numeric:true})).map(g=>{const nums=hours.map(h=>g.n.get(h)||0),total=nums.reduce((a,b)=>a+b,0);return `<tr><th>${esc(g.car)}</th><th>${esc(g.type)}</th>${nums.map(n=>`<td>${n||\"-\"}</td>`).join(\"\")}<th>${nf.format(total)}</th></tr>`}).join(\"\");return `<section class=\"panel report-day\"><header><div><span>📅 วันที่</span><h2>${date.toLocaleDateString(\"th-TH\")}</h2></div><div><span>ช่วงเวลาที่เลือก</span><strong>${pad(start)}:00–${pad(end)}:59 น.</strong></div><div><span>รถจบงาน</span><strong>${nf.format(rows.length)} เที่ยว</strong></div></header><div class=\"table-scroll\"><table class=\"daily-report-table\"><thead><tr><th>ขนาดรถ</th><th>ประเภทงาน</th>${hours.map(h=>`<th>${pad(h)}:00</th>`).join(\"\")}<th>รวม</th></tr></thead><tbody>${body}</tbody></table></div></section>`}\nfunction exportExcel(){const rows=sourceRows.filter(r=>finish(r)&&passes(r));if(!rows.length)return note(\"ไม่มีข้อมูลสำหรับ Export\",true);const hourly=new Map;for(const r of rows){const at=new Date(finish(r)),k=`${day(at)}|${vehicle(r)}|${attendance(r)}`,g=hourly.get(k)||{date:day(at),vehicle:vehicle(r),attendance:attendance(r),hours:Array(24).fill(0)};g.hours[at.getHours()]++;hourly.set(k,g)}const summary=[...hourly.values()].map(g=>{const x={\"วันที่\":g.date,\"ขนาดรถ\":g.vehicle,\"ประเภทงาน\":g.attendance};g.hours.forEach((n,h)=>x[`${pad(h)}:00`]=n);x[\"รวม\"]=g.hours.reduce((a,b)=>a+b,0);return x}),detail=rows.map(r=>({\"บาร์โค้ดรถ\":r.proofId,\"ชื่อเส้นทาง\":r.routeName,\"ประเภทงาน\":attendance(r),\"ขนาดรถ\":vehicle(r),\"เวลาจบงาน\":new Date(finish(r)).toLocaleString(\"th-TH\",{hour12:false}),\"บริษัทซัพ\":r.supplier||r.subcontractorName||\"\",\"ชื่อคนขับ\":r.driverName||\"\",\"เบอร์โทร\":r.driverPhone||\"\"})),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(summary),\"สรุปรายชั่วโมง\");XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(detail),\"รายการรถ\");XLSX.writeFile(wb,`สรุปรถจบงาน_${normalizeHub($(\"report-hub\").value)}_${day(new Date($(\"report-from\").value))}_${day(new Date($(\"report-to\").value))}.xlsx`)}\n",
+          "after": "// MS023A: one read-only accepted-data request; cache scoped to the active token/HUB/date.\nasync function load(){\n const auth=readReportRuntimeAuth()?.token;\n if(!auth){setReportRuntimeStatus(\"ต้องเข้าสู่ระบบ\",\"offline\");return note(\"กรุณาเข้าสู่ระบบจากหน้าติดตาม MS ก่อน\",true)}\n const from=thaiInput($(\"report-from\").value),to=thaiInput($(\"report-to\").value),branch=normalizeHub($(\"report-hub\").value);\n if(isNaN(from)||isNaN(to)||to<from)return note(\"กรุณาเลือกวันและเวลาเริ่มต้น–สิ้นสุดให้ถูกต้อง\",true);\n const start=day(from),end=day(to),owner=++reportOwner,key=JSON.stringify([auth,branch,start,end]);\n const isCurrent=()=>owner===reportOwner&&readReportRuntimeAuth()?.token===auth&&normalizeHub($(\"report-hub\").value)===branch&&thaiInput($(\"report-from\").value).getTime()===from.getTime()&&thaiInput($(\"report-to\").value).getTime()===to.getTime();\n note(\"กำลังอ่านข้อมูลที่จัดเก็บไว้…\");setReportRuntimeStatus(\"กำลังตรวจสอบ\",\"neutral\");$(\"report-export\").disabled=true;\n reportScope=null;sourceRows=[];$(\"report-results\").innerHTML=\"\";\n try{\n   let result;\n   if(reportCache?.key===key&&reportCache.until>Date.now())result=reportCache.result;\n   else{\n     let pending=reportPending;\n     if(pending?.key!==key){\n       const promise=api(\"msCompletionReport\",{branch,start,end});\n       pending={key,promise};reportPending=pending;\n     }\n     try{result=await pending.promise}finally{if(reportPending===pending)reportPending=null}\n   }\n   if(!isCurrent())return;\n   if(result?.branch!==branch||result.start!==start||result.end!==end||result.complete!==true||!Array.isArray(result.rows)||result.rows.length!==result.total)throw Error(\"ข้อมูลรายงานไม่ครบหรือไม่ตรงช่วงที่เลือก\");\n   if(reportCache?.key!==key||reportCache.result!==result||reportCache.until<=Date.now())reportCache={key,result,until:Date.now()+(end<day(new Date())?300000:15000)};\n   reportScope={auth,branch,from,to,start,end};\n   const endMinute=to.getTime()+59999;\n   sourceRows=dedupeByBarcode(result.rows).filter(r=>{const t=Date.parse(finish(r));return Number.isFinite(t)&&t>=from.getTime()&&t<=endMinute});\n   buildFilters(sourceRows);render();setReportRuntimeStatus(\"พร้อมใช้งาน\",\"online\")\n }catch(e){if(!isCurrent())return;reportScope=null;sourceRows=[];$(\"report-export\").disabled=true;const authProblem=/เข้าสู่ระบบ|session|เซสชัน|สิทธิ์/i.test(String(e?.message||\"\"));setReportRuntimeStatus(authProblem?\"ต้องเข้าสู่ระบบ\":\"เชื่อมต่อขัดข้อง\",\"offline\");note(e.message,true)}\n}\nfunction reportSelectionCurrent(){return reportScope&&readReportRuntimeAuth()?.token===reportScope.auth&&normalizeHub($(\"report-hub\").value)===reportScope.branch&&thaiInput($(\"report-from\").value).getTime()===reportScope.from.getTime()&&thaiInput($(\"report-to\").value).getTime()===reportScope.to.getTime()}\nfunction reportFilteredRows(){return reportSelectionCurrent()?sourceRows.filter(r=>finish(r)&&passes(r)):[]}\n\nfunction render(){if(!reportSelectionCurrent())return;const rows=reportFilteredRows();$(\"report-export\").disabled=!rows.length;if(!rows.length){$(\"report-results\").innerHTML='<div class=\"panel empty-state\">ไม่พบรถที่จบงานตามช่วงเวลาและตัวกรองที่เลือก</div>';return note(\"ไม่พบข้อมูลที่ตรงเงื่อนไข\")}const map=new Map;rows.forEach(r=>{const d=day(finish(r));if(!map.has(d))map.set(d,[]);map.get(d).push(r)});$(\"report-results\").innerHTML=[...map.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([d,x])=>renderDay(d,x)).join(\"\");note(`พบ ${nf.format(rows.length)} เที่ยว · แสดงแยก ${nf.format(map.size)} วัน · ไม่รวมยอดข้ามวัน`)}\nfunction renderDay(d,rows){const {from,to}=reportScope,date=new Date(`${d}T00:00:00+07:00`),start=day(from)===d?hour(from):0,end=day(to)===d?hour(to):23,hours=[];for(let h=start;h<=end;h++)hours.push(h);const groups=new Map;rows.forEach(r=>{const k=`${vehicle(r)}|${attendance(r)}`;if(!groups.has(k))groups.set(k,{car:vehicle(r),type:attendance(r),n:new Map});const h=hour(finish(r)),g=groups.get(k);g.n.set(h,(g.n.get(h)||0)+1)});const body=[...groups.values()].sort((a,b)=>`${a.car}|${a.type}`.localeCompare(`${b.car}|${b.type}`,\"th\",{numeric:true})).map(g=>{const nums=hours.map(h=>g.n.get(h)||0),total=nums.reduce((a,b)=>a+b,0);return `<tr><th>${esc(g.car)}</th><th>${esc(g.type)}</th>${nums.map(n=>`<td>${n||\"-\"}</td>`).join(\"\")}<th>${nf.format(total)}</th></tr>`}).join(\"\");return `<section class=\"panel report-day\"><header><div><span>📅 วันที่</span><h2>${date.toLocaleDateString(\"th-TH\",{timeZone:\"Asia/Bangkok\"})}</h2></div><div><span>ช่วงเวลาที่เลือก</span><strong>${pad(start)}:00–${pad(end)}:59 น.</strong></div><div><span>รถจบงาน</span><strong>${nf.format(rows.length)} เที่ยว</strong></div></header><div class=\"table-scroll\"><table class=\"daily-report-table\"><thead><tr><th>ขนาดรถ</th><th>ประเภทงาน</th>${hours.map(h=>`<th>${pad(h)}:00</th>`).join(\"\")}<th>รวม</th></tr></thead><tbody>${body}</tbody></table></div></section>`}\nfunction exportExcel(){const rows=reportFilteredRows();if(!rows.length)return note(\"ไม่มีข้อมูลสำหรับ Export\",true);const hourly=new Map;for(const r of rows){const at=new Date(finish(r)),k=`${day(at)}|${vehicle(r)}|${attendance(r)}`,g=hourly.get(k)||{date:day(at),vehicle:vehicle(r),attendance:attendance(r),hours:Array(24).fill(0)};g.hours[hour(at)]++;hourly.set(k,g)}const summary=[...hourly.values()].map(g=>{const x={\"วันที่\":g.date,\"ขนาดรถ\":g.vehicle,\"ประเภทงาน\":g.attendance};g.hours.forEach((n,h)=>x[`${pad(h)}:00`]=n);x[\"รวม\"]=g.hours.reduce((a,b)=>a+b,0);return x}),detail=rows.map(r=>({\"บาร์โค้ดรถ\":r.proofId,\"ชื่อเส้นทาง\":r.routeName,\"ประเภทงาน\":attendance(r),\"ขนาดรถ\":vehicle(r),\"เวลาจบงาน\":new Date(finish(r)).toLocaleString(\"th-TH\",{hour12:false,timeZone:\"Asia/Bangkok\"}),\"บริษัทซัพ\":r.supplier||r.subcontractorName||\"\",\"ชื่อคนขับ\":r.driverName||\"\",\"เบอร์โทร\":r.driverPhone||\"\"}));try{const bytes=ms023ReportWorkbook([{name:\"สรุปรายชั่วโมง\",rows:summary},{name:\"รายการรถ\",rows:detail}]);ms023ReportDownload(bytes,`สรุปรถจบงาน_${normalizeHub($(\"report-hub\").value)}_${reportScope.start}_${reportScope.end}.xlsx`)}catch(e){note(\"Export ไม่สำเร็จ: \"+e.message,true)}}\n\n// MS023A: offline OOXML output. All text is inlineStr (including phone/barcode),\n// so no formula evaluation or CDN dependency is needed.\nfunction ms023ReportWorkbook(sheets){\n const utf8=s=>new TextEncoder().encode(s);\nconst crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);return c>>>0;});\nconst crc=a=>{let c=0xffffffff;for(const b of a)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0;};\nfunction concat(parts){const out=new Uint8Array(parts.reduce((s,p)=>s+p.length,0));let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;}\nconst xml=s=>String(s??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&apos;'}[c])).replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f]/g,'').replace(/\\r/g,'&#13;');\nconst col=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s;};\nfunction zip(entries){let offset=0;const local=[],central=[];const hdr=(len,fn)=>{let b=new Uint8Array(len);fn(new DataView(b.buffer));return b;};for(const [name,value]of entries){let n=utf8(name),v=typeof value==='string'?utf8(value):value,c=crc(v);let h=hdr(30,d=>{d.setUint32(0,0x04034b50,true);d.setUint16(4,20,true);d.setUint16(6,0x800,true);d.setUint32(14,c,true);d.setUint32(18,v.length,true);d.setUint32(22,v.length,true);d.setUint16(26,n.length,true);});local.push(h,n,v);central.push(hdr(46,d=>{d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint32(16,c,true);d.setUint32(20,v.length,true);d.setUint32(24,v.length,true);d.setUint16(28,n.length,true);d.setUint32(42,offset,true);}),n);offset+=h.length+n.length+v.length;}\n const cd=concat(central),end=hdr(22,d=>{d.setUint32(0,0x06054b50,true);d.setUint16(8,entries.length,true);d.setUint16(10,entries.length,true);d.setUint32(12,cd.length,true);d.setUint32(16,offset,true);});return concat([...local,cd,end]);}\n\n const ns=\"http://schemas.openxmlformats.org\",rel=ns+\"/package/2006/relationships\",ss=ns+\"/spreadsheetml/2006/main\",dr=ns+\"/officeDocument/2006/relationships\";\n const entries=[],defs=[],types=[],rels=[];\n for(const [i,sheet] of sheets.entries()){\n   const id=i+1,keys=Object.keys(sheet.rows[0]||{}),cell=(v,j,r)=>{\n      const ref=col(j)+r;\n      if(typeof v===\"number\"&&Number.isFinite(v))return '<c r=\"'+ref+'\"><v>'+v+'</v></c>';\n      return '<c r=\"'+ref+'\" t=\"inlineStr\"><is><t xml:space=\"preserve\">'+xml(v)+'</t></is></c>';\n   };\n   const rows=[keys,...sheet.rows.map(r=>keys.map(k=>r[k]))].map((r,j)=>'<row r=\"'+(j+1)+'\">'+r.map((v,k)=>cell(v,k,j+1)).join(\"\")+'</row>').join(\"\");\n   entries.push([\"xl/worksheets/sheet\"+id+\".xml\",'<worksheet xmlns=\"'+ss+'\"><sheetData>'+rows+'</sheetData></worksheet>']);\n   defs.push('<sheet name=\"'+xml(sheet.name)+'\" sheetId=\"'+id+'\" r:id=\"rId'+id+'\"/>');\n   types.push('<Override PartName=\"/xl/worksheets/sheet'+id+'.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>');\n   rels.push('<Relationship Id=\"rId'+id+'\" Type=\"'+dr+'/worksheet\" Target=\"worksheets/sheet'+id+'.xml\"/>');\n }\n entries.push([\"[Content_Types].xml\",'<Types xmlns=\"'+ns+'/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>'+types.join(\"\")+'</Types>']);\n entries.push([\"_rels/.rels\",'<Relationships xmlns=\"'+rel+'\"><Relationship Id=\"rId1\" Type=\"'+dr+'/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>']);\n entries.push([\"xl/workbook.xml\",'<workbook xmlns=\"'+ss+'\" xmlns:r=\"'+dr+'\"><sheets>'+defs.join(\"\")+'</sheets></workbook>']);\n entries.push([\"xl/_rels/workbook.xml.rels\",'<Relationships xmlns=\"'+rel+'\">'+rels.join(\"\")+'</Relationships>']);\n return zip(entries);\n}\nfunction ms023ReportDownload(bytes,filename){\n const url=URL.createObjectURL(new Blob([bytes],{type:\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\"}));\n const a=document.createElement(\"a\");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);\n}\n\n"
+        }
+      ]
+    },
+    "assets/ms-report.html": {
+      "hunks": [
+        {
+          "start": 4088,
+          "before": "<main class=\"app-shell report-shell\"><section class=\"panel report-toolbar\"><label><span>วันที่ + เวลาเริ่มต้น</span><input id=\"report-from\" type=\"datetime-local\"></label><label><span>วันที่ + เวลาสิ้นสุด</span><input id=\"report-to\" type=\"datetime-local\"></label><label><span>HUB (รหัสหรือชื่อ)</span><input id=\"report-hub\" value=\"NE1\"></label><div id=\"report-filters\" class=\"report-filter-grid\"></div><div class=\"report-actions\"><button id=\"report-load\" class=\"btn btn-accent report-load\" type=\"button\">🔎 ค้นหาและเปรียบเทียบ</button><button id=\"report-export\" class=\"btn\" type=\"button\" disabled>⇩ Export Excel</button></div></section><p id=\"report-note\" class=\"sync-text\">เลือกช่วงวันที่และเวลา แล้วกดค้นหา</p><section id=\"report-results\"><div class=\"panel empty-state\">ยังไม่มีข้อมูล</div></section></main><script src=\"https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js\"></script><script data-dev-exclusive-dropdowns=\"v4\">(()=>{const selector='.dev-unified-header details.app-nav';const close=(keep)=>document.querySelectorAll(selector).forEach((item)=>{if(item!==keep)item.open=false});document.addEventListener('click',(event)=>{const summary=event.target.closest('.dev-unified-header details.app-nav > summary');if(summary){close(summary.parentElement);return;}const action=event.target.closest('.dev-unified-header .app-nav-menu a,.dev-unified-header .app-nav-menu button');if(action){const owner=action.closest('details.app-nav');if(owner)owner.open=false;return;}if(!event.target.closest(selector))close(null);});document.addEventListener('keydown',(event)=>{if(event.key==='Escape')close(null);});})();</script><!-- DEV_EXCLUSIVE_DROPDOWNS_V4 --><script data-dev-status-label=\"v5\">(()=>{const apply=()=>{document.querySelectorAll('.dev-unified-header .dev-shell-status .badge').forEach((badge)=>{if(badge.textContent.trim()==='ออนไลน์')badge.textContent='พร้อมใช้งาน';});};apply();const target=document.querySelector('.dev-unified-header .dev-shell-status');if(target)new MutationObserver(apply).observe(target,{childList:true,subtree:true,characterData:true});})();</script><!-- DEV_STATUS_LABEL_V5 --><script data-dev-tools-empty-state=\"v7\">(()=>{const details=document.querySelector('.dev-unified-header .dev-page-tools details.app-nav');if(!details)return;const menu=details.querySelector('.dev-tools-menu');if(!menu)return;let empty=menu.querySelector('.dev-tools-auto-empty');if(!empty){empty=document.createElement('span');empty.className='dev-tools-empty dev-tools-auto-empty';empty.textContent='ยังไม่มีเครื่องมือที่พร้อมใช้ในหน้านี้';menu.appendChild(empty);}const sync=()=>{const visible=[...menu.querySelectorAll('a,button')].some((item)=>!item.hidden&&!item.classList.contains('hidden')&&getComputedStyle(item).display!=='none');const info=[...menu.querySelectorAll('.dev-tools-empty:not(.dev-tools-auto-empty)')].some((item)=>!item.hidden&&getComputedStyle(item).display!=='none');const shouldShow=!visible&&!info;if(empty.hidden===shouldShow)empty.hidden=!shouldShow;};const schedule=()=>queueMicrotask(sync);sync();details.addEventListener('toggle',()=>{if(details.open)schedule();});details.querySelector('summary')?.addEventListener('click',schedule);})();</script><!-- DEV_TOOLS_SAFE_EMPTY_V7 --></body></html>\n",
+          "after": "<main class=\"app-shell report-shell\"><section class=\"panel report-toolbar\"><label><span>วันที่ + เวลาเริ่มต้น</span><input id=\"report-from\" type=\"datetime-local\"></label><label><span>วันที่ + เวลาสิ้นสุด</span><input id=\"report-to\" type=\"datetime-local\"></label><label><span>HUB (รหัสหรือชื่อ)</span><input id=\"report-hub\" value=\"NE1\"></label><div id=\"report-filters\" class=\"report-filter-grid\"></div><div class=\"report-actions\"><button id=\"report-load\" class=\"btn btn-accent report-load\" type=\"button\">🔎 ค้นหาและเปรียบเทียบ</button><button id=\"report-export\" class=\"btn\" type=\"button\" disabled>⇩ Export Excel</button></div></section><p id=\"report-note\" class=\"sync-text\">เลือกช่วงวันที่และเวลา แล้วกดค้นหา</p><section id=\"report-results\"><div class=\"panel empty-state\">ยังไม่มีข้อมูล</div></section></main><script data-dev-exclusive-dropdowns=\"v4\">(()=>{const selector='.dev-unified-header details.app-nav';const close=(keep)=>document.querySelectorAll(selector).forEach((item)=>{if(item!==keep)item.open=false});document.addEventListener('click',(event)=>{const summary=event.target.closest('.dev-unified-header details.app-nav > summary');if(summary){close(summary.parentElement);return;}const action=event.target.closest('.dev-unified-header .app-nav-menu a,.dev-unified-header .app-nav-menu button');if(action){const owner=action.closest('details.app-nav');if(owner)owner.open=false;return;}if(!event.target.closest(selector))close(null);});document.addEventListener('keydown',(event)=>{if(event.key==='Escape')close(null);});})();</script><!-- DEV_EXCLUSIVE_DROPDOWNS_V4 --><script data-dev-status-label=\"v5\">(()=>{const apply=()=>{document.querySelectorAll('.dev-unified-header .dev-shell-status .badge').forEach((badge)=>{if(badge.textContent.trim()==='ออนไลน์')badge.textContent='พร้อมใช้งาน';});};apply();const target=document.querySelector('.dev-unified-header .dev-shell-status');if(target)new MutationObserver(apply).observe(target,{childList:true,subtree:true,characterData:true});})();</script><!-- DEV_STATUS_LABEL_V5 --><script data-dev-tools-empty-state=\"v7\">(()=>{const details=document.querySelector('.dev-unified-header .dev-page-tools details.app-nav');if(!details)return;const menu=details.querySelector('.dev-tools-menu');if(!menu)return;let empty=menu.querySelector('.dev-tools-auto-empty');if(!empty){empty=document.createElement('span');empty.className='dev-tools-empty dev-tools-auto-empty';empty.textContent='ยังไม่มีเครื่องมือที่พร้อมใช้ในหน้านี้';menu.appendChild(empty);}const sync=()=>{const visible=[...menu.querySelectorAll('a,button')].some((item)=>!item.hidden&&!item.classList.contains('hidden')&&getComputedStyle(item).display!=='none');const info=[...menu.querySelectorAll('.dev-tools-empty:not(.dev-tools-auto-empty)')].some((item)=>!item.hidden&&getComputedStyle(item).display!=='none');const shouldShow=!visible&&!info;if(empty.hidden===shouldShow)empty.hidden=!shouldShow;};const schedule=()=>queueMicrotask(sync);sync();details.addEventListener('toggle',()=>{if(details.open)schedule();});details.querySelector('summary')?.addEventListener('click',schedule);})();</script><!-- DEV_TOOLS_SAFE_EMPTY_V7 --></body></html>\n"
+        }
+      ]
+    },
+    "src/turso-index.js": {
+      "hunks": [
+        {
+          "start": 964,
+          "before": "import { maybeHandleMsDailyArchivePointer } from \"./ms-history-pointer-v1.js\";\n",
+          "after": ""
+        },
+        {
+          "start": 8596,
+          "before": "    const historyPointerResponse = await maybeHandleMsDailyArchivePointer(request, runtimeEnv, ctx, worker);\n    if (historyPointerResponse) return historyPointerResponse;\n",
+          "after": "    // MS023A: core daily history performs authorization and completion proof exactly once.\n"
+        }
+      ]
     }
   }
 }

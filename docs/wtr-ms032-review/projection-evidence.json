@@ -1,0 +1,238 @@
+{
+  "status": "PASS",
+  "engine": "3.55.0",
+  "scope": "SYNTHETIC_LOCAL_ONLY_HYPOTHETICAL_PROJECTION_NOT_DEPLOYABLE",
+  "scenarios": [
+    {
+      "snapshots_per_recent_route": 4,
+      "history_rows_before": 76627,
+      "projection_rows": 71664,
+      "projection_rows_after_writes": 71964,
+      "legacy": {
+        "vm_steps_floor_100": 2191400,
+        "local_ms": 230.84,
+        "count": 1659,
+        "result_sha256": "38ecf58dca00ec1feaeded13c3df9a5439cbff4b23446d5994caf4bc798ba5e2",
+        "plan": [
+          "SEARCH l USING INDEX idx_ms_route_latest_hub_day (hub=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "projection": {
+        "vm_steps_floor_100": 79100,
+        "local_ms": 7.341,
+        "count": 1659,
+        "result_sha256": "38ecf58dca00ec1feaeded13c3df9a5439cbff4b23446d5994caf4bc798ba5e2",
+        "plan": [
+          "SEARCH p USING COVERING INDEX idx_qa_ms032_latest_finish (hub=? AND finished_jd>? AND finished_jd<?)",
+          "SEARCH l USING INDEX sqlite_autoindex_ms_route_latest_1 (hub=? AND route_id=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "build": {
+        "vm_steps_floor_100": 3917600,
+        "local_ms": 242.85
+      },
+      "storage_detail_bytes": {
+        "idx_qa_ms032_latest_finish": 2740224,
+        "qa_ms032_latest_finish": 2408448,
+        "sqlite_autoindex_qa_ms032_latest_finish_1": 1703936
+      },
+      "storage_total_bytes": 6852608,
+      "base_write": {
+        "vm_steps_floor_100": 73500,
+        "local_ms": 20.506,
+        "history_inserts": 600
+      },
+      "projection_write": {
+        "vm_steps_floor_100": 128700,
+        "local_ms": 25.109,
+        "history_inserts": 600
+      },
+      "after_write_legacy": {
+        "vm_steps_floor_100": 2216300,
+        "local_ms": 218.855,
+        "count": 1959,
+        "result_sha256": "ea582644e4e858c139296fce6b4d516f35ac52cea3d41685cc745d2bd34fc634",
+        "plan": [
+          "SEARCH l USING INDEX idx_ms_route_latest_hub_day (hub=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "after_write_projection": {
+        "vm_steps_floor_100": 94900,
+        "local_ms": 9.267,
+        "count": 1959,
+        "result_sha256": "ea582644e4e858c139296fce6b4d516f35ac52cea3d41685cc745d2bd34fc634",
+        "plan": [
+          "SEARCH p USING COVERING INDEX idx_qa_ms032_latest_finish (hub=? AND finished_jd>? AND finished_jd<?)",
+          "SEARCH l USING INDEX sqlite_autoindex_ms_route_latest_1 (hub=? AND route_id=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "exact_projection_parity_before_after": true,
+      "pointer_transaction_rollback_parity": true,
+      "base_data_hash_unchanged_by_projection": true,
+      "drop_projection_parity": true,
+      "integrity_check": "ok"
+    },
+    {
+      "snapshots_per_recent_route": 32,
+      "history_rows_before": 122911,
+      "projection_rows": 71664,
+      "projection_rows_after_writes": 71964,
+      "legacy": {
+        "vm_steps_floor_100": 2191400,
+        "local_ms": 217.282,
+        "count": 1659,
+        "result_sha256": "d38fa20be9c9d6e92b3f460054b405b47781b0a96c696a44cebc4a1e4a912186",
+        "plan": [
+          "SEARCH l USING INDEX idx_ms_route_latest_hub_day (hub=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "projection": {
+        "vm_steps_floor_100": 79100,
+        "local_ms": 8.068,
+        "count": 1659,
+        "result_sha256": "d38fa20be9c9d6e92b3f460054b405b47781b0a96c696a44cebc4a1e4a912186",
+        "plan": [
+          "SEARCH p USING COVERING INDEX idx_qa_ms032_latest_finish (hub=? AND finished_jd>? AND finished_jd<?)",
+          "SEARCH l USING INDEX sqlite_autoindex_ms_route_latest_1 (hub=? AND route_id=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "build": {
+        "vm_steps_floor_100": 3917600,
+        "local_ms": 235.265
+      },
+      "storage_detail_bytes": {
+        "idx_qa_ms032_latest_finish": 2740224,
+        "qa_ms032_latest_finish": 2408448,
+        "sqlite_autoindex_qa_ms032_latest_finish_1": 1703936
+      },
+      "storage_total_bytes": 6852608,
+      "base_write": {
+        "vm_steps_floor_100": 73500,
+        "local_ms": 20.979,
+        "history_inserts": 600
+      },
+      "projection_write": {
+        "vm_steps_floor_100": 128700,
+        "local_ms": 28.215,
+        "history_inserts": 600
+      },
+      "after_write_legacy": {
+        "vm_steps_floor_100": 2216300,
+        "local_ms": 215.752,
+        "count": 1959,
+        "result_sha256": "786174bdd6baf4315ab234037ee547776485c75d32df67c581fd83fd6cecddc2",
+        "plan": [
+          "SEARCH l USING INDEX idx_ms_route_latest_hub_day (hub=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "after_write_projection": {
+        "vm_steps_floor_100": 94900,
+        "local_ms": 9.91,
+        "count": 1959,
+        "result_sha256": "786174bdd6baf4315ab234037ee547776485c75d32df67c581fd83fd6cecddc2",
+        "plan": [
+          "SEARCH p USING COVERING INDEX idx_qa_ms032_latest_finish (hub=? AND finished_jd>? AND finished_jd<?)",
+          "SEARCH l USING INDEX sqlite_autoindex_ms_route_latest_1 (hub=? AND route_id=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "exact_projection_parity_before_after": true,
+      "pointer_transaction_rollback_parity": true,
+      "base_data_hash_unchanged_by_projection": true,
+      "drop_projection_parity": true,
+      "integrity_check": "ok"
+    },
+    {
+      "snapshots_per_recent_route": 128,
+      "history_rows_before": 281599,
+      "projection_rows": 71664,
+      "projection_rows_after_writes": 71964,
+      "legacy": {
+        "vm_steps_floor_100": 2191400,
+        "local_ms": 238.048,
+        "count": 1659,
+        "result_sha256": "e12533d982b7baee3c258b85a42ee42d5813764028e2a633b2244679e88f4681",
+        "plan": [
+          "SEARCH l USING INDEX idx_ms_route_latest_hub_day (hub=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "projection": {
+        "vm_steps_floor_100": 79100,
+        "local_ms": 8.222,
+        "count": 1659,
+        "result_sha256": "e12533d982b7baee3c258b85a42ee42d5813764028e2a633b2244679e88f4681",
+        "plan": [
+          "SEARCH p USING COVERING INDEX idx_qa_ms032_latest_finish (hub=? AND finished_jd>? AND finished_jd<?)",
+          "SEARCH l USING INDEX sqlite_autoindex_ms_route_latest_1 (hub=? AND route_id=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "build": {
+        "vm_steps_floor_100": 3917600,
+        "local_ms": 247.635
+      },
+      "storage_detail_bytes": {
+        "idx_qa_ms032_latest_finish": 2740224,
+        "qa_ms032_latest_finish": 2408448,
+        "sqlite_autoindex_qa_ms032_latest_finish_1": 1703936
+      },
+      "storage_total_bytes": 6852608,
+      "base_write": {
+        "vm_steps_floor_100": 73500,
+        "local_ms": 21.463,
+        "history_inserts": 600
+      },
+      "projection_write": {
+        "vm_steps_floor_100": 128700,
+        "local_ms": 27.644,
+        "history_inserts": 600
+      },
+      "after_write_legacy": {
+        "vm_steps_floor_100": 2216300,
+        "local_ms": 219.134,
+        "count": 1959,
+        "result_sha256": "6729b68abb808f1408cc3e9ec4120cf42dfa36b25a1e0128289f5c295d7b3420",
+        "plan": [
+          "SEARCH l USING INDEX idx_ms_route_latest_hub_day (hub=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "after_write_projection": {
+        "vm_steps_floor_100": 94900,
+        "local_ms": 9.961,
+        "count": 1959,
+        "result_sha256": "6729b68abb808f1408cc3e9ec4120cf42dfa36b25a1e0128289f5c295d7b3420",
+        "plan": [
+          "SEARCH p USING COVERING INDEX idx_qa_ms032_latest_finish (hub=? AND finished_jd>? AND finished_jd<?)",
+          "SEARCH l USING INDEX sqlite_autoindex_ms_route_latest_1 (hub=? AND route_id=?)",
+          "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "exact_projection_parity_before_after": true,
+      "pointer_transaction_rollback_parity": true,
+      "base_data_hash_unchanged_by_projection": true,
+      "drop_projection_parity": true,
+      "integrity_check": "ok"
+    }
+  ]
+}

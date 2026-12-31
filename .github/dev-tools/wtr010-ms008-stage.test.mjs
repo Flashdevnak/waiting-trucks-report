@@ -1025,7 +1025,7 @@ function reportVM(){
  const elems=Object.fromEntries(['report-from','report-to','report-hub','report-load','report-export','report-results','report-note'].map(id=>[id,{value:'',disabled:false,innerHTML:'',textContent:'',classList:{toggle(){}}}]));
  elems['report-from'].value='2026-12-30T00:00';elems['report-to'].value='2026-12-30T23:59';elems['report-hub'].value='NE1';
  const picks={};let token='QA',now=Date.parse('2026-12-30T18:00:00+07:00'),calls=[],defer=null;
- const ctx=vm.createContext({location:{hostname:'offline.invalid',origin:'https://offline.invalid'},window:{addEventListener(){}},document:{getElementById:id=>elems[id],addEventListener(){},querySelectorAll:s=>{const m=s.match(/data-filter-key="([^"]*)"/);return (picks[m?.[1]]||[]).filter(x=>!s.includes(':checked')||x.checked)}},localStorage:{getItem:()=>JSON.stringify({token})},Date:class extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}},URL,TextEncoder,Uint8Array,Uint32Array,DataView,Blob,console,setTimeout(){},fetch:()=>{throw Error('NETWORK_FORBIDDEN')},mockApi:async(action,p)=>{calls.push(action);return defer?defer():{branch:p.branch,start:p.start,end:p.end,total:data.length,complete:true,rows:data}},mockBuild:(rows)=>{for(const [key,,get,defaults] of vm.runInContext('defs',ctx))picks[key]=(defaults||[...new Set(rows.map(get))]).map(value=>({value,checked:true}))},save:(b,n)=>{ctx.written={bytes:b,name:n}}});
+ const ctx=vm.createContext({location:{hostname:'offline.invalid',origin:'https://offline.invalid'},window:{addEventListener(){}},document:{getElementById:id=>elems[id],addEventListener(){},querySelectorAll:s=>{const m=s.match(/data-filter-key="([^"]*)"/);return (picks[m?.[1]]||[]).filter(x=>!s.includes(':checked')||x.checked)}},localStorage:{getItem:()=>JSON.stringify({token})},Date:class extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}},URL,TextEncoder,Uint8Array,Uint32Array,DataView,Blob,console,setTimeout(){},fetch:()=>{throw Error('NETWORK_FORBIDDEN')},mockApi:async(action,p)=>{calls.push(action);return defer?defer(p):{branch:p.branch,start:p.start,end:p.end,total:data.length,complete:true,rows:data}},mockBuild:(rows)=>{for(const [key,,get,defaults] of vm.runInContext('defs',ctx))picks[key]=(defaults||[...new Set(rows.map(get))]).map(value=>({value,checked:true}))},save:(b,n)=>{ctx.written={bytes:b,name:n}}});
  vm.runInContext(report+'\napi=mockApi;buildFilters=mockBuild;ms023ReportDownload=save;',ctx);
  return {ctx,elems,picks,calls,token:v=>token=v,advance:ms=>now+=ms,defer:f=>defer=f,run:code=>vm.runInContext(code,ctx)};
 }
@@ -1045,6 +1045,52 @@ test('MS023 main archive cache reuses accepted range and rejects incomplete/wron
  const ctx=vm.createContext({state:{auth:{token:'QA'},branch:'NE1'},wtr010BangkokDay:()=> '2026-12-30',apiGetOnce:async(action,p)=>{assert.equal(action,'msDailyArchive');calls++;return {...reply}},Date,Map});
  vm.runInContext(chunk,ctx);const get=()=>vm.runInContext('ms023ReadArchive("NE1","2026-12-23","2026-12-29")',ctx);await Promise.all([get(),get()]);await get();assert.equal(calls,1);vm.runInContext('ms023ClearArchiveCache()',ctx);reply={...reply,complete:false};await assert.rejects(get(),/ไม่ครบ/);assert.equal(calls,2);
 });
+// MS023C: verify exact scope multi-range memory cache and fail-closed races.
+test('MS023C seven preceding Bangkok days and date A/B/A reuse; filtering/export and TTL hits do not re-read',async()=>{
+ const f=reportVM();f.advance(86400000);
+ const days=(a,b=a)=>{f.elems['report-from'].value=a+'T00:00';f.elems['report-to'].value=b+'T23:59'};
+ days('2026-12-24','2026-12-30');await f.run('load()');
+ assert.equal(f.run('reportFilteredRows().length'),2);
+ days('2026-12-30');await f.run('load()');
+ days('2026-12-24','2026-12-30');await f.run('load()');
+ assert.equal(f.calls.length,2);assert.equal(f.run('reportFilteredRows().length'),2);
+ f.run('exportExcel()');assert.ok(f.ctx.written.bytes.length>1000);assert.equal(f.calls.length,2);
+ f.advance(299000);await f.run('load()');assert.equal(f.calls.length,2);
+ f.advance(1001);await f.run('load()');assert.equal(f.calls.length,3);
+});
+test('MS023C A/B/A pending requests coalesce independently and only latest selection renders',async()=>{
+ const f=reportVM();let resolves=[];f.defer(p=>new Promise(r=>resolves.push(()=>r({branch:p.branch,start:p.start,end:p.end,rows:data,total:data.length,complete:true}))));
+ const a=f.run('load()');f.elems['report-from'].value='2026-12-29T00:00';const b=f.run('load()');
+ f.elems['report-from'].value='2026-12-30T00:00';const c=f.run('load()');assert.equal(f.calls.length,2);
+ resolves[1]();await b;assert.equal(f.elems['report-export'].disabled,true);
+ resolves[0]();await Promise.all([a,c]);assert.equal(f.run('reportFilteredRows().length'),2);
+ assert.equal(f.run('reportCache.size'),2);assert.equal(f.run('reportPending.size'),0);
+});
+test('MS023C invalid responses never cache; HUB and auth isolate; bounded LRU and no freshness renewal',async()=>{
+ const f=reportVM();f.defer(p=>({branch:p.branch,start:p.start,end:p.end,total:1,complete:false,rows:[]}));
+ await f.run('load()');assert.equal(f.run('reportCache.size'),0);
+ f.defer(null);await f.run('load()');assert.equal(f.run('reportCache.size'),1);
+ f.elems['report-hub'].value='EA2';await f.run('load()');assert.equal(f.calls.length,3);
+ f.elems['report-hub'].value='NE1';await f.run('load()');assert.equal(f.calls.length,3);
+ f.token('new');await f.run('load()');assert.equal(f.calls.length,4);assert.equal(f.run('reportCache.size'),1);
+ for(let i=10;i<20;i++){f.elems['report-from'].value='2026-12-'+i+'T00:00';f.elems['report-to'].value='2026-12-'+i+'T23:59';await f.run('load()')}
+ assert.equal(f.run('reportCache.size'),8);assert.equal(f.run('reportPending.size'),0);
+});
+test('MS023C cleared auth generation rejects late reports even if token returns',async()=>{
+ const f=reportVM();let resolve;f.defer(p=>new Promise(r=>{resolve=()=>r({branch:p.branch,start:p.start,end:p.end,total:data.length,complete:true,rows:data})}));
+ const pending=f.run('load()');f.run('clearReportCache();reportOwner++');resolve();await pending;
+ assert.equal(f.run('reportCache.size'),0);assert.equal(f.elems['report-export'].disabled,true);assert.equal(f.run('reportPending.size'),0);
+});
+test('MS023C main archive cannot repopulate cache after reset, even with same auth and branch',async()=>{
+ const a=main.indexOf('let ms023ArchiveCache'),chunk=main.slice(a,main.indexOf('\n}',main.indexOf('try{return await promise}finally',a))+2);
+ let resolve,calls=0;const data={branch:'NE1',start:'2026-12-24',end:'2026-12-30',rows:[{}],total:1,complete:true};
+ const ctx=vm.createContext({state:{auth:{token:'QA'},branch:'NE1'},wtr010BangkokDay:()=> '2026-12-31',apiGetOnce:()=>{calls++;return new Promise(r=>{resolve=r})},Date,Map});
+ vm.runInContext(chunk,ctx);const get=()=>vm.runInContext('ms023ReadArchive("NE1","2026-12-24","2026-12-30")',ctx);
+ const old=get();vm.runInContext('ms023ClearArchiveCache()',ctx);resolve(data);await assert.rejects(old,/เปลี่ยนบัญชี/);
+ assert.equal(vm.runInContext('ms023ArchiveCache.size',ctx),0);const fresh=get();resolve(data);await fresh;
+ assert.equal(vm.runInContext('ms023ArchiveCache.size',ctx),1);await get();assert.equal(calls,2);
+});
+
 }
 
 // Hosted required browser lane: real Chromium, localhost fixture only. Local without

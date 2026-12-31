@@ -1,0 +1,130 @@
+{
+  "manifestSourceSha256": "a452e7c4e23e0adbc1d8798a9ea758ffcbb0f3fd3ec8452b7fca15bb35b0b70b",
+  "manifestSchema": 1,
+  "expectedParts": 57,
+  "listedObjects": 58,
+  "matchedPartSizes": 57,
+  "missingOrWrongSize": 0,
+  "unexpectedObjects": 0,
+  "duplicatePartKeys": 0,
+  "partBytes": 182883444,
+  "archiveRows": 842484,
+  "tableParity": [
+    {
+      "name": "ms_proof_acknowledgements_v2",
+      "source": 3,
+      "hot": 0,
+      "archived": 3,
+      "partsRows": 3,
+      "countMatches": true
+    },
+    {
+      "name": "ms_proof_details_v2",
+      "source": 4516,
+      "hot": 578,
+      "archived": 3938,
+      "partsRows": 3938,
+      "countMatches": true
+    },
+    {
+      "name": "ms_proof_events",
+      "source": 51269,
+      "hot": 5036,
+      "archived": 46233,
+      "partsRows": 46233,
+      "countMatches": true
+    },
+    {
+      "name": "ms_proof_print_log",
+      "source": 16,
+      "hot": 0,
+      "archived": 16,
+      "partsRows": 16,
+      "countMatches": true
+    },
+    {
+      "name": "ms_proof_route_meta_v15",
+      "source": 2564,
+      "hot": 417,
+      "archived": 2147,
+      "partsRows": 2147,
+      "countMatches": true
+    },
+    {
+      "name": "ms_proof_seen_v2",
+      "source": 5458,
+      "hot": 630,
+      "archived": 4828,
+      "partsRows": 4828,
+      "countMatches": true
+    },
+    {
+      "name": "ms_proof_snapshots",
+      "source": 145,
+      "hot": 16,
+      "archived": 129,
+      "partsRows": 129,
+      "countMatches": true
+    },
+    {
+      "name": "ms_route_history",
+      "source": 872509,
+      "hot": 87323,
+      "archived": 785186,
+      "partsRows": 785186,
+      "countMatches": true
+    },
+    {
+      "name": "truck_history",
+      "source": 7,
+      "hot": 3,
+      "archived": 4,
+      "partsRows": 4,
+      "countMatches": true
+    }
+  ],
+  "contentHashesVerified": false,
+  "verification_scope": "ACTUAL_PROVIDER_OBJECT_METADATA_AND_MANIFEST_COUNTS_ONLY",
+  "archive_sample_1": {
+    "key": "2026-10/ms_route_history/0007.jsonl.gz",
+    "compressedBytes": 83190,
+    "compressedSha256": "5bd2daaa00f4c8c55cf6e23ee00da2f04ea5ebd11211e402af7a44cbbf5609e5",
+    "rawBytes": 620809,
+    "rawSha256": "047d23c7dfa59d1dab30ab172971023eca9a782bb09d192c3a3a68b95a4c64c5",
+    "rows": 383,
+    "compressedAndRawHashesMatch": true
+  },
+  "archive_sample_2": {
+    "key": "2026-08/ms_route_history/0002.jsonl.gz",
+    "compressedBytes": 190877,
+    "compressedSha256": "88982b05c7c27e20c9977fe05f3f7c8c0a69960289aff4ef7bd230c74c266412",
+    "rawBytes": 1823590,
+    "rawSha256": "1db57528c509759a442c7a4c3cd926e93bb40cc52713c4ec541181bd8d09d9b0",
+    "rows": 1347,
+    "compressedAndRawHashesMatch": true,
+    "privateLocalCopyVerified": true
+  },
+  "d1_metadata": [
+    {
+      "name": "wtr-dev-7day-restore-20261201",
+      "file_size": 310341632
+    },
+    {
+      "name": "wtr-dev-7day-qual-20261201",
+      "file_size": 310329344
+    },
+    {
+      "name": "wtr-d1-hybrid-pilot-20261124",
+      "file_size": 1782689792
+    },
+    {
+      "name": "waiting-trucks-report-dev-db",
+      "file_size": 66830336
+    }
+  ],
+  "billing_verification": "BLOCKED_SUBSCRIPTIONS_AUTH_LOOP_AFTER_ONE_RETRY",
+  "d1_sql_calls": 0,
+  "turso_sql_calls": 0,
+  "current_source_copy": "NOT_AVAILABLE",
+  "raw_data_committed": false
+}

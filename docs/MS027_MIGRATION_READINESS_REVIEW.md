@@ -1,0 +1,22 @@
+# MS027 — migration readiness review only (31 December 2026 ICT)
+
+This evidence branch is not a release candidate. Active exact DEV source is 6a81597cb2a54cced54b68f477fe4944684edff0. No live DDL, D1 provisioning, archive changes, migration or cutover are authorized. Production RELEASE HOLD. This extends the prior review plan in PR #132 comment 8250395741; does not substitute for the prior WTR-D1-HYBRID-007 qualification or accepted hybrid architecture.
+
+## Executable offline fixture
+Run from repository root: `python3 .github/dev-tools/ms027-migration-review-fixture.py`.
+Source pin: the MS027 parent; uses actual history, registry, latest-pointer migrations and actual Proof Events schema extracted from proof-control.js. Two independent SQLite in-memory databases, 18 synthetic history rows, fixture-only selection of older open/cross-day roots. Never a real database, no network, no service token, no application credential. 14/14 local PASS on 31 Dec. Script SHA-256 e5ac13f12a569eddba6cdb8499a75e6d82f417f8748032041b8cd7152cd7ee6e. No real source completeness claims.
+
+- Seed Dec 30, Dec 31, Jan 1 ICT, not Jan 2; Jan 1 00:00 ICT maps to Dec 31 17:00 UTC yet remains Jan 1 business day.
+- Backward historical lookback Dec 24–30 (seven completed calendar days), tomorrow excluded; day-one fallback union needs Turso for missing D1 dates. Existing hybrid precedence/asOf semantics remain authoritative; fixture models coverage only.
+- Explicitly required older open/cross-day closure; linked older Proof events included by scoped fixture proof key; same route or proof ID at another HUB excluded from unrelated seed.
+- Exact history payload, original rowid, primary identity, pointer target and tie-breaking preserved; re-run idempotent; conflicting rowid/history ID or Proof event fails closed and rolls back prior staged inserts; source hash unchanged.
+- Real KIT/TBR/status dependency discovery, trip eligibility classification, actual production hybrid routing, backup/Archive restoration, all tables and production data are NOT tested by this review fixture.
+
+## Exact gates before any real transfer
+1. Keep Turso authoritative and intact. Authorized isolated real copy only, consistent snapshot + hashes + table/rowid/JSON + watermark and linked table manifests. No source deletion. Do not mint new credentials just for this review.
+2. Capture exact deployed schema version and business-date/occurrence rules; derive closure of all open/cross-day roots and associated Route/KIT/TBR/Proof/status before selecting records. Carry original rowid or verified pointer remapping under the established rowid contract. Detect any conflicting ID, duplicate, missing dependencies or timestamp inconsistency; abort transaction.
+3. Verify source versus target for each HUB/calendar day/occurrence; ordered hashes for rowid/JSON + asOf and report outputs. During initial seed older historical days continue from retained Turso; prove full seven-day past coverage on day one including empty days, future plans separate. Rolling 7-day D1 retention, R2 backup/archive, historical lookup/export remain unchanged.
+4. Index `.github/dev-tools/wtr010-ms008/ms023b-index-review.sql` remains review-only; actual workload on authorized copy: build/storage/write cost, exact indexed/unindexed rows + ordering + report/filter/Excel/PNG, EXPLAIN, VM steps, provider counters and controlled cold/warm latency. No activation on DEV or Production without independent gate and separate approval.
+5. Reconcile continuous changes since snapshot; prove idempotent replay and rollback before any cutover. Keep source as fallback; no destructive operation. Verify lossless backup restore, row counts, byte hashes, completeness of dependency closure and permission boundary.
+6. Current blocker: EA2 Route source credential reports HTTP 401 before and after MS027, so live source completeness is not established. Preserve accepted snapshot and normal refresh contract; no extra source polling or authentication bypass. Recovery uses approved HAR/session process only.
+7. Current provider telemetry: exact DEV database usage at 17:50:44 ICT 1,325,166,639 rows read / 1,653,320 rows written; direct provider response has identical database.usage, instance.usage, and root total fields. These are cumulative provider usage, not individual report charges. No isolated billing delta for MS027. Top query stats unavailable in existing acceptance. Gather per-request metrics only with a safe bounded evidence method; avoid costly broad scans.

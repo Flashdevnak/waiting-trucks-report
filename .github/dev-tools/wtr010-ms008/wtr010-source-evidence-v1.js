@@ -102,7 +102,7 @@ export function wtr010BusPage({hub,day,lane,meta,observations,exactRows}) {
     exactRows:Array.isArray(exactRows)&&exactRows.length<=PAGE_SIZE?exactRows.map(r=>({
       hub:r.hub,proofId:r.proofId,attendanceType:r.attendanceType,routeName:r.routeName,
       estimatedArrivalAt:r.estimatedArrivalAt,kit:r.kit,tbr:r.tbr,nextActual:r.nextActual,
-      leaveType:r.leaveType,leavePlannedAt:r.leavePlannedAt,leaveActualAt:r.leaveActualAt
+      leaveType:r.leaveType,leaveHub:r.leaveHub,nextStore:r.nextStore,leavePlannedAt:r.leavePlannedAt,leaveActualAt:r.leaveActualAt
     })):null,
     negativeArrivalQualified:false,
     observedAt:meta.observedAt,
@@ -275,25 +275,53 @@ function busWitness(row,busRows){
   if(same.length!==1||![same[0].kit,same[0].tbr,same[0].nextActual].every(explicitEmpty))return null;
   return same[0];
 }
+// MS024: Route and BusTime are independent observations of the same
+// prior-stop departure. Use each source's own observation clock, preserve
+// the Route witness independently, and never use response order as event time.
+const validDeparture=(v,observedAt)=>hasDate(v)&&asTime(v)<=asTime(observedAt)?iso(asTime(v)):"";
+const planMatches=(a,b)=>hasDate(a)&&hasDate(b)&&Math.abs(asTime(a)-asTime(b))<1000;
+function departureSelection(routeActualAt,busActualAt) {
+  return routeActualAt&&busActualAt?(asTime(busActualAt)<asTime(routeActualAt)?busActualAt:routeActualAt):routeActualAt||busActualAt||"";
+}
 function previousDeparture(src,row,route,b,now){
-  const planned=asTime(src.previousPlannedAt),actual=asTime(src.previousActualAt),eta=exactEta(row),observed=asTime(route.observedAt);
+  const planned=asTime(src.previousPlannedAt),eta=exactEta(row);
   if(!Number.isFinite(planned)||planned>eta||!reportFresh(route.observedAt,now))return null;
-  // Previous-stop times are observed in the same unique Route occurrence.
-  // Only a matching Bus leave attendance can identify that stop as origin/drop.
-  const validActual=Number.isFinite(actual)&&actual<=observed;
-  const samePlan=b&&Number.isFinite(asTime(b.leavePlannedAt))&&Math.abs(asTime(b.leavePlannedAt)-planned)<1000;
-  const sameActual=validActual?b&&Number.isFinite(asTime(b.leaveActualAt))&&Math.abs(asTime(b.leaveActualAt)-actual)<1000:
-    b&&explicitEmpty(b.leaveActualAt)&&explicitEmpty(src.previousActualAt);
-  const type=samePlan&&sameActual&&["ORIGIN","DROP"].includes(b.leaveType)?b.leaveType:"PREVIOUS";
-  return {occurrenceId:occurrence(row),plannedAt:iso(planned),actualAt:validActual?iso(actual):"",observedAt:route.observedAt,
-    stopType:type,source:"ROUTE_PREVIOUS_STOP",etaBaseAt:iso(eta)};
+  const key=occurrence(row),plannedAt=iso(planned),routeActualAt=validDeparture(src.previousActualAt,route.observedAt);
+  // Route exposes previous-stop times, not a previous-store ID. The existing
+  // unique exact inbound occurrence (Proof + route + attendance + ETA) plus
+  // identical full planned leave time and a distinct named Bus leave/next
+  // stop are the observed matching contract. No proof-only or time-only join.
+  const leave=cleanHub(b?.leaveHub),next=cleanHub(b?.nextStore);
+  const sameStop=b&&busOccurrence(b)===busOccurrence(row)&&reportFresh(b.observedAt,now)&&
+    planMatches(b.leavePlannedAt,plannedAt)&&leave&&next&&leave!==next&&
+    ["ORIGIN","DROP"].includes(b.leaveType);
+  const busActualAt=sameStop?validDeparture(b.leaveActualAt,b.observedAt):"";
+  // A missing actual is not a timestamp; an invalid/future Bus actual cannot
+  // establish departure or overwrite a valid Route witness.
+  const busDeparture=sameStop&&(busActualAt||explicitEmpty(b.leaveActualAt))?
+    {occurrenceId:key,plannedAt:iso(asTime(b.leavePlannedAt)),actualAt:busActualAt,observedAt:b.observedAt,stopType:b.leaveType}:null;
+  return {occurrenceId:key,plannedAt,routeActualAt,busDeparture,
+    actualAt:departureSelection(routeActualAt,busDeparture?.actualAt),observedAt:route.observedAt,
+    stopType:busDeparture?.stopType||"PREVIOUS",source:"ROUTE_PREVIOUS_STOP",etaBaseAt:iso(eta)};
 }
 function publicPrevious(v,row,route,now,correlation){
   if(v?.source!=="ROUTE_PREVIOUS_STOP"||v.occurrenceId!==occurrence(row)||v.observedAt!==route?.observedAt||
     !reportFresh(v.observedAt,now)||!hasDate(v.plannedAt)||asTime(v.plannedAt)>exactEta(row)||
-    v.etaBaseAt!==iso(exactEta(row))||!["PREVIOUS","ORIGIN","DROP"].includes(v.stopType)||
-    (v.actualAt!==""&&(!hasDate(v.actualAt)||asTime(v.actualAt)>asTime(v.observedAt))))return null;
-  return {occurrenceId:v.occurrenceId,plannedAt:v.plannedAt,actualAt:v.actualAt,observedAt:v.observedAt,stopType:correlation?v.stopType:"PREVIOUS",source:v.source,etaBaseAt:v.etaBaseAt};
+    v.etaBaseAt!==iso(exactEta(row))||!["PREVIOUS","ORIGIN","DROP"].includes(v.stopType))return null;
+  // Old serialized envelopes contain Route actualAt only. New envelopes
+  // retain it separately so a later Bus page cannot relabel its own actual
+  // as a Route observation on optional merge.
+  const legacy=!Object.hasOwn(v,"routeActualAt")&&!Object.hasOwn(v,"busDeparture");
+  const routeActualAt=validDeparture(legacy?v.actualAt:v.routeActualAt,v.observedAt);
+  if((legacy?v.actualAt:v.routeActualAt)!==""&&!routeActualAt)return null;
+  const b=v.busDeparture;
+  const busDeparture=b&&correlation&&b.occurrenceId===v.occurrenceId&&
+    b.observedAt===correlation.observedAt&&reportFresh(b.observedAt,now)&&planMatches(b.plannedAt,v.plannedAt)&&
+    ["ORIGIN","DROP"].includes(b.stopType)&&(b.actualAt===""||validDeparture(b.actualAt,b.observedAt))?
+    {occurrenceId:b.occurrenceId,plannedAt:b.plannedAt,actualAt:validDeparture(b.actualAt,b.observedAt),observedAt:b.observedAt,stopType:b.stopType}:null;
+  return {occurrenceId:v.occurrenceId,plannedAt:v.plannedAt,routeActualAt,busDeparture,
+    actualAt:departureSelection(routeActualAt,busDeparture?.actualAt),observedAt:v.observedAt,
+    stopType:busDeparture?.stopType||(legacy&&correlation?v.stopType:"PREVIOUS"),source:v.source,etaBaseAt:v.etaBaseAt};
 }
 function publicCorrelation(v,row,now){
   return v?.occurrenceId===occurrence(row)&&v.source==="EXACT_P1_BUS_OCCURRENCE"&&reportFresh(v.observedAt,now)?
@@ -503,9 +531,10 @@ export function wtr010MergeSourceEvidence(hub,input,output,bus,now=Date.now()) {
         const b=busWitness(row,busRows);
         // Re-correlate only the accepted exact occurrence, never a new candidate.
         // Preserve Route previous-stop witness from the same accepted snapshot;
-        // origin/drop identity is upgraded only by corroborated identical times.
+        // Keep Route's actual independent of the selected earliest Bus time.
+        // Re-evaluate only using an exact current bounded Bus witness.
         const prior=item.previousDeparture;
-        const dep=prior?previousDeparture({previousPlannedAt:prior.plannedAt,previousActualAt:prior.actualAt},row,next.route,b,now):null;
+        const dep=prior?previousDeparture({previousPlannedAt:prior.plannedAt,previousActualAt:prior.routeActualAt},row,next.route,b,now):null;
         retained.push({...item,matchedAt:"",
           correlation:b?{occurrenceId:k,source:"EXACT_P1_BUS_OCCURRENCE",observedAt:b.observedAt}:null,
           previousDeparture:dep});

@@ -727,6 +727,119 @@ test('MS022 unverified or invalid travel duration does not manufacture revised E
  assert.equal(run('wtr010Timing(state.currentRows[0],badItem,qaNow).revised'),null);
 });
 
+// MS024: departure event time only, exact existing route/bus occurrence.
+// No provider calls, no new DB reads, no changes to nonpending admission.
+const ms024Route=(actual,eta='2026-12-30 01:00:00',plan='2026-12-29 20:00:00')=>ms019Release('1',eta,plan,actual);
+const ms024Bus=(actual,eta='2026-12-30 01:00:00',plan='2026-12-29 20:00:00',leave='OTHER_DC',type='attendanceรถออกจากคลังต้นทาง')=>({...br('Q-1',eta),leave_store_info:fields(leave,type,'-','P:'+plan,actual?'A:'+actual:'A:-')});
+const ms024Timing=(x,now=at)=>{const a=browser(x,now,{routeReported:true});return {a,t:vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow)',a.ctx)};};
+const ms024Iso=s=>new Date(Date.parse(s.replace(' ','T')+'+07:00')).toISOString();
+
+test('MS024 earliest valid departure wins in both source orders, with signed seconds and exact desktop/mobile/export',()=>{
+ for(const [routeActual,busActual] of [['2026-12-29 20:20:35','2026-12-29 20:18:17'],['2026-12-29 20:18:17','2026-12-29 20:20:35']]){
+  const x=make([ms024Route(routeActual)],[ms024Bus(busActual)]);
+  const p=declared(x).rows[0].previousDeparture;
+  assert.equal(p.routeActualAt,ms024Iso(routeActual));assert.equal(p.busDeparture.actualAt,ms024Iso(busActual));
+  assert.equal(p.actualAt,ms024Iso('2026-12-29 20:18:17'));assert.equal(p.stopType,'ORIGIN');
+  const {a,t}=ms024Timing(x);assert.equal(t.actual.toISOString(),ms024Iso('2026-12-29 20:18:17'));
+  assert.equal(t.revised.toISOString(),ms024Iso('2026-12-30 01:18:17'));assert.equal(t.delay,18);
+  for(const html of ms021Render(a)){assert.match(html,/ปล่อยรถ \(ต้นทาง\)/);assert.match(html,/คาดว่าจะถึงใหม่/);assert.ok(html.includes(vm.runInContext('shortDateTime("2026-12-30T01:18:17+07:00")',a.ctx)));}
+  assert.equal(vm.runInContext('wtr010Export(state.currentRows[0],wtr010SelectedItem(state.currentRows[0]),qaNow)["คาดว่าจะถึงใหม่"]',a.ctx),'2026-12-30 01:18:17');
+ }
+});
+test('MS024 one source can supply valid departure immediately; no verified actual means no revised ETA',()=>{
+ for(const [r,b,expected] of [
+  [null,'2026-12-29 19:45:12','2026-12-29 19:45:12'],
+  ['2026-12-29 19:45:12',null,'2026-12-29 19:45:12'],
+  [null,null,null],
+ ]){
+  const x=make([ms024Route(r)],[ms024Bus(b)]);assert.equal(declared(x).rows.length,1);
+  const {t}=ms024Timing(x);assert.equal(t.actual?.toISOString()||null,expected?ms024Iso(expected):null);
+  assert.equal(t.revised?.toISOString()||null,expected?ms024Iso('2026-12-30 00:45:12'):null);
+ }
+ const x=make([ms024Route('2026-12-29 19:45:12')],[]);
+ assert.equal(ms024Timing(x).t.actual.toISOString(),ms024Iso('2026-12-29 19:45:12'));
+});
+test('MS024 bus observation after Route snapshot can supply actual newer than Route observation clock',()=>{
+ const r=ms024Route(null,'2026-12-30 02:00:00','2026-12-30 00:50:00');
+ const b=ms024Bus('2026-12-30 00:59:55','2026-12-30 02:00:00','2026-12-30 00:50:00');
+ const x=make([r],[b],{routeTime:at-10000,busTime:at,now:at});
+ const {t}=ms024Timing(x);assert.equal(t.actual.toISOString(),ms024Iso('2026-12-30 00:59:55'));
+ assert.equal(t.revised.toISOString(),ms024Iso('2026-12-30 02:09:55'));
+});
+test('MS024 delayed Bus data reconciles same serialized Route occurrence and never promotes Bus actual to Route evidence',()=>{
+ const r=ms024Route('2026-12-29 20:20:35'),first=make([r],[]),late=make([r],[ms024Bus('2026-12-29 20:18:17')]);
+ const base=JSON.parse(JSON.stringify(first.result)),out=JSON.parse(JSON.stringify(base));
+ out.wtr010SourceEvidence=wtr010MergeSourceEvidence(hub,base,out,late.bus,at);
+ let pub=wtr010PublicSourceEvidence(hub,out,at);
+ assert.equal(pub.routeReportedPending.rows[0].previousDeparture.routeActualAt,ms024Iso('2026-12-29 20:20:35'));
+ assert.equal(pub.routeReportedPending.rows[0].previousDeparture.actualAt,ms024Iso('2026-12-29 20:18:17'));
+ assert.equal(ms024Timing({...late,result:out,public:pub}).t.revised.toISOString(),ms024Iso('2026-12-30 01:18:17'));
+ const next=JSON.parse(JSON.stringify(out));
+ next.wtr010SourceEvidence=wtr010MergeSourceEvidence(hub,out,next,first.bus,at);
+ pub=wtr010PublicSourceEvidence(hub,next,at);
+ assert.equal(pub.routeReportedPending.rows[0].previousDeparture.actualAt,ms024Iso('2026-12-29 20:20:35'));
+ assert.equal(pub.routeReportedPending.rows[0].previousDeparture.busDeparture,null);
+});
+test('MS024 Bus-first then accepted Route snapshot updates ETA in-place; older API reply is not the event authority',()=>{
+ const bus=ms024Bus('2026-12-29 20:20:35'),first=make([ms024Route(null)],[bus]);
+ const a=browser(first,at,{routeReported:true}),run=code=>vm.runInContext(code,a.ctx);
+ assert.equal(run('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow).byRow.get(state.currentRows[0]),qaNow).revised.toISOString()'),ms024Iso('2026-12-30 01:20:35'));
+ const second=make([ms024Route('2026-12-29 20:18:17')],[bus],{routeTime:at+1000,busTime:at,now:at+1000});
+ a.ctx.next={branch:hub,msStatus:'synced',rows:second.result.rows,lastSync:second.result.syncedAt,wtr010SourceEvidence:second.public};
+ run('state.currentRows=next.rows;state.rows=next.rows;wtr010Accept(next,qaNow+1000)');
+ assert.equal(run('wtr010PendingView(qaNow+1000).rows.length'),1);
+ assert.equal(run('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow+1000).byRow.get(state.currentRows[0]),qaNow+1000).revised.toISOString()'),ms024Iso('2026-12-30 01:18:17'));
+});
+test('MS024 strict trip/stop/plan/date/observation guards keep valid Route fallback',()=>{
+ const r=ms024Route('2026-12-29 20:20:35'),earlier='2026-12-29 20:18:17';
+ const good=ms024Bus(earlier);
+ for(const [bus,options] of [
+  [[ms024Bus(earlier,'2026-12-30 01:00:00','2026-12-29 19:00:00')],{}],
+  [[ms024Bus(earlier,'2026-12-30 01:00:00','2026-12-29 20:00:00','NE1')],{}],
+  [[ms024Bus(earlier,'2026-12-30 01:00:00','2026-12-29 20:00:00','')],{}],
+  [[ms024Bus(earlier,'2026-12-30 01:00:00','2026-12-29 20:00:00','OTHER_DC','other')],{}],
+  [[{...good,proof_id:fields('OTHER')}],{}],
+  [[{...good,line_info:fields('OTHER')}],{}],
+  [[ms024Bus(earlier,'2026-12-29 01:00:00')],{}],
+  [[ms024Bus('2026-12-30 01:00:01')],{}],
+  [[ms024Bus('invalid')],{}],
+  [[good,good],{}],
+  [[good],{busTime:at-60001}]
+ ]){
+  const x=make([r],bus,options),p=declared(x).rows[0].previousDeparture;
+  assert.equal(p.actualAt,ms024Iso('2026-12-29 20:20:35'));assert.equal(p.busDeparture,null);
+  assert.equal(ms024Timing(x).t.actual.toISOString(),ms024Iso('2026-12-29 20:20:35'));
+ }
+});
+test('MS024 corrupted serialized Bus occurrence or observation cannot select earlier time',()=>{
+ const x=make([ms024Route('2026-12-29 20:20:35')],[ms024Bus('2026-12-29 20:18:17')]);
+ for(const patch of [{occurrenceId:'WRONG'},{observedAt:new Date(at-1000).toISOString()},{plannedAt:ms024Iso('2026-12-29 20:30:00')},{actualAt:ms024Iso('2026-12-30 01:00:01')}]) {
+  const copy=JSON.parse(JSON.stringify(x.result)),p=copy.wtr010SourceEvidence.routeReportedPending.rows[0].previousDeparture;
+  Object.assign(p.busDeparture,patch);p.actualAt=ms024Iso('2026-12-29 19:00:00');
+  const pub=wtr010PublicSourceEvidence(hub,copy,at);
+  assert.equal(pub.routeReportedPending.rows[0].previousDeparture.actualAt,ms024Iso('2026-12-29 20:20:35'));
+ }
+});
+test('MS024 Bus early evidence expires independently of valid Route data in selected view',()=>{
+ const x=make([ms024Route('2026-12-29 20:20:35')],[ms024Bus('2026-12-29 20:18:17')],{busTime:at-59000});
+ const a=ms024Timing(x).a;
+ const timing=vm.runInContext('wtr010Timing(state.currentRows[0],wtr010PendingView(qaNow+1001).byRow.get(state.currentRows[0]),qaNow+1001)',a.ctx);
+ assert.equal(timing.actual.toISOString(),ms024Iso('2026-12-29 20:20:35'));
+ assert.equal(timing.revised.toISOString(),ms024Iso('2026-12-30 01:20:35'));
+});
+test('MS024 earlier departure across Bangkok midnight affects only pending-card ETA and released-first sort',()=>{
+ const r=ms024Route(null,'2026-12-30 01:10:00','2026-12-29 23:50:00');
+ const b=ms024Bus('2026-12-29 22:20:00','2026-12-30 01:10:00','2026-12-29 23:50:00');
+ const r2=ms019Release('2','2026-12-30 00:10:00','2026-12-29 23:30:00','2026-12-29 23:30:00');
+ const r3=ms019Release('3','2026-12-30 00:05:00','2026-12-29 23:30:00',null);
+ const x=make([r,r2,r3],[b]);const {a,t}=ms024Timing(x);
+ assert.equal(t.revised.toISOString(),ms024Iso('2026-12-29 23:40:00'));
+ assert.deepEqual(ms019Ids(a.ctx,'wtr010PendingView(qaNow).rows'),['1','2','3']);
+ assert.equal(vm.runInContext('wtr010BangkokDay(state.currentRows[0].estimatedArrivalAt)',a.ctx),'2026-12-30');
+ assert.equal(vm.runInContext('queueAdmissionArrival(state.currentRows[0])',a.ctx),null);
+ assert.equal(vm.runInContext('state.summary="waiting"; state.queue="queue"; filteredRows().length',a.ctx),0);
+});
+
 }
 
 // MS022: use exact staged Worker wrapper and real Turso HTTP adapter. Only

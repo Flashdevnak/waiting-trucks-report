@@ -47,7 +47,7 @@ export function wtr010ProjectBus(raw,{msDate,extractTbr,hub}) {
     kit:rawTime(val(raw,"kit_arrive_time"),msDate),tbr:date(tbr)||(explicitBlank?"":undefined),
     nextActual:labelled(val(raw,"next_store_info",4),"A",msDate),
     leaveType:val(raw,"leave_store_info",1)==="attendanceรถออกจากคลังต้นทาง"?"ORIGIN":val(raw,"leave_store_info",1)==="attendanceรถออกจากจุดดรอป"?"DROP":"",
-    leaveHub:safeText(val(raw,"leave_store_info",0),100),
+    leaveHub:safeText(val(raw,"leave_store_info",0),100),nextStore:safeText(val(raw,"next_store_info",0),100),
     leavePlannedAt:labelled(val(raw,"leave_store_info",3),"P",msDate),
     leaveActualAt:labelled(val(raw,"leave_store_info",4),"A",msDate)};
 }

@@ -12,7 +12,7 @@ jobs:
     env:
       TURSO_PLATFORM_API_TOKEN: ${{ secrets.TURSO_PLATFORM_API_TOKEN }}
     steps:
-      - name: Read DEV database and organization provider usage once
+      - name: Read one DEV usage response with sanitized schema evidence
         shell: bash
         run: |
           node --input-type=module <<'NODE'
@@ -33,12 +33,21 @@ jobs:
             if(!response.ok) return {http:response.status,body:null};
             return {http:response.status,body:await response.json()};
           }
+          // One follow-up metadata GET only. Report structural paths and whitelisted numeric counters, never the raw response.
           const start=new Date().toISOString();
-          const [dev,org]=await Promise.all([get(devPath),get(orgPath)]);
-          const d=dev.body?.database?.total;
-          const o=org.body?.organization?.usage;
-          const output={startedAt:start,finishedAt:new Date().toISOString(),dev:{http:dev.http,rowsRead:count(d,"rows_read"),rowsWritten:count(d,"rows_written")},organization:{http:org.http,rowsRead:count(o,"rows_read"),rowsWritten:count(o,"rows_written")},providerGetCount:2,applicationSql:0,dbWrites:0,upstreamCalls:0,tokenMint:0,productionTouched:false};
-          console.log("MS027_PROVIDER_USAGE_READONLY="+JSON.stringify(output));
-          if(output.dev.rowsRead===null||output.dev.rowsWritten===null||output.organization.rowsRead===null||output.organization.rowsWritten===null) throw Error("PROVIDER_USAGE_METADATA_INCOMPLETE_NO_ZERO_INFERENCE");
-          console.log("MS027_PROVIDER_USAGE_READONLY=PASS");
+          const dev=await get(devPath);
+          const allowedKey=(k)=>/^(?:rows_?read|rows_?written|rows_?write|read_?rows|written_?rows|write_?rows|read_?count|write_?count)$/i.test(k);
+          const safeKey=(k)=>/^[a-zA-Z_]{1,40}$/.test(k)?k:"<other>";
+          const counters=[], shapes=[];
+          const walk=(x,path,depth)=>{
+            if(x===null||typeof x!=="object"||depth>5)return;
+            if(Array.isArray(x)){if(shapes.length<20)shapes.push({path,kind:"array",length:x.length});x.slice(0,40).forEach((v,i)=>walk(v,path+"["+i+"]",depth+1));return}
+            const keys=Object.keys(x);
+            if(shapes.length<20)shapes.push({path,kind:"object",keys:keys.slice(0,20).map(safeKey)});
+            for(const k of keys){const p=path+"."+safeKey(k);if(allowedKey(k)&&counters.length<100)counters.push({path:p,value:count(x,k)});else if(typeof x[k]==="object")walk(x[k],p,depth+1)}
+          };
+          walk(dev.body,"$",0);
+          console.log("MS027_PROVIDER_USAGE_SCHEMA="+JSON.stringify({startedAt:start,finishedAt:new Date().toISOString(),http:dev.http,shapes,counters,providerGetCount:1,applicationSql:0,dbWrites:0,upstreamCalls:0,tokenMint:0,productionTouched:false}));
+          if(dev.http!==200||!counters.some(x=>x.value!==null))throw Error("DEV_COUNTERS_NOT_EXPOSED_NO_ZERO_INFERENCE");
+          console.log("MS027_PROVIDER_USAGE_SCHEMA=COUNTERS_OBSERVED_SCOPE_REVIEW_REQUIRED");
           NODE

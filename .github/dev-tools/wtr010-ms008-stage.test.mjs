@@ -1061,7 +1061,7 @@ function fixture(){
  return {db,env,statements,add,actor:{branches:['NE1']}};
 }
 test('MS023 report uses pointer + scoped proof, includes cross-midnight, exact last millisecond, distinct repeated barcode, excludes unverified/other HUB/no proof',async()=>{
- const f=fixture();try{const r=await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30');assert.deepEqual(Array.from(r.rows,x=>x.id).sort(),['cross','drop','sched']);assert.equal(r.complete,true);assert.equal(r.upstreamMsCalls,0);assert.equal(r.historyWrites,0);assert.equal(f.statements.length,4);assert.match(f.statements[2].plan.join(' '),/SEARCH l USING INDEX|SEARCH l USING COVERING INDEX/);assert.match(f.statements[2].plan.join(' '),/SEARCH h USING INTEGER PRIMARY KEY/);assert.doesNotMatch(f.statements[2].plan.join(' '),/SEARCH h USING INDEX idx_ms_route_history/);assert.match(f.statements[3].sql,/route_id IN/);console.log('MS023_PLAN',f.statements.map(x=>x.plan.join(' | ')).join('\n'));}finally{f.db.close()}
+ const f=fixture();try{const r=await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30');assert.deepEqual(Array.from(r.rows,x=>x.id).sort(),['cross','drop','sched']);assert.equal(r.complete,true);assert.equal(r.upstreamMsCalls,0);assert.equal(r.historyWrites,0);assert.equal(f.statements.length,3);assert.match(f.statements[0].sql,/SELECT ready, EXISTS/);assert.match(f.statements[1].plan.join(' '),/SEARCH l USING INDEX|SEARCH l USING COVERING INDEX/);assert.match(f.statements[1].plan.join(' '),/SEARCH h USING INTEGER PRIMARY KEY/);assert.doesNotMatch(f.statements[1].plan.join(' '),/SEARCH h USING INDEX idx_ms_route_history/);assert.match(f.statements[2].sql,/route_id IN/);console.log('MS023_PLAN',f.statements.map(x=>x.plan.join(' | ')).join('\n'));}finally{f.db.close()}
 });
 test('MS023 report authorization, ready marker, invalid date, maximum range, zero matches',async()=>{
  const f=fixture();try{await assert.rejects(c.msCompletionReport(f.env,f.actor,'EA2','2026-12-30','2026-12-30'),{code:'FORBIDDEN'});assert.equal(f.statements.length,0);await assert.rejects(c.msCompletionReport(f.env,f.actor,'NE1','2026-02-31','2026-03-04'),{code:'INVALID_DATE_RANGE'});await assert.rejects(c.msCompletionReport(f.env,f.actor,'NE1','2026-11-01','2026-12-30'),{code:'DATE_RANGE_TOO_LARGE'});assert.equal((await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-25','2026-12-25')).rows.length,0);f.db.exec('UPDATE ms_route_latest_meta SET ready=0');await assert.rejects(c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30'),{code:'HISTORY_POINTER_UNAVAILABLE'});}finally{f.db.close()}
@@ -1151,7 +1151,7 @@ test('MS026 1653 selected routes: JSON batches preserve old completion truth and
   assert.equal(report.readPlan,'LEGACY_LATEST_POINTER');
   assert.deepEqual(Array.from(report.rows.filter(r=>ids.includes(r.id)),r=>r.id).sort(),[...old].sort());
   const reportQueries=f.statements.length;
-  assert.equal(reportQueries,7); // pointer ready + index probe + main + four proof
+  assert.equal(reportQueries,6); // combined ready/index probe + main + four proof
   assert.equal(report.originReadMetrics.statements,reportQueries);
   f.db.exec(fs.readFileSync(path.join(dir,'wtr010-ms008/ms023b-index-review.sql'),'utf8'));
   const indexedDaily=await c.msDailyArchive(f.env,f.actor,'NE1','2026-12-24','2026-12-30');
@@ -1173,15 +1173,51 @@ test('MS026 meter reads only once per statement, no global counters, null if met
    first:()=>{throw Error('must measure same select through all')}});
   const env={DB:{prepare:sql=>wrap(real.prepare(sql))}};
   const r=await c.msCompletionReport(env,f.actor,'NE1','2026-12-30','2026-12-30');
-  assert.equal(call,4);assert.equal(r.originReadMetrics.statements,4);
-  assert.equal(r.originReadMetrics.rowsReadReported,16);assert.equal(r.originReadMetrics.rowsWrittenReported,0);
-  assert.equal(r.originReadMetrics.readMetaCount,4);assert.equal(r.originReadMetrics.source,'ADAPTER_RESULT_META_NOT_BILLING');
+  assert.equal(call,3);assert.equal(r.originReadMetrics.statements,3);
+  assert.equal(r.originReadMetrics.rowsReadReported,13);assert.equal(r.originReadMetrics.rowsWrittenReported,0);
+  assert.equal(r.originReadMetrics.readMetaCount,3);assert.equal(r.originReadMetrics.source,'ADAPTER_RESULT_META_NOT_BILLING');
   assert.equal((await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30')).originReadMetrics.rowsReadReported,null);
   // Failure is hard; no retry or success/cached partial output.
   let attempts=0;
   const failing={DB:{prepare:sql=>({bind(){return this},async all(){attempts++;if(attempts===2)throw Error('provider blocked');return {results:[{ready:1}]};}})}};
   await assert.rejects(c.msCompletionReport(failing,f.actor,'NE1','2026-12-30','2026-12-30'),/provider blocked/);
   assert.equal(attempts,2);
+ }finally{f.db.close()}
+});
+test('MS027 sealed adapter cannot distinguish missing and zero: report meter remains honest without additional requests',async()=>{
+ const {TursoD1Database}=await import(pathToFileURL(path.join(staged,'turso-d1.js')));
+ let calls=0;
+ const db=new TursoD1Database({url:'https://fixture-ms027.invalid',authToken:'fixture',
+  fetchImpl:async()=>{calls++;return {ok:true,status:200,json:async()=>({results:[{type:'ok',response:{type:'execute',result:{
+    cols:[{name:'v'}],rows:[[{type:'integer',value:'1'}]],
+    ...(calls===1?{}:calls===2?{rows_read:0,rows_written:0}:{rows_read:9,rows_written:0})
+  }}},{type:'ok',response:{type:'close'}}]})}}});
+ const meter=c.ms026ReportReadMeter({DB_BACKEND:'turso',DB:db});
+ for(let i=0;i<3;i++)assert.equal((await meter.env.DB.prepare('SELECT 1 AS v').first()).v,1);
+ const r=meter.summary();
+ assert.equal(calls,3);assert.equal(r.statements,3);
+ assert.equal(r.rowsReadReported,null);assert.equal(r.rowsWrittenReported,null);
+ assert.equal(r.ambiguousReadZeros,2);assert.equal(r.ambiguousWriteZeros,3);
+ assert.equal(r.readMetaCount,1);assert.equal(r.writeMetaCount,0);
+ assert.equal(r.rowsReadKnownSubset,9);assert.equal(r.rowsWrittenKnownSubset,null);
+ const positive=c.ms026ReportReadMeter({DB_BACKEND:'turso',DB:db});
+ await positive.env.DB.prepare('SELECT 1 AS v').all();
+ assert.equal(positive.summary().rowsReadReported,9);assert.equal(positive.summary().rowsWrittenReported,null);
+ assert.equal(calls,4);
+});
+test('MS027 combined readiness guard fails closed before report scan; optional index lifecycle unchanged',async()=>{
+ const f=fixture();try{
+  f.db.exec('UPDATE ms_route_latest_meta SET ready=0');
+  await assert.rejects(c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30'),{code:'HISTORY_POINTER_UNAVAILABLE'});
+  assert.equal(f.statements.length,1);assert.match(f.statements[0].sql,/SELECT ready, EXISTS/);
+  f.db.exec('UPDATE ms_route_latest_meta SET ready=1');
+  const read=()=>c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30');
+  const old=await read();f.db.exec(fs.readFileSync(path.join(dir,'wtr010-ms008/ms023b-index-review.sql'),'utf8'));
+  const indexed=await read();assert.equal(indexed.readPlan,'INDEXED_FINISH_DAY');
+  f.db.exec('DROP INDEX idx_ms023b_history_finish_v1');
+  const restored=await read();assert.equal(restored.readPlan,'LEGACY_LATEST_POINTER');
+  assert.deepEqual(JSON.stringify(indexed.rows),JSON.stringify(old.rows));
+  assert.deepEqual(JSON.stringify(restored.rows),JSON.stringify(old.rows));
  }finally{f.db.close()}
 });
 test('MS025 real SQLite shared seven-day reads: 20 authorized viewers, one query bundle, no writes; HUB and cutoff isolation',async()=>{

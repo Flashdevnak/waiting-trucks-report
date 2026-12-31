@@ -986,8 +986,8 @@
       "size": 5936
     },
     ".github/dev-tools/wtr010-ms008-stage.test.mjs": {
-      "sha256": "29272ad237228cb89814232c062f577026ac9c4d3ed7359ce4ecefcf63b8ec47",
-      "size": 122963
+      "sha256": "3c9cacd827e3fdd8cfbb75ec402835c790460749882c3803af1bcc133b65c7ff",
+      "size": 125560
     },
     ".github/dev-tools/wtr010-ms008/ms023b-browser.mjs": {
       "sha256": "fe71b6322a6f5aeb69a08f7f53a109b38857c7e7108287426f94a480a7e5a7c0",
@@ -998,8 +998,8 @@
       "size": 2320
     },
     ".github/dev-tools/wtr010-ms008/stage-contract.json": {
-      "sha256": "59b7d8941ac0b12892c613009851ee4e77ec753fbac2869e061ee1fa9c993926",
-      "size": 154913
+      "sha256": "b7b778aaa07e87965a85ca4e9d7c8c9ee6d8e4de5b35356b519fe3c0534b61d1",
+      "size": 155954
     },
     ".github/dev-tools/wtr010-ms008/wtr010-live-review-v1.js": {
       "sha256": "c6e0f4fec3b95fc3a63cbe9fdab4de7642163956603ee26a417824e3920bbd39",
@@ -1014,7 +1014,7 @@
       "size": 41229
     },
     ".github/dev-tools/wtr010-ms009-dev-scope.json": {
-      "sha256": "21c4b7498cdfcc4df7454c88aa790246b670d0277638c2c744d5364d4983666b",
+      "sha256": "364e444cd673e19b723e41828de2f9ad706768aac636ea8bdef3be1e4f574f57",
       "size": 2646
     },
     ".github/dev-tools/wtr010-ms009-qualification.mjs": {
@@ -2203,8 +2203,8 @@
       "size": 6472
     },
     "index.js": {
-      "sha256": "7be6f7155f982444131998382563eb11420c099a2e1306a1a7c73f59c045e340",
-      "size": 403743
+      "sha256": "8dfbb1c320363a6a183d6e01543e38c94319914c8858196b207f9eca60e9c382",
+      "size": 404752
     },
     "ms-history-pointer-v1.js": {
       "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
@@ -2316,7 +2316,7 @@
     }
   },
   "assetTree": "ee72ad6d1689dba80da08098d1316a7d8d9fbaa797d3a16017153d795b67ac7d",
-  "runtimeTree": "47602a287e51583f7667cb484654210a6ce21b1b1e5203c3dea65bcdea6d1b83",
+  "runtimeTree": "f53c4fac92c6a83f16bfb420edb8768359364acb3811e48dea6f4da443573fd7",
   "scriptUrl": "ms.js?v=20261119-wtr009-dev009b-excel365-in-cell-v1",
   "cacheVersion": "20261119-wtr009-dev009b-excel365-in-cell-v1",
   "servedMs": {

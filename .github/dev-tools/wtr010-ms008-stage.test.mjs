@@ -1103,6 +1103,87 @@ test('MS023B optional day and finish expression indexes preserve exact results, 
   if(process.env.MS023B_QUERY_EVIDENCE)fs.writeFileSync(process.env.MS023B_QUERY_EVIDENCE,JSON.stringify({dailyOld:baseStatements.find(x=>x.sql.includes('WITH latest')),dailyNew:read,reportOld:baseStatements.find(x=>x.sql.includes('CROSS JOIN ms_route_history h ON h.rowid=l.history_rowid')),reportNew:finish}));
  }finally{f.db.close()}
 });
+test('MS026 1653 selected routes: JSON batches preserve old completion truth and reduce cold read round trips',async()=>{
+ const f=fixture();try{
+  const ids=[];
+  for(let i=0;i<1653;i++){
+   const id=i===0?"trip ' \\ \" ; --":'ms026-'+i;
+   ids.push(id);
+   const day=24+i%7,stamp='2026-12-'+day+'T03:00:00.000Z',done='2026-12-'+day+'T05:00:00.000Z',obs='2026-12-'+day+'T05:01:00.000Z';
+   const common={id,actualArrivalAt:stamp,estimatedArrivalAt:stamp};
+   if(i%11!==0)f.add({...common,unloadingState:1},stamp,'FIRST_SEEN');
+   f.add({...common,unloadingState:2,unloadingCompletedAt:done,...(i%23===0?{completionSource:'SCHEDULE'}:{})},obs,i%11===0?'FIRST_SEEN':'UPDATED');
+   if(i%17===0)f.db.prepare("INSERT INTO ms_route_cancellations VALUES(?,?,?,?,?,?)").run('NE1',id,1,obs,'QA','test');
+   if(i%31===0)f.db.prepare("INSERT INTO ms_route_cancellations VALUES(?,?,?,?,?,?)").run('EA2',id,1,obs,'OTHER','wrong hub');
+  }
+  // Use the unchanged non-report helper as executable old truth oracle.
+  const cutoff='2026-12-30T16:59:59.999Z';
+  f.statements.length=0;
+  const old=await c.verifiedCompletionRouteIds(f.env,'NE1',cutoff,ids);
+  const oldQueries=f.statements.length;
+  assert.equal(oldQueries,21);
+  f.statements.length=0;
+  const next=await c.verifiedCompletionRouteIds(f.env,'NE1',cutoff,ids,true);
+  assert.deepEqual([...next].sort(),[...old].sort());
+  assert.equal(f.statements.length,4);
+  for(const q of f.statements){
+   assert.equal(q.args.length,4);assert.ok(JSON.parse(q.args[3]).length<=500);
+   assert.match(q.plan.join(' '),/SEARCH ms_route_history USING INDEX idx_ms_route_history_hub_route_snapshot \(hub=\? AND route_id=\?\)/);
+  }
+  // Execute both cold report types, before and after review-only index activation in SQLite.
+  // Existing source reads latest pointer/history and the completion proof; old route/cancellation truth is independently checked.
+  f.statements.length=0;
+  const daily=await c.msDailyArchive(f.env,f.actor,'NE1','2026-12-24','2026-12-30');
+  const dailyQueries=f.statements.length;
+  assert.equal(daily.originReadMetrics.statements,dailyQueries);
+  assert.equal(daily.originReadMetrics.rowsReadReported,null);
+  assert.equal(daily.originReadMetrics.rowsWrittenReported,null);
+  assert.equal(daily.readPlan,'LEGACY_REGISTRY');
+  assert.equal(daily.rows.filter(r=>ids.includes(r.id)).length,1653);
+  for(const row of daily.rows.filter(r=>ids.includes(r.id))){
+   const i=ids.indexOf(row.id);
+   assert.equal(row.completionObservedLive,old.has(row.id));
+   assert.equal(row.queueCancelledBy||'',i%17===0?'QA':'');
+  }
+  assert.equal(dailyQueries,10); // index probe + main + four proof + four cancellation
+  f.statements.length=0;
+  const report=await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-24','2026-12-30');
+  assert.equal(report.readPlan,'LEGACY_LATEST_POINTER');
+  assert.deepEqual(Array.from(report.rows.filter(r=>ids.includes(r.id)),r=>r.id).sort(),[...old].sort());
+  const reportQueries=f.statements.length;
+  assert.equal(reportQueries,7); // pointer ready + index probe + main + four proof
+  assert.equal(report.originReadMetrics.statements,reportQueries);
+  f.db.exec(fs.readFileSync(path.join(dir,'wtr010-ms008/ms023b-index-review.sql'),'utf8'));
+  const indexedDaily=await c.msDailyArchive(f.env,f.actor,'NE1','2026-12-24','2026-12-30');
+  const indexedReport=await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-24','2026-12-30');
+  assert.deepEqual(JSON.stringify(indexedDaily.rows),JSON.stringify(daily.rows));
+  assert.deepEqual(JSON.stringify(indexedReport.rows),JSON.stringify(report.rows));
+  assert.equal(indexedDaily.readPlan,'INDEXED_DAY_CANDIDATES');assert.equal(indexedReport.readPlan,'INDEXED_FINISH_DAY');
+  // Isolated query round trips for the exact large workload, not billed rows.
+  const legacyDaily=2+2*Math.ceil(daily.total/80),legacyReport=3+Math.ceil((1653+3)/80);
+  console.log('MS026_COLD_QUERY_BUNDLES',JSON.stringify({selectedFixtureRoutes:1653,dailyRows:daily.total,completionRows:report.total,proofBefore:oldQueries,proofAfter:4,dailyBefore:legacyDaily,dailyAfter:dailyQueries,completionBefore:legacyReport,completionAfter:reportQueries}));
+ }finally{f.db.close()}
+});
+test('MS026 meter reads only once per statement, no global counters, null if metadata missing',async()=>{
+ const f=fixture();try{
+  const real=f.env.DB;
+  let call=0;
+  const wrap=stmt=>({bind:(...args)=>wrap(stmt.bind(...args)),
+   all:async()=>{call++;const r=await stmt.all();return {...r,meta:call===2?{rows_read:7,rows_written:0}:{rows_read:3,rows_written:0}}},
+   first:()=>{throw Error('must measure same select through all')}});
+  const env={DB:{prepare:sql=>wrap(real.prepare(sql))}};
+  const r=await c.msCompletionReport(env,f.actor,'NE1','2026-12-30','2026-12-30');
+  assert.equal(call,4);assert.equal(r.originReadMetrics.statements,4);
+  assert.equal(r.originReadMetrics.rowsReadReported,16);assert.equal(r.originReadMetrics.rowsWrittenReported,0);
+  assert.equal(r.originReadMetrics.readMetaCount,4);assert.equal(r.originReadMetrics.source,'ADAPTER_RESULT_META_NOT_BILLING');
+  assert.equal((await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30')).originReadMetrics.rowsReadReported,null);
+  // Failure is hard; no retry or success/cached partial output.
+  let attempts=0;
+  const failing={DB:{prepare:sql=>({bind(){return this},async all(){attempts++;if(attempts===2)throw Error('provider blocked');return {results:[{ready:1}]};}})}};
+  await assert.rejects(c.msCompletionReport(failing,f.actor,'NE1','2026-12-30','2026-12-30'),/provider blocked/);
+  assert.equal(attempts,2);
+ }finally{f.db.close()}
+});
 test('MS025 real SQLite shared seven-day reads: 20 authorized viewers, one query bundle, no writes; HUB and cutoff isolation',async()=>{
  const f=fixture();try{
   f.env.DB_BACKEND='turso';f.env.TURSO_DATABASE_URL='https://fixture-ms025-one.invalid';

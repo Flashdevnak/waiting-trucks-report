@@ -1127,8 +1127,8 @@ test('MS026 1653 selected routes: JSON batches preserve old completion truth and
   assert.deepEqual([...next].sort(),[...old].sort());
   assert.equal(f.statements.length,4);
   for(const q of f.statements){
-   assert.equal(q.args.length,4);assert.ok(JSON.parse(q.args[3]).length<=500);
-   assert.match(q.plan.join(' '),/SEARCH ms_route_history USING INDEX idx_ms_route_history_hub_route_snapshot \(hub=\? AND route_id=\?\)/);
+   assert.equal(q.args.length,3);assert.ok(JSON.parse(q.args[1]).length<=500);assert.equal(q.args[2],cutoff);assert.doesNotMatch(q.sql,/legacy_bursts/);
+   assert.match(q.plan.join(' '),/SEARCH ms_route_history USING INDEX idx_ms_route_history_hub_route_snapshot \(hub=\? AND route_id=\? AND snapshot_at<\?\)/);
   }
   // Execute both cold report types, before and after review-only index activation in SQLite.
   // Existing source reads latest pointer/history and the completion proof; old route/cancellation truth is independently checked.
@@ -1136,6 +1136,10 @@ test('MS026 1653 selected routes: JSON batches preserve old completion truth and
   const daily=await c.msDailyArchive(f.env,f.actor,'NE1','2026-12-24','2026-12-30');
   const dailyQueries=f.statements.length;
   assert.equal(daily.originReadMetrics.statements,dailyQueries);
+  const families=daily.originReadMetrics.queryFamilies;
+  assert.equal(families.READINESS_INDEX.statements,1);assert.equal(families.HISTORY_LOOKUP.statements,1);
+  assert.equal(families.COMPLETION_PROOF.statements,4);assert.equal(families.CANCELLATIONS.statements,4);
+  assert.equal(Object.values(families).reduce((n,g)=>n+g.statements,0),dailyQueries);
   assert.equal(daily.originReadMetrics.rowsReadReported,null);
   assert.equal(daily.originReadMetrics.rowsWrittenReported,null);
   assert.equal(daily.readPlan,'LEGACY_REGISTRY');
@@ -1164,6 +1168,34 @@ test('MS026 1653 selected routes: JSON batches preserve old completion truth and
   console.log('MS026_COLD_QUERY_BUNDLES',JSON.stringify({selectedFixtureRoutes:1653,dailyRows:daily.total,completionRows:report.total,proofBefore:oldQueries,proofAfter:4,dailyBefore:legacyDaily,dailyAfter:dailyQueries,completionBefore:legacyReport,completionAfter:reportQueries}));
  }finally{f.db.close()}
 });
+test('MS028 report-only range scan retains exact completion semantics including cutoff and legacy boundary',async()=>{
+ const f=fixture();try{
+  const cut='2026-12-30T00:00:00.000Z',prior='2026-12-29T23:00:00.000Z',future='2026-12-30T00:00:00.001Z';
+  const add=(id,at,state,done,extra={},event='UPDATED',by='MS_AUTO')=>f.add({id,unloadingState:state,unloadingCompletedAt:done,...extra},at,event,by);
+  for(const id of ['tie','future','range','first','boundary','beforeBoundary','malformed','samehub'])add(id,prior,1,'');
+  add('tie',prior,2,prior);add('future',future,2,future);
+  add('range',cut,2,cut,{},'UPDATED','MS_RANGE');
+  add('first',cut,2,cut,{},'FIRST_SEEN');
+  add('boundary',cut,2,'2026-09-08T12:39:00.000Z',{completionSource:'SCHEDULE'});
+  add('beforeBoundary',cut,2,'2026-09-08T12:38:59.999Z',{completionSource:'SCHEDULE'});
+  add('samehub',cut,2,cut,{hub:'EA2',completionSource:'SCHEDULE'});
+  f.db.prepare("INSERT INTO ms_route_history VALUES(?,?,?,?,?,?,?)").run('malformed-row','malformed','NE1','UPDATED',cut,'{invalid','QA');
+  const ids=['tie','future','range','first','boundary','beforeBoundary','malformed','samehub','sched','unverified'];
+  for(const cutoff of [cut,'','bad-date']){
+   const old=await c.verifiedCompletionRouteIds(f.env,'NE1',cutoff,ids);
+   f.statements.length=0;
+   const next=await c.verifiedCompletionRouteIds(f.env,'NE1',cutoff,ids,true);
+   assert.deepEqual([...next].sort(),[...old].sort());
+   assert.deepEqual([...next].sort(),(cutoff===cut?['boundary','sched','tie']:['boundary','future','sched','tie']));
+   const q=f.statements[0];assert.equal(f.statements.length,1);
+   assert.equal(q.args.length,cutoff===cut?3:2);
+   assert.doesNotMatch(q.sql,/legacy_bursts/);
+   assert.equal(q.sql.includes('AND snapshot_at<=?'),cutoff===cut);
+  }
+  const before=f.statements.length;assert.equal((await c.verifiedCompletionRouteIds(f.env,'NE1',cut,[],true)).size,0);assert.equal(f.statements.length,before);
+  await c.verifiedCompletionRouteIds(f.env,'NE1',cut,null,true);assert.match(f.statements.at(-1).sql,/legacy_bursts/);
+ }finally{f.db.close()}
+});
 test('MS026 meter reads only once per statement, no global counters, null if metadata missing',async()=>{
  const f=fixture();try{
   const real=f.env.DB;
@@ -1176,6 +1208,10 @@ test('MS026 meter reads only once per statement, no global counters, null if met
   assert.equal(call,3);assert.equal(r.originReadMetrics.statements,3);
   assert.equal(r.originReadMetrics.rowsReadReported,13);assert.equal(r.originReadMetrics.rowsWrittenReported,0);
   assert.equal(r.originReadMetrics.readMetaCount,3);assert.equal(r.originReadMetrics.source,'ADAPTER_RESULT_META_NOT_BILLING');
+  const groups=r.originReadMetrics.queryFamilies;
+  assert.equal(Object.values(groups).reduce((n,g)=>n+g.rowsReadReported,0),13);
+  assert.equal(Object.values(groups).reduce((n,g)=>n+g.statements,0),3);
+  assert.ok(Object.values(groups).every(g=>g.rowsWrittenReported===0&&g.elapsedMs>=0));
   assert.equal((await c.msCompletionReport(f.env,f.actor,'NE1','2026-12-30','2026-12-30')).originReadMetrics.rowsReadReported,null);
   // Failure is hard; no retry or success/cached partial output.
   let attempts=0;
@@ -1200,6 +1236,8 @@ test('MS027 sealed adapter cannot distinguish missing and zero: report meter rem
  assert.equal(r.ambiguousReadZeros,2);assert.equal(r.ambiguousWriteZeros,3);
  assert.equal(r.readMetaCount,1);assert.equal(r.writeMetaCount,0);
  assert.equal(r.rowsReadKnownSubset,9);assert.equal(r.rowsWrittenKnownSubset,null);
+ assert.equal(r.queryFamilies.OTHER.rowsReadReported,null);assert.equal(r.queryFamilies.OTHER.rowsReadKnownSubset,9);
+ assert.equal(r.queryFamilies.OTHER.ambiguousWriteZeros,3);
  const positive=c.ms026ReportReadMeter({DB_BACKEND:'turso',DB:db});
  await positive.env.DB.prepare('SELECT 1 AS v').all();
  assert.equal(positive.summary().rowsReadReported,9);assert.equal(positive.summary().rowsWrittenReported,null);
@@ -1236,8 +1274,12 @@ test('MS025 real SQLite shared seven-day reads: 20 authorized viewers, one query
   assert.equal(viewers.filter(x=>x.cacheStatus==='MISS').length,1);
   assert.equal(viewers.filter(x=>x.cacheStatus==='JOIN').length,19);
   const sharedQueries=f.statements.length;assert.equal(sharedQueries,directQueries);
+  assert.equal(viewers.filter(x=>x.reportRequestRead.originRole==='OWNER').length,1);
+  assert.equal(viewers.filter(x=>x.reportRequestRead.originRole==='SHARED').length,19);
+  assert.equal(viewers.reduce((n,x)=>n+x.reportRequestRead.originStatementsStarted,0),sharedQueries);
+  assert.ok(viewers.every(x=>x.originReadMetrics.statements===sharedQueries));
   for(const value of viewers){assert.deepEqual(JSON.stringify(value.rows),JSON.stringify(direct.rows));assert.equal(value.asOf,direct.asOf);assert.equal(value.historyWrites,0);assert.equal(value.upstreamMsCalls,0);}
-  viewers[0].rows.length=0;const hit=await get(f.actor);assert.equal(hit.cacheStatus,'HIT');assert.equal(hit.rows.length,direct.rows.length);assert.equal(f.statements.length,sharedQueries);
+  viewers[0].rows.length=0;const hit=await get(f.actor);assert.equal(hit.cacheStatus,'HIT');assert.equal(hit.rows.length,direct.rows.length);assert.equal(f.statements.length,sharedQueries);assert.equal(hit.reportRequestRead.originRole,'CACHE');assert.equal(hit.reportRequestRead.originStatementsStarted,0);assert.equal(hit.originReadMetrics.statements,sharedQueries);
   await assert.rejects(get({branches:['EA2']}),{code:'FORBIDDEN'});assert.equal(f.statements.length,sharedQueries);
   const cutoff=await c.ms025ReadHistory(f.env,f.actor,'NE1','daily',start,end,'2026-12-29T16:10:00.000Z');
   assert.equal(cutoff.cacheStatus,'MISS');assert.notEqual(cutoff.asOf,direct.asOf);

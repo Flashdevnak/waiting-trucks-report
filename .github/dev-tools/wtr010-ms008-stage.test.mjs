@@ -1355,11 +1355,11 @@ test('MS023B v7 accepted daily cache never bootstraps history; invalid/midnight 
 const assets=path.join(expected,'.dev-assets');
 const report=fs.readFileSync(assets+'/ms-report.js','utf8'), main=fs.readFileSync(assets+'/ms.js','utf8');
 const data=[{id:'a',proofId:'000123',hub:'NE1',attendanceType:'ปลายทาง',unloadingState:2,completionObservedLive:true,unloadingCompletedAt:'2026-12-29T17:20:00.000Z',supplier:'A',routeAttribute:'ปกติ',vehicleType:'6W',driverPhone:'00123'},{id:'b',proofId:'000123',hub:'NE1',attendanceType:'จุดดรอป',actualDepartureAt:'2026-12-30T16:59:59.999Z',supplier:'B',routeAttribute:'ปกติ',vehicleType:'4WJ'},{id:'c',proofId:'C',hub:'NE1',attendanceType:'ต้นทาง',actualDepartureAt:'2026-12-30T17:00:00.000Z'}];
-function reportVM(){
- const elems=Object.fromEntries(['report-from','report-to','report-hub','report-load','report-export','report-results','report-note'].map(id=>[id,{value:'',disabled:false,innerHTML:'',textContent:'',classList:{toggle(){}}}]));
+function reportVM({debug=false}={}){
+ const elems=Object.fromEntries(['report-from','report-to','report-hub','report-load','report-export','report-results','report-note','report-runtime-status'].map(id=>[id,{value:'',disabled:false,innerHTML:'',textContent:'',dataset:{},classList:{toggle(){}}}]));
  elems['report-from'].value='2026-12-30T00:00';elems['report-to'].value='2026-12-30T23:59';elems['report-hub'].value='NE1';
  const picks={};let token='QA',now=Date.parse('2026-12-30T18:00:00+07:00'),calls=[],defer=null;
- const ctx=vm.createContext({location:{hostname:'offline.invalid',origin:'https://offline.invalid'},window:{addEventListener(){}},document:{getElementById:id=>elems[id],addEventListener(){},querySelectorAll:s=>{const m=s.match(/data-filter-key="([^"]*)"/);return (picks[m?.[1]]||[]).filter(x=>!s.includes(':checked')||x.checked)}},localStorage:{getItem:()=>JSON.stringify({token})},Date:class extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}},URL,TextEncoder,Uint8Array,Uint32Array,DataView,Blob,console,setTimeout(){},fetch:()=>{throw Error('NETWORK_FORBIDDEN')},mockApi:async(action,p)=>{calls.push(action);return defer?defer(p):{branch:p.branch,start:p.start,end:p.end,total:data.length,complete:true,rows:data}},mockBuild:(rows)=>{for(const [key,,get,defaults] of vm.runInContext('defs',ctx))picks[key]=(defaults||[...new Set(rows.map(get))]).map(value=>({value,checked:true}))},save:(b,n)=>{ctx.written={bytes:b,name:n}}});
+ const ctx=vm.createContext({location:{hostname:debug?'waiting-trucks-report-api-dev.26nak-testdev.workers.dev':'offline.invalid',hash:debug?'#wtr-read-evidence':'',origin:'https://offline.invalid'},window:{addEventListener(){}},document:{getElementById:id=>elems[id],addEventListener(){},querySelectorAll:s=>{const m=s.match(/data-filter-key="([^"]*)"/);return (picks[m?.[1]]||[]).filter(x=>!s.includes(':checked')||x.checked)}},localStorage:{getItem:()=>JSON.stringify({token})},Date:class extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}},URL,TextEncoder,Uint8Array,Uint32Array,DataView,Blob,console,setTimeout(){},fetch:()=>{throw Error('NETWORK_FORBIDDEN')},mockApi:async(action,p)=>{calls.push(action);return defer?defer(p):{branch:p.branch,start:p.start,end:p.end,total:data.length,complete:true,rows:data}},mockBuild:(rows)=>{for(const [key,,get,defaults] of vm.runInContext('defs',ctx))picks[key]=(defaults||[...new Set(rows.map(get))]).map(value=>({value,checked:true}))},save:(b,n)=>{ctx.written={bytes:b,name:n}}});
  vm.runInContext(report+'\napi=mockApi;buildFilters=mockBuild;ms023ReportDownload=save;',ctx);
  return {ctx,elems,picks,calls,token:v=>token=v,advance:ms=>now+=ms,defer:f=>defer=f,run:code=>vm.runInContext(code,ctx)};
 }
@@ -1368,6 +1368,31 @@ test('MS023 actual report load/filter/second click calls one read-only endpoint;
  f.picks.supplier.find(x=>x.value==='B').checked=false;f.run('render();exportExcel()');assert.equal(f.run('reportFilteredRows().length'),1);assert.equal(f.calls.length,1);assert.equal(Buffer.from(f.ctx.written.bytes).readUInt32LE(0),0x04034b50);assert.match(Buffer.from(f.ctx.written.bytes).toString('utf8'),/000123/);
  if(process.env.MS023_WRITE_FIXTURE)fs.writeFileSync(process.env.MS023_WRITE_FIXTURE,Buffer.from(f.ctx.written.bytes));
  f.advance(16000);await f.run('load()');assert.equal(f.calls.length,2);f.token('CHANGED');assert.equal(f.run('reportFilteredRows().length'),0);
+});
+test('MS030 opt-in whitelisted origin evidence distinguishes browser cache, owner and absent metrics without extra requests',async()=>{
+ const source={source:'ADAPTER_RESULT_META_NOT_BILLING',statements:6,elapsedMs:1250,rowsReadReported:null,rowsWrittenReported:null,readMetaCount:0,ambiguousReadZeros:6,queryFamilies:{COMPLETION_PROOF:{source:'ADAPTER_RESULT_META_NOT_BILLING',statements:4,elapsedMs:900,rowsReadReported:null,rowsWrittenReported:null,rowsReadKnownSubset:9,ambiguousWriteZeros:4,secret:'never emitted'},NEVER_EMIT:{source:'ADAPTER_RESULT_META_NOT_BILLING',statements:1}},secret:'never emitted'};
+ const reply=p=>({branch:p.branch,start:p.start,end:p.end,rows:data,total:data.length,complete:true,cacheStatus:'MISS',originReadMetrics:source,reportRequestRead:{originRole:'OWNER',originStatementsStarted:6,secret:'never emitted'}});
+ const f=reportVM({debug:true}),read=()=>JSON.parse(f.elems['report-runtime-status'].dataset.wtrReadEvidence);
+ f.defer(reply);await f.run('load()');let e=read();
+ assert.equal(e.browserRole,'NETWORK');assert.equal(e.browserRequestsStarted,1);assert.equal(e.workerOriginRole,'OWNER');assert.equal(e.workerOriginStatementsStarted,6);
+ assert.equal(e.sourceMetrics.rowsReadReported,null);assert.equal(e.sourceMetrics.rowsWrittenReported,null);
+ assert.equal(e.sourceMetrics.queryFamilies.COMPLETION_PROOF.statements,4);assert.equal(e.sourceMetrics.queryFamilies.COMPLETION_PROOF.rowsReadKnownSubset,9);
+ assert.equal(e.sourceMetrics.queryFamilies.NEVER_EMIT,undefined);assert.doesNotMatch(JSON.stringify(e),/secret|never emitted|driverPhone|proofId|QA/);
+ assert.equal(e.sourceRows,3);assert.equal(e.scopeRowsBeforeFilters,2);
+ await f.run('load()');e=read();assert.equal(e.browserRole,'CACHE');assert.equal(e.browserRequestsStarted,0);assert.equal(e.workerOriginStatementsStarted,0);assert.equal(e.workerOriginRole,null);assert.equal(e.workerCacheStatus,null);assert.equal(e.sourceMetrics.statements,6);assert.equal(f.calls.length,1);
+ f.run('clearReportCache()');assert.equal(f.elems['report-runtime-status'].dataset.wtrReadEvidence,undefined);
+ f.defer(p=>({...reply(p),cacheStatus:'HIT',reportRequestRead:{originRole:'CACHE',originStatementsStarted:0}}));await f.run('load()');e=read();assert.equal(e.browserRole,'NETWORK');assert.equal(e.workerOriginRole,'CACHE');assert.equal(e.workerOriginStatementsStarted,0);assert.equal(e.sourceMetrics.statements,6);
+ f.run('clearReportCache()');f.defer(p=>({...reply(p),originReadMetrics:undefined,reportRequestRead:undefined}));await f.run('load()');e=read();assert.equal(e.sourceMetrics,null);assert.equal(e.workerOriginStatementsStarted,null);
+ f.run('location.hash="";');await f.run('load()');assert.equal(f.elems['report-runtime-status'].dataset.wtrReadEvidence,undefined);
+ const normal=reportVM();normal.defer(reply);normal.run('location.hash="#wtr-read-evidence"');await normal.run('load()');assert.equal(normal.elems['report-runtime-status'].dataset.wtrReadEvidence,undefined);
+});
+test('MS030 joined and stale report diagnostics retain current selection; failure never publishes evidence',async()=>{
+ const f=reportVM({debug:true});let resolve;f.defer(p=>new Promise(r=>resolve=()=>r({branch:p.branch,start:p.start,end:p.end,rows:data,total:data.length,complete:true,reportRequestRead:{originRole:'OWNER',originStatementsStarted:3}})));
+ const a=f.run('load()'),b=f.run('load()');assert.equal(f.calls.length,1);resolve();await Promise.all([a,b]);let e=JSON.parse(f.elems['report-runtime-status'].dataset.wtrReadEvidence);
+ assert.equal(e.browserRole,'SHARED');assert.equal(e.browserRequestsStarted,0);assert.equal(e.workerOriginStatementsStarted,0);
+ f.run('clearReportCache()');const pending=f.run('load()');f.token('new');f.run('clearReportCache();reportOwner++');resolve();await pending;assert.equal(f.elems['report-runtime-status'].dataset.wtrReadEvidence,undefined);
+ f.defer(p=>({branch:p.branch,start:p.start,end:p.end,complete:false,rows:[],total:0}));await f.run('load()');assert.equal(f.elems['report-runtime-status'].dataset.wtrReadEvidence,undefined);
+ assert.equal(f.elems['report-export'].disabled,true);
 });
 test('MS023 simultaneous report click shared, old response cannot publish after HUB/identity change',async()=>{
  const f=reportVM();let resolve;f.defer(()=>new Promise(r=>resolve=r));const a=f.run('load()'),b=f.run('load()');assert.equal(f.calls.length,1);f.elems['report-hub'].value='EA2';resolve({branch:'NE1',start:'2026-12-30',end:'2026-12-30',total:data.length,complete:true,rows:data});await Promise.all([a,b]);assert.equal(f.run('reportFilteredRows().length'),0);assert.equal(f.elems['report-export'].disabled,true);

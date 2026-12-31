@@ -1,29 +1,44 @@
 name: Turso Live State Readonly
-
-# DEV-only observation. One Turso SELECT, no MS upstream call and no write.
+# MS027 targeted metering only; no application SQL, credentials minted, writes, or upstream calls.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - .github/dev-tools/hub-runtime-readonly.mjs
-      - .github/workflows/turso-live-state-readonly.yml
-
 permissions:
   contents: read
-
 jobs:
-  inspect:
+  usage:
+    if: github.ref == 'refs/heads/evidence/wtr-ms027-turso-usage-readonly'
     runs-on: ubuntu-latest
+    timeout-minutes: 2
     env:
       TURSO_PLATFORM_API_TOKEN: ${{ secrets.TURSO_PLATFORM_API_TOKEN }}
-      TURSO_ORG: flashdevnak
-      TURSO_DATABASE: waiting-trucks-dev-turso-20260902192750
-      WORKER_ORIGIN: https://waiting-trucks-report-api-dev.26nak-testdev.workers.dev
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Inspect every configured HUB through one contract
-        run: node .github/dev-tools/hub-runtime-readonly.mjs
+      - name: Read DEV database and organization provider usage once
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const origin = "https://api.turso.tech";
+          const orgPath = "/v1/organizations/flashdevnak/usage";
+          const devPath = "/v1/organizations/flashdevnak/databases/waiting-trucks-dev-turso-20260902192750/usage";
+          const token = process.env.TURSO_PLATFORM_API_TOKEN;
+          if (!token) throw Error("EXISTING_TURSO_PLATFORM_CREDENTIAL_UNAVAILABLE");
+          const count = (obj, key) => {
+            if (!obj || !Object.hasOwn(obj,key)) return null;
+            const v=obj[key];
+            if (typeof v === "number" && Number.isSafeInteger(v) && v>=0) return v;
+            if (typeof v === "string" && /^\d+$/.test(v) && Number.isSafeInteger(Number(v))) return Number(v);
+            return null;
+          };
+          async function get(path) {
+            const response = await fetch(origin+path,{method:"GET",redirect:"error",headers:{Authorization:"Bearer "+token,Accept:"application/json"},signal:AbortSignal.timeout(15000)});
+            if(!response.ok) return {http:response.status,body:null};
+            return {http:response.status,body:await response.json()};
+          }
+          const start=new Date().toISOString();
+          const [dev,org]=await Promise.all([get(devPath),get(orgPath)]);
+          const d=dev.body?.database?.total;
+          const o=org.body?.organization?.usage;
+          const output={startedAt:start,finishedAt:new Date().toISOString(),dev:{http:dev.http,rowsRead:count(d,"rows_read"),rowsWritten:count(d,"rows_written")},organization:{http:org.http,rowsRead:count(o,"rows_read"),rowsWritten:count(o,"rows_written")},providerGetCount:2,applicationSql:0,dbWrites:0,upstreamCalls:0,tokenMint:0,productionTouched:false};
+          console.log("MS027_PROVIDER_USAGE_READONLY="+JSON.stringify(output));
+          if(output.dev.rowsRead===null||output.dev.rowsWritten===null||output.organization.rowsRead===null||output.organization.rowsWritten===null) throw Error("PROVIDER_USAGE_METADATA_INCOMPLETE_NO_ZERO_INFERENCE");
+          console.log("MS027_PROVIDER_USAGE_READONLY=PASS");
+          NODE

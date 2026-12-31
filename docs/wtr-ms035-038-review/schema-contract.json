@@ -1,0 +1,72 @@
+{
+  "classes": {
+    "BUSINESS_SEED": [
+      "active_trucks",
+      "truck_history",
+      "ms_routes",
+      "ms_route_history",
+      "ms_route_cancellations",
+      "ms_proof_snapshots",
+      "ms_proof_events",
+      "ms_proof_print_log",
+      "ms_proof_seen_v2",
+      "ms_proof_details_v2",
+      "ms_proof_acknowledgements_v2",
+      "ms_proof_route_meta_v15"
+    ],
+    "CONTROL_RETAIN_SOURCE_NEVER_COPY": [
+      "users",
+      "hub_settings",
+      "audit_log",
+      "ms_connections",
+      "ms_preentry_connections",
+      "ms_bus_connections",
+      "ms_hbi_connections",
+      "ms_pairings",
+      "ms_connector_tokens"
+    ],
+    "DERIVED_REBUILD_NOT_READY": [
+      "ms_route_latest",
+      "ms_route_latest_meta"
+    ],
+    "EPHEMERAL_REBUILD_NOT_COPY": [
+      "ms_live_cache",
+      "ms_sync_claims",
+      "ms_proof_meta_lease_v15"
+    ],
+    "REGISTRY_SELECTED_AND_LIFETIME_FALLBACK": [
+      "ms_route_registry"
+    ],
+    "SQLITE_INTERNAL_NEVER_COPY": [
+      "sqlite_sequence"
+    ]
+  },
+  "dev_commit": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "evidence_parent": "3792f6b75f0acaac2d755655aef99a3487379472",
+  "format": "WTR_MS035_SCHEMA_CONTRACT_V1",
+  "source_files_sha256": {
+    "docs/MS_OPERATIONAL_CONTRACT_V1.md": "63ceab51b3e4caf84eaf3f7e2d6a851cfe29bcf6ff1d3e909468191847805398",
+    "worker/migrations/0000_colossal_roland_deschain.sql": "03074e703c4b46d4d62e8a658f78f09d9a818d6cefc463298084920e2853628c",
+    "worker/migrations/0001_colorful_tattoo.sql": "afe2009dd9cb6e20efcf6c7d1878be64b7c7c356d4581b5c04a48954f169e984",
+    "worker/migrations/0002_safe_gambit.sql": "f8a975b71d6e317d13d7011a195f9e26943eedcd81f2d43739b27371005c70de",
+    "worker/migrations/0003_fluffy_forgotten_one.sql": "e7fa36e590edb101794834773275708648a72e7d975ce3fb28c0ea459d8243f2",
+    "worker/migrations/0004_ms_pairing.sql": "15ba18f644a41e34043b71eb452a699e258b35520334820ffe6ce3c6aedb35d4",
+    "worker/migrations/0005_preentry_parcels.sql": "d431a970c88b880f1447cb116c4dffcd448e309629c80f7493e9a62ee350966c",
+    "worker/migrations/0006_d1_read_cache.sql": "0f1ed47a2373e213e6f6d6ad60f24cb7c3e78ff0b9c0369a2451488664e023d8",
+    "worker/migrations/0007_ms_history_read_index.sql": "9f57702751c1a722ecc21f27e9cb0c7acadd9e002e8fe3a482bf3bebff5b0ad7",
+    "worker/migrations/0008_ms_sync_claims.sql": "8011cfce34c9be8eba919e1186b36b42b8fb345068689aee5628fcec21055c38",
+    "worker/migrations/0009_ms_route_cancellations.sql": "120647694ecfe8deed81c38d40ca362ecd47161b1485dda08edbe39f37394861",
+    "worker/migrations/0010_ms_daily_history_read_index.sql": "734b8931e22a46a9f286f302d748b18afe8d8ae61f77a78494c89dba1df3a53f",
+    "worker/migrations/0011_hbi_truck_photos.sql": "3a60ce35c7a75ee941afd447435607a77ed3a620b77edaae5470c930c70a65cb",
+    "worker/migrations/0012_ms_route_latest_pointer.sql": "24099c5944192bf8235e8964550f3b83e60c586a52bd4477cfc86409e2dda715",
+    "worker/src/index.js": "1828c6b43f4c5ff5d087f036683d7ff60124b1b7b69b97aaf531e723b5d6e580",
+    "worker/src/ms-history-pointer-v1.js": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
+    "worker/src/ms-operational-truth-v1.js": "f618e894916b052fe132203ccf9e463d7a7a13c04c87988875bb5d5777bd4a72",
+    "worker/src/proof-control.js": "27663db427df9ba1c80340c39f873c2899ce521f563560117572b57c5f9a0548",
+    "worker/src/proof-live-v2.js": "247150f684ea64c2624e9446aa0426c6662f31c098afb82f01d907aaa0419af8",
+    "worker/src/proof-route-meta-v15.js": "4729bf76abde9213fcb8c5c79407923973a62f25a53019e4a2bf79566eb6008b",
+    "worker/src/proof-route-meta-v16.js": "3bb7120cf5b2d9d60419d4b22cd364c95f665c71c1e2e4e6b71d96e206b2c152",
+    "worker/src/turso-d1.js": "924048c12c9bab28c89f026cae60da83189e82693d86f25b6ee4c28a68d498ef",
+    "worker/src/turso-index.js": "3847b6a26565b3506376a8d1c0a519c7473e36686375b772668435b37136e2db"
+  }
+}

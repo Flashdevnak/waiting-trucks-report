@@ -1,0 +1,436 @@
+{
+  "activation_authorized": false,
+  "actual_account_quota": "NOT_VERIFIED",
+  "actual_rows_read_write_speed": "NOT_RUN",
+  "actual_seven_day_source_coverage": "NOT_RUN",
+  "archive_fixture": {
+    "byte_identical_backup_restore_verified": true,
+    "gzip_bytes": 2486,
+    "idempotent_restore_verified": true,
+    "lossless_restore_verified": true,
+    "raw_json_bytes": 16647,
+    "retained_rows": 37
+  },
+  "current_turso_snapshot": "BLOCKED_NOT_RUN",
+  "day_one_matrix": [
+    {
+      "date": "2026-12-24",
+      "exact_scope_matches": false,
+      "route_without_certificate": "TURSO_RETAINED",
+      "seed_fixture_rows": 0,
+      "source_fixture_rows": 1
+    },
+    {
+      "date": "2026-12-25",
+      "exact_scope_matches": false,
+      "route_without_certificate": "TURSO_RETAINED",
+      "seed_fixture_rows": 0,
+      "source_fixture_rows": 1
+    },
+    {
+      "date": "2026-12-26",
+      "exact_scope_matches": true,
+      "route_without_certificate": "TURSO_RETAINED",
+      "seed_fixture_rows": 0,
+      "source_fixture_rows": 0
+    },
+    {
+      "date": "2026-12-27",
+      "exact_scope_matches": false,
+      "route_without_certificate": "TURSO_RETAINED",
+      "seed_fixture_rows": 0,
+      "source_fixture_rows": 1
+    },
+    {
+      "date": "2026-12-28",
+      "exact_scope_matches": false,
+      "route_without_certificate": "TURSO_RETAINED",
+      "seed_fixture_rows": 0,
+      "source_fixture_rows": 1
+    },
+    {
+      "date": "2026-12-29",
+      "exact_scope_matches": false,
+      "route_without_certificate": "TURSO_RETAINED",
+      "seed_fixture_rows": 0,
+      "source_fixture_rows": 1
+    },
+    {
+      "date": "2026-12-30",
+      "exact_scope_matches": true,
+      "route_without_certificate": "TURSO_RETAINED",
+      "seed_fixture_rows": 2,
+      "source_fixture_rows": 2
+    }
+  ],
+  "dev_head": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "exact_local_composer": {
+    "entrypoint_sha256": "3847b6a26565b3506376a8d1c0a519c7473e36686375b772668435b37136e2db",
+    "literal_runtime_alter_table_matches": 0,
+    "literal_runtime_create_table_names": [
+      "ms_proof_acknowledgements_v2",
+      "ms_proof_details_v2",
+      "ms_proof_events",
+      "ms_proof_meta_lease_v15",
+      "ms_proof_print_log",
+      "ms_proof_route_meta_v15",
+      "ms_proof_seen_v2",
+      "ms_proof_snapshots"
+    ],
+    "report_and_proof_modules_byte_identical": [
+      "ms-history-pointer-v1.js",
+      "ms-operational-truth-v1.js",
+      "proof-control.js",
+      "proof-live-v2.js",
+      "proof-route-meta-v16.js"
+    ],
+    "runtime_file_count": 27,
+    "runtime_tree_sha256": "856050787802465955c4ce55c557414c4746391ba39d1daa82c9c7008c6d8a9b",
+    "scope": "LOCAL_COMPOSER_NOT_NEW_DEPLOYMENT",
+    "staged_index_sha256": "3aba6bdb995e67a9789ab4745ad16dd8d688e50d9d2477fbc39850760028a7b0"
+  },
+  "live_ddl": 0,
+  "live_migration": false,
+  "local_fixture_tests": {
+    "failed": 0,
+    "groups": {
+      "TestMS035": 36,
+      "TestMS036": 19,
+      "TestMS037": 33
+    },
+    "ms038_covered_inside_ms036_cap_case": true,
+    "passed": 88,
+    "test_names": {
+      "TestMS035": [
+        "test_bad_history_payload_rejected",
+        "test_bangkok_midnight_boundary",
+        "test_cancellation_dependency",
+        "test_cross_day_route_full_history",
+        "test_exact_schema_pins",
+        "test_exact_seed_and_no_duplicate_writes",
+        "test_fixture_bound",
+        "test_indivisible_snapshot_incidental_not_root",
+        "test_invalid_calendar_day",
+        "test_invalid_proof_snapshot_rejected",
+        "test_lifetime_registry_not_false_global_total",
+        "test_mismatched_history_id_rejected",
+        "test_missing_proof_candidate_not_invented",
+        "test_missing_registry_rejected",
+        "test_no_control_or_lease_rows_copied",
+        "test_nonnormalized_observation_timestamp_rejected",
+        "test_older_proof_all_linked_tables",
+        "test_open_and_missing_enrichment_older_kept",
+        "test_partition_exact_content_and_rowid",
+        "test_pointer_tie_and_ready_false",
+        "test_raw_json_preserved_not_reformatted",
+        "test_rolling_seven_retains_extra_operational",
+        "test_rollover_no_premature_archive_open",
+        "test_rowid_conflict_fails_without_partial_copy",
+        "test_same_hub_ambiguous_retained_not_resolved",
+        "test_same_proof_other_hub_isolation",
+        "test_schedule_kit_metadata_not_root",
+        "test_schema_drift",
+        "test_seed_bangkok_year_boundary",
+        "test_seed_leap_day",
+        "test_seven_past_days_exclude_today_tomorrow",
+        "test_source_hash_unchanged_on_disk",
+        "test_tomorrow_not_far_future",
+        "test_truck_history_cross_day_dependency",
+        "test_unique_collision_fails_rollback",
+        "test_unzoned_timestamp"
+      ],
+      "TestMS036": [
+        "test_cancel_asof",
+        "test_canonical_origin_not_eta",
+        "test_certified_hot_available_when_source_unavailable",
+        "test_changed_asof_invalidates_cert",
+        "test_changed_watermark_invalidates_cert",
+        "test_corrupt_seed_falls_back",
+        "test_day_one_full_seven_day_matrix",
+        "test_empty_day_requires_scope_proof",
+        "test_exact_runtime_function_node",
+        "test_late_enrichment_does_not_rewrite_asof",
+        "test_query_dates_limit",
+        "test_real_sql_limit_guard_and_runtime_cap",
+        "test_report_caps_without_completeness_claim",
+        "test_report_no_mixed_union_no_duplicates",
+        "test_seed_day_certified_exact",
+        "test_seven_day_initial_gap_fallback_full_request",
+        "test_stale_cache_exact_key_only",
+        "test_unavailable_not_fake_empty",
+        "test_wrong_hub_invalidates_cert"
+      ],
+      "TestMS037": [
+        "test_append_event_conflict",
+        "test_append_ledger_gap_and_idempotency",
+        "test_append_only_mutation_rejected",
+        "test_append_orphan_registry_rolled_back",
+        "test_archive_corruption_rejected",
+        "test_archive_duplicate_rowid_rejected",
+        "test_archive_growth_bound",
+        "test_archive_pack_rejects_unauthorized_table",
+        "test_archive_schema_mismatch",
+        "test_archive_scope_no_external_claim",
+        "test_archive_unauthorized_table_rejected",
+        "test_archive_wrong_raw_hash",
+        "test_backup_restore_byte_identical_separate_file",
+        "test_backup_tamper_no_overwrite_and_sidecar",
+        "test_capacity_headroom_pass_not_authority",
+        "test_capacity_missing_actual_admission",
+        "test_capacity_missing_metric",
+        "test_capacity_over_budget",
+        "test_capacity_paid_rejected",
+        "test_delete_without_history_blocked",
+        "test_fixture_delete_has_durable_removed_history",
+        "test_fixture_transaction_scope_reject_control",
+        "test_lossless_archive_roundtrip",
+        "test_restore_conflict_rollback",
+        "test_transaction_bad_hash",
+        "test_transaction_batch_partial_failure_atomic",
+        "test_transaction_conflicting_replay",
+        "test_transaction_late_cas_and_idempotent",
+        "test_transaction_missing_sequence",
+        "test_transaction_primary_key_changed",
+        "test_transaction_rowid_changed",
+        "test_transaction_wrong_before",
+        "test_typed_codec"
+      ]
+    }
+  },
+  "milestones": [
+    "MS035",
+    "MS036",
+    "MS037",
+    "MS038"
+  ],
+  "node": "v24.24.0",
+  "offline_complete_report_fixture": {
+    "activation_authorized": false,
+    "bytes_blocked": true,
+    "capacity_blocked": true,
+    "full_rows": 5001,
+    "legacy_claimed_complete": true,
+    "legacy_rows": 5000,
+    "local_report_queries": 2,
+    "ordered_prefix_equal": true,
+    "page_sizes": [
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      1
+    ],
+    "pages": 21,
+    "provider_calls": 0,
+    "scope": "SYNTHETIC_LOCAL_ONLY",
+    "source_writes": 0
+  },
+  "prior_regressions": {
+    "exact_tree_node_tests_passed": 87,
+    "ms033_passed": 14,
+    "ms034_passed": 34,
+    "node_tests_failed": 0,
+    "total_cases_distinct_from_hosted": 223
+  },
+  "production": "RELEASE_HOLD",
+  "proof_cross_hub_ambiguity": "NOT_RESOLVED",
+  "provider_credentials_minted": 0,
+  "python": "3.12.16",
+  "review_parent": "3792f6b75f0acaac2d755655aef99a3487379472",
+  "rolling_fixture": {
+    "current_future_and_dependencies_additional": true,
+    "expiry_candidate_rows": 2,
+    "history_dates": [
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30"
+    ],
+    "next_day_selected_rows": 71,
+    "rolling_selected_rows": 73
+  },
+  "runtime_changed": false,
+  "runtime_limit_finding": {
+    "candidate_guard": "OVERFLOW_BLOCKED",
+    "exact_5000_guard": "PASS",
+    "fixture_source_rows": 5001,
+    "runtime_complete": true,
+    "runtime_rows": 5000
+  },
+  "runtime_query_fixture": {
+    "checked": 6,
+    "empty": 2,
+    "equal": 4,
+    "fallback": 2,
+    "provider_calls": 0,
+    "report_counts": [
+      {
+        "seed": 2,
+        "seed_complete": true,
+        "source": 7,
+        "source_complete": true
+      },
+      {
+        "seed": 3,
+        "seed_complete": true,
+        "source": 3,
+        "source_complete": true
+      },
+      {
+        "seed": 2,
+        "seed_complete": true,
+        "source": 2,
+        "source_complete": true
+      },
+      {
+        "seed": 0,
+        "seed_complete": true,
+        "source": 0,
+        "source_complete": true
+      },
+      {
+        "seed": 0,
+        "seed_complete": true,
+        "source": 1,
+        "source_complete": true
+      },
+      {
+        "seed": 0,
+        "seed_complete": true,
+        "source": 0,
+        "source_complete": true
+      }
+    ],
+    "scope": "SYNTHETIC_EXACT_RUNTIME_READ_FUNCTION",
+    "source_writes": 0,
+    "sqlite_read_queries": 24
+  },
+  "scope": "SYNTHETIC_OFFLINE_EXACT_REPOSITORY_SCHEMA_ONLY",
+  "seed_fixture": {
+    "cross_hub_candidate_keys": 1,
+    "first_seed": {
+      "inserted": 56,
+      "local_sqlite_change_count": 68
+    },
+    "identical_replay": {
+      "inserted": 0,
+      "local_sqlite_change_count": 0
+    },
+    "per_table": {
+      "active_trucks": {
+        "dependency_rows": 0,
+        "retained": 0,
+        "selected": 1
+      },
+      "ms_proof_acknowledgements_v2": {
+        "dependency_rows": 3,
+        "retained": 2,
+        "selected": 4
+      },
+      "ms_proof_details_v2": {
+        "dependency_rows": 3,
+        "retained": 3,
+        "selected": 4
+      },
+      "ms_proof_events": {
+        "dependency_rows": 3,
+        "retained": 2,
+        "selected": 4
+      },
+      "ms_proof_print_log": {
+        "dependency_rows": 3,
+        "retained": 2,
+        "selected": 4
+      },
+      "ms_proof_route_meta_v15": {
+        "dependency_rows": 3,
+        "retained": 2,
+        "selected": 4
+      },
+      "ms_proof_seen_v2": {
+        "dependency_rows": 3,
+        "retained": 2,
+        "selected": 4
+      },
+      "ms_proof_snapshots": {
+        "dependency_rows": 3,
+        "retained": 2,
+        "selected": 4
+      },
+      "ms_route_cancellations": {
+        "dependency_rows": 0,
+        "retained": 0,
+        "selected": 1
+      },
+      "ms_route_history": {
+        "dependency_rows": 2,
+        "retained": 10,
+        "selected": 11
+      },
+      "ms_route_registry": {
+        "dependency_rows": null,
+        "retained": 10,
+        "selected": 8
+      },
+      "ms_routes": {
+        "dependency_rows": 0,
+        "retained": 1,
+        "selected": 5
+      },
+      "truck_history": {
+        "dependency_rows": 1,
+        "retained": 1,
+        "selected": 2
+      }
+    },
+    "pointer_ready": 0,
+    "proof_ambiguous_candidate_keys": 1,
+    "proof_unresolved_keys": 0,
+    "retained": 37,
+    "seed_dates": [
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01"
+    ],
+    "selected": 56,
+    "selected_route_identities": 8,
+    "source_transfer_rows": 93,
+    "typed_rowid_payload_partition_parity": true
+  },
+  "source_contract": {
+    "app_tables": 27,
+    "category_sizes": {
+      "BUSINESS_SEED": 12,
+      "CONTROL_RETAIN_SOURCE_NEVER_COPY": 9,
+      "DERIVED_REBUILD_NOT_READY": 2,
+      "EPHEMERAL_REBUILD_NOT_COPY": 3,
+      "REGISTRY_SELECTED_AND_LIFETIME_FALLBACK": 1,
+      "SQLITE_INTERNAL_NEVER_COPY": 1
+    },
+    "contract_sha256": "6b46854ea5056fb89f1abc117d3e639f1f1c6f278482eb4df6c2532e381cb11a",
+    "pinned_paths": 23,
+    "transfer_tables": 13
+  },
+  "source_provider_data_calls": 0,
+  "source_provider_writes": 0,
+  "sqlite": "3.55.0"
+}

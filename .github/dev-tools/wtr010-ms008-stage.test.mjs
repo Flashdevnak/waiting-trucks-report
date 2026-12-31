@@ -1035,7 +1035,7 @@ const staged=path.join(root,'.dev-runtime/src');
 const src=fs.readFileSync(path.join(staged,'index.js'),'utf8');
 const {MS_CANONICAL_BUSINESS_DAY_SQL,canonicalMsBusinessDay}=await import(pathToFileURL(path.join(staged,'ms-operational-truth-v1.js')));
 const section=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
-const c=vm.createContext({MS_CANONICAL_BUSINESS_DAY_SQL,canonicalMsBusinessDay,Date,Set,Map,
+const c=vm.createContext({MS_CANONICAL_BUSINESS_DAY_SQL,canonicalMsBusinessDay,Date,Set,Map,setTimeout,clearTimeout,
  access:(hub,a)=>a.branches.includes(hub),fail:(message,code,status)=>{throw Object.assign(new Error(message),{code,status})}});
 vm.runInContext(section('function thaiDateBoundary(', '// MS_HAR_BROWSER_CONTEXT_V1')+section('function normalizeMsAttendance(', 'export function msDate(')+section('async function verifiedCompletionRouteIds(', 'async function ensureMsCompletionRepair(')+section('async function msDailyArchive(', 'async function msArchiveTotal('),c);
 function fixture(){
@@ -1102,6 +1102,68 @@ test('MS023B optional day and finish expression indexes preserve exact results, 
   console.log('MS023B_INDEX_PLAN',read.plan.join(' | '),finish.plan.join(' | '));
   if(process.env.MS023B_QUERY_EVIDENCE)fs.writeFileSync(process.env.MS023B_QUERY_EVIDENCE,JSON.stringify({dailyOld:baseStatements.find(x=>x.sql.includes('WITH latest')),dailyNew:read,reportOld:baseStatements.find(x=>x.sql.includes('CROSS JOIN ms_route_history h ON h.rowid=l.history_rowid')),reportNew:finish}));
  }finally{f.db.close()}
+});
+test('MS025 real SQLite shared seven-day reads: 20 authorized viewers, one query bundle, no writes; HUB and cutoff isolation',async()=>{
+ const f=fixture();try{
+  f.env.DB_BACKEND='turso';f.env.TURSO_DATABASE_URL='https://fixture-ms025-one.invalid';
+  c.thaiDay=()=> '2026-12-31';
+  // Use the legacy deployed fallback and then the optional index on this local copy.
+  const start='2026-12-24',end='2026-12-30';
+  const direct=await c.msDailyArchive(f.env,f.actor,'NE1',start,end);
+  const directQueries=f.statements.length;assert.ok(directQueries>0);f.statements.length=0;
+  const get=actor=>c.ms025ReadHistory(f.env,actor,'NE1','daily',start,end);
+  const retained=[];
+  const lead=c.ms025ReadHistory(f.env,f.actor,'NE1','daily',start,end,"",{waitUntil:p=>retained.push(p)});
+  const viewers=await Promise.all([lead,...Array.from({length:19},(_,i)=>get({branches:['NE1'],username:'viewer'+i}))]);
+  assert.equal(retained.length,1);await retained[0];
+  assert.equal(viewers.filter(x=>x.cacheStatus==='MISS').length,1);
+  assert.equal(viewers.filter(x=>x.cacheStatus==='JOIN').length,19);
+  const sharedQueries=f.statements.length;assert.equal(sharedQueries,directQueries);
+  for(const value of viewers){assert.deepEqual(JSON.stringify(value.rows),JSON.stringify(direct.rows));assert.equal(value.asOf,direct.asOf);assert.equal(value.historyWrites,0);assert.equal(value.upstreamMsCalls,0);}
+  viewers[0].rows.length=0;const hit=await get(f.actor);assert.equal(hit.cacheStatus,'HIT');assert.equal(hit.rows.length,direct.rows.length);assert.equal(f.statements.length,sharedQueries);
+  await assert.rejects(get({branches:['EA2']}),{code:'FORBIDDEN'});assert.equal(f.statements.length,sharedQueries);
+  const cutoff=await c.ms025ReadHistory(f.env,f.actor,'NE1','daily',start,end,'2026-12-29T16:10:00.000Z');
+  assert.equal(cutoff.cacheStatus,'MISS');assert.notEqual(cutoff.asOf,direct.asOf);
+  f.db.exec(fs.readFileSync(path.join(dir,'wtr010-ms008/ms023b-index-review.sql'),'utf8'));
+  const a=await c.ms025ReadHistory(f.env,f.actor,'NE1','completion',start,end);
+  assert.equal(a.readPlan,'INDEXED_FINISH_DAY');assert.equal(a.cacheStatus,'MISS');
+  const before=f.statements.length;
+  const b=await c.ms025ReadHistory(f.env,{branches:['NE1'],username:'another'},'NE1','completion',start,end);
+  assert.equal(b.cacheStatus,'HIT');assert.equal(f.statements.length,before);assert.deepEqual(JSON.stringify(a.rows),JSON.stringify(b.rows));
+  console.log('MS025_SQLITE_QUERY_BUNDLES',JSON.stringify({viewers:20,statementsWithoutReuse:directQueries*20,statementsWithReuse:sharedQueries,historyWrites:0,upstreamCalls:0}));
+ }finally{f.db.close()}
+});
+test('MS025 server cache age, failures, distinct DB, exact scopes and bounded pending/cache',async()=>{
+ let now=Date.parse('2026-12-31T10:00:00+07:00'),calls=0,behavior='good',release=[];
+ const clock=class extends Date{constructor(...a){super(...(a.length?a:[now]))}static now(){return now}};
+ const result=(branch,start,end)=>({branch,start,end,total:1,complete:true,rows:[{id:'trip'}]});
+ const read=async(env,a,hub,start,end)=>{calls++;if(behavior==='fail')throw Error('temporarily unavailable');if(behavior==='wrong')return {...result(hub,start,end),branch:'OTHER'};if(behavior==='wait')await new Promise(r=>release.push(r));return result(hub,start,end)};
+ const ctx=vm.createContext({Date:clock,JSON,Map,setTimeout,clearTimeout,access:(hub,a)=>a.branches.includes(hub),fail:(message,code,status)=>{throw Object.assign(Error(message),{code,status})},thaiDay:()=> '2026-12-31',msDailyArchive:read,msCompletionReport:read});
+ vm.runInContext(section('// MS025: DEV-only','async function msArchiveTotal('),ctx);
+ const env={DB_BACKEND:'turso',TURSO_DATABASE_URL:'https://db-a.invalid'},actor={branches:['NE1','EA2']};
+ const get=(start='2026-12-30',end=start,kind='daily',hub='NE1',other=env)=>ctx.ms025ReadHistory(other,actor,hub,kind,start,end);
+ assert.equal((await get()).cacheRemainingMs,300000);now+=299000;
+ assert.equal((await get()).cacheRemainingMs,1000);assert.equal(calls,1);now+=1000;
+ assert.equal((await get()).cacheStatus,'MISS');assert.equal(calls,2);
+ assert.equal((await get('2026-12-31')).cacheRemainingMs,15000);now+=15000;await get('2026-12-31');assert.equal(calls,4);
+ await get('2026-12-30','2026-12-30','daily','EA2');await get('2026-12-30','2026-12-30','completion');await get('2026-12-30','2026-12-30','daily','NE1',{...env,TURSO_DATABASE_URL:'https://db-b.invalid'});assert.equal(calls,7);
+ behavior='fail';await assert.rejects(get('2026-12-20'),/unavailable/);behavior='wrong';await assert.rejects(get('2026-12-20'),{code:'REPORT_SCOPE_MISMATCH'});behavior='good';assert.equal((await get('2026-12-20')).cacheStatus,'MISS');assert.equal(calls,10);
+ for(let i=1;i<=10;i++)await get('2026-12-'+String(i).padStart(2,'0'));
+ assert.equal(vm.runInContext('ms025HistoryCache.size',ctx),8);assert.ok(vm.runInContext('ms025HistoryCacheBytes',ctx)<=8*1024*1024);
+ behavior='wait';const pending=Array.from({length:8},(_,i)=>get('2026-11-'+String(i+1).padStart(2,'0')));
+ await assert.rejects(get('2026-11-09'),{code:'REPORT_READ_BUSY'});const joined=get('2026-11-01');release.forEach(r=>r());await Promise.all(pending);assert.equal((await joined).cacheStatus,'JOIN');assert.equal(vm.runInContext('ms025HistoryPending.size',ctx),0);
+ const count=calls;behavior='good';await get('2026-12-30','2026-12-30','daily','NE1',{});await get('2026-12-30','2026-12-30','daily','NE1',{});assert.equal(calls,count+2);
+});
+test('MS025 disconnected producer cannot strand a follower or republish an expired slot',async()=>{
+ let now=1000000,calls=0,timers=[],resolves=[];
+ const cclock=class extends Date{static now(){return now}};
+ const ctx=vm.createContext({Date:cclock,JSON,Map,setTimeout:(f)=>{timers.push(f);return timers.length},clearTimeout:()=>{},access:()=>true,fail:(message,code,status)=>{throw Object.assign(Error(message),{code,status})},thaiDay:()=> '2026-12-31',msDailyArchive:async(env,actor,hub,start,end)=>{const id=++calls;await new Promise(r=>resolves.push(r));return {branch:hub,start,end,complete:true,total:1,rows:[{id}]}}});
+ vm.runInContext(section('// MS025: DEV-only','async function msArchiveTotal('),ctx);
+ const get=()=>ctx.ms025ReadHistory({DB_BACKEND:'turso',TURSO_DATABASE_URL:'https://disconnect-fixture.invalid'}, {},'NE1','daily','2026-12-30','2026-12-30');
+ const first=get(),follower=get();assert.equal(calls,1);timers[0]();await assert.rejects(follower,{code:'REPORT_READ_BUSY'});assert.equal(calls,1);
+ now+=90001;await assert.rejects(get(),{code:'REPORT_READ_BUSY'});assert.equal(calls,1);
+ const next=get();assert.equal(calls,2);resolves[0]();await first;assert.equal(vm.runInContext('ms025HistoryCache.size',ctx),0);
+ resolves[1]();await next;assert.equal((await get()).rows[0].id,2);assert.equal(calls,2);
 });
 test('MS023B v7 accepted daily cache never bootstraps history; invalid/midnight caches rebuild; missing TBR indexed top-one batches only',async()=>{
  const f=fixture();try{
@@ -1170,6 +1232,17 @@ test('MS023C seven preceding Bangkok days and date A/B/A reuse; filtering/export
  f.run('exportExcel()');assert.ok(f.ctx.written.bytes.length>1000);assert.equal(f.calls.length,2);
  f.advance(299000);await f.run('load()');assert.equal(f.calls.length,2);
  f.advance(1001);await f.run('load()');assert.equal(f.calls.length,3);
+});
+test('MS025 browser caches cannot extend remaining server freshness and filter/export stays offline',async()=>{
+ const f=reportVM();f.defer(p=>({branch:p.branch,start:p.start,end:p.end,total:data.length,complete:true,rows:data,cacheRemainingMs:500}));
+ await f.run('load()');f.advance(499);await f.run('load()');f.run('render();exportExcel()');assert.equal(f.calls.length,1);assert.ok(f.ctx.written.bytes.length>1000);
+ f.advance(1);await f.run('load()');assert.equal(f.calls.length,2);
+ f.defer(p=>({branch:p.branch,start:p.start,end:p.end,total:data.length,complete:true,rows:data,cacheRemainingMs:0}));f.advance(501);await f.run('load()');await f.run('load()');assert.equal(f.calls.length,4);
+ const a=main.indexOf('let ms023ArchiveCache'),chunk=main.slice(a,main.indexOf('\n}',main.indexOf('try{return await promise}finally',a))+2);
+ let now=1000,calls=0;
+ const ctx=vm.createContext({state:{auth:{token:'QA'},branch:'NE1'},wtr010BangkokDay:()=> '2026-12-31',apiGetOnce:async()=>{calls++;return {branch:'NE1',start:'2026-12-24',end:'2026-12-30',rows:[{}],total:1,complete:true,cacheRemainingMs:500}},Date:class extends Date{static now(){return now}},Map});
+ vm.runInContext(chunk,ctx);const get=()=>vm.runInContext('ms023ReadArchive("NE1","2026-12-24","2026-12-30")',ctx);
+ await get();now+=499;await get();assert.equal(calls,1);now++;await get();assert.equal(calls,2);
 });
 test('MS023C A/B/A pending requests coalesce independently and only latest selection renders',async()=>{
  const f=reportVM();let resolves=[];f.defer(p=>new Promise(r=>resolves.push(()=>r({branch:p.branch,start:p.start,end:p.end,rows:data,total:data.length,complete:true}))));

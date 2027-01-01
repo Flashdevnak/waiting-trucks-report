@@ -1,0 +1,45 @@
+{
+  "activation_authorized": false,
+  "actual_current_index_size": "NOT_RUN",
+  "actual_database_copy": "NOT_RECEIVED",
+  "actual_provider_restore": "NOT_RUN",
+  "cloudflare": {
+    "account_plan_verified": false,
+    "initial_browser_verification_error": true,
+    "one_permitted_reload": "LOGIN_FORM_RECOVERED_NOT_AUTHENTICATED",
+    "prior_subscription_api": "403"
+  },
+  "code_sha256": {
+    "inspect_cli_bundle.py": "d0d7f796408ea382e1f1ae282adb08974e82456bdb77fa7161adfbcacb08639a",
+    "test_inspect_cli_bundle.py": "0d3b8d1492307c0059cddfb333bae703d2b029a4bb8cd0f20ed29be2f9a0268c"
+  },
+  "dev": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "main": "39df260b214526c398e92e12444b5e144510812b",
+  "milestone": "MS049",
+  "new_gate_tests": {
+    "fail": 0,
+    "pass": 14,
+    "scope": "SYNTHETIC_4096_SQLITE_GENERATED_FRAMES",
+    "syntax_pass": 2
+  },
+  "new_paid_commitments": 0,
+  "official_cli": {
+    "blobs": {
+      "databases.go": "6726a275808ffb202548eec4a7dc6b867eea6f43",
+      "db_export.go": "f1d6dca419f0b590abfb6b84bb4bc8bc5b464c97",
+      "tursoServer.go": "3125d1258ad70c89b49fa0636536099e4191b22e"
+    },
+    "commit": "cc95e984e61f8ec3cde2b85e39bda7131be1ab08",
+    "format_info_is_independent_proof": false,
+    "official_cli_invoked": false,
+    "provider_terminal_observed": false,
+    "tag": "v1.0.34",
+    "terminal_ambiguity_confirmed_in_source": true,
+    "token_mint_post_in_source": true
+  },
+  "parent": "39b579a37b0fdabe0987571c4ca64f72a0ec6c30",
+  "production": "RELEASE_HOLD",
+  "provider_data_calls": 0,
+  "scope": "UPSTREAM_SOURCE_EVIDENCE_PLUS_OFFLINE_SYNTHETIC_GATE",
+  "source_writes": 0
+}

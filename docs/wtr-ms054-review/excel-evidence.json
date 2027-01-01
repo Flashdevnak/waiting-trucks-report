@@ -1,0 +1,54 @@
+{
+  "status": "LOCAL_ACTUAL_XLSX_PARITY_PASS",
+  "all": {
+    "visible_grid_exact_aggregate_parity": true,
+    "bytes": 1213906,
+    "worksheets": 2,
+    "summary_groups": 99,
+    "hour_cells_checked": 2376,
+    "detail_rows": 1579,
+    "summary_total": 1579,
+    "distinct_barcodes": 1579,
+    "day_counts": {
+      "2026-12-25": 246,
+      "2026-12-26": 250,
+      "2026-12-27": 226,
+      "2026-12-28": 216,
+      "2026-12-29": 239,
+      "2026-12-30": 227,
+      "2026-12-31": 175
+    },
+    "zip_crc_pass": true,
+    "all_hourly_cells_match_details": true,
+    "day_counts_match": true,
+    "formulas_macros_external_links_detected": false
+  },
+  "filtered": {
+    "visible_grid_exact_aggregate_parity": true,
+    "bytes": 571752,
+    "worksheets": 2,
+    "summary_groups": 59,
+    "hour_cells_checked": 1416,
+    "detail_rows": 727,
+    "summary_total": 727,
+    "distinct_barcodes": 727,
+    "day_counts": {
+      "2026-12-25": 115,
+      "2026-12-26": 120,
+      "2026-12-27": 99,
+      "2026-12-28": 103,
+      "2026-12-29": 112,
+      "2026-12-30": 101,
+      "2026-12-31": 77
+    },
+    "zip_crc_pass": true,
+    "all_hourly_cells_match_details": true,
+    "day_counts_match": true,
+    "formulas_macros_external_links_detected": false
+  },
+  "excluded_rows": 852,
+  "filtered_exact_typed_subset": true,
+  "file_contents_disclosed": false,
+  "source_db_parity_proven": false,
+  "activation_authorized": false
+}

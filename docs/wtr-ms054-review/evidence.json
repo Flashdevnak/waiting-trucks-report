@@ -1,0 +1,21 @@
+{
+  "milestone":"MS054",
+  "date_bangkok":"2027-01-01",
+  "owner_dev_approval":true,
+  "candidate":"8b172437e5fe9be356c6f720be33a5db156f3869",
+  "candidate_tree":"3e2602cefbccf3831122d0a93fc69e445aa56ddb",
+  "review_parent":"f7ae6692504af1658024a19eed21984ca905b7c9",
+  "old_dev":"28d3c2259fb27325523dc4495194e02fb4715659",
+  "main":"39df260b214526c398e92e12444b5e144510812b",
+  "pinned_values":["107e8bfe4d63a43142be4b6a425bd540923f52b69e9a1c33cfb4c4839269941a","09dc957479083820a7a2512b7043a0d42c058ec9ac2c365ce168472b3347bbc7","5318878ee170e223ca93c7dae551cf0e836fed7a6935d5d70be01946d864f21f"],
+  "hosted":{"run_id":53147294097,"passed":1286,"total":1286},
+  "dev":{"run_id":53166078033,"run_number":814,"job_id":164637333980,"passed":1150,"total":1150,"successful_steps":45,"total_steps":45,"fail":0,"cancel":0,"skip":0,"todo":0,"dispatch_count":1,"publisher_write_denial_pass":5},
+  "cloudflare":{"deployment":"f1260162-3ac4-4750-87ca-cf7cafcf2d9f","version":"db4ef095-c9c6-48b6-a040-a016884b5e59","version_number":675,"traffic_percent":100,"activated_utc":"2027-01-01T16:30:13.787457Z","previous_version":"8419ff88-8a69-4940-8f34-c92486f04603","d1_binding":false,"turso":true,"pno_sample":null,"central_sample":null,"client_4s_cadence_live_verified":false},
+  "report":{"hub":"NE1","from":"2026-12-25","to":"2026-12-31","first":{"requests":1,"ready_ms":9143,"read_ms":8673,"origin_statements":4,"adapter_read_units":171332,"sql_elapsed_ms":7171,"actual_provider_report_writes":null},"repeat":{"requests":0,"ready_ms":605,"read_ms":47,"origin_statements":0},"full_rows":1579,"filtered_rows":727,"excluded_rows":852,"filter_extra_requests":0,"full_grid_restored":true,"source_db_full_parity":false},
+  "prior_report":{"ready_ms":6399,"repeat_ready_ms":84,"adapter_read_units":171200,"controlled_workload":false},
+  "turso":{"before_reads_m":24.72,"after_reads_m":26.74,"before_writes_k":12.74,"after_writes_k":13.34,"storage_gb":7.99,"storage_limit_gb":9,"sync_gb":2.16,"sync_limit_gb":10,"existing_invoice_usd":5.99,"p3_before_calls":172,"p3_after_calls":186,"p3_before_avg_s":11.76,"p3_after_avg_s":11.87,"p3_before_avg_reads_k":129.81,"p3_after_avg_reads_k":130.07,"optional_update_before_calls_k":2.54,"optional_update_after_calls_k":2.70,"cumulative_not_attributable":true},
+  "cf_script_analytics":{"before_utc":["16:26","16:29"],"before":{"requests":16,"subrequests":60,"errors":0,"cpu_p50_us":8550,"cpu_p99_us":24069},"after_utc":["16:31","16:34"],"after":{"requests":24,"subrequests":72,"errors":0,"cpu_p50_us":7585,"cpu_p99_us":249172},"equivalent_workload":false,"version_scoped":false},
+  "live":{"ready":true,"queue_rows":22,"route_pending":19,"tbr_matches":0,"fresh_tbr":0,"route_age_display_seconds":4,"natural_matched_tbr_proven":false},
+  "github_billing":{"gross_usd":0.05,"discount_usd":0.05,"billable_usd":0,"included_compute_usd":12},
+  "production_hold":true,"production_touched":false,"live_migration_authorized":false,"live_schema_or_index_changes":false,"new_paid_commitment":false,"ea2_har_retry":false,"raw_customer_data_published":false
+}

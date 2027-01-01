@@ -1,0 +1,13 @@
+{
+  "actual_download": true,
+  "format": "PNG",
+  "width": 1800,
+  "height": 4643,
+  "bytes": 1457525,
+  "integrity_verified": true,
+  "nonblank": true,
+  "queue_rows_observed": 22,
+  "row_text_parity": "NOT_VERIFIED",
+  "large_table_stress": "NOT_RUN",
+  "raw_capture_published": false
+}

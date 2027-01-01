@@ -1,0 +1,21 @@
+{
+  "milestone": "MS044",
+  "date_asia_bangkok": "2027-01-01",
+  "review_parent": "b45b2a437edc97e1a2ec51067cb812ec46e6e466",
+  "dev_head": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "main_head": "39df260b214526c398e92e12444b5e144510812b",
+  "previous_ms041_dashboard": {"rows_read": 4682883, "rows_written": 2100, "storage_display": "2.16 GB", "embedded_sync_display": "0"},
+  "actual_ms044_dashboard": {"scope": "authenticated DEV overview, asynchronous displayed observation, not billing API or interval benchmark", "rows_read": 6666256, "rows_written": 2494, "storage_display": "2.16 GB", "embedded_sync_display": "2.16 GB", "arithmetic_read_difference": 1983373, "arithmetic_write_difference": 394, "export_causation_verified": false},
+  "export": {"previous_attempt": "TIMEOUT", "verified_completed_file": false, "shared_download_directory_accessible": false, "retry_initiated": false, "provider_provenance_verified": false, "real_preflight": "NOT_RUN_MISSING_INPUT"},
+  "actual_workspace_free_before_input_bytes": 18936127488,
+  "illustrative_capacity_not_real_input": {"old_cap_bytes": 2147483648, "review_max_bytes": 4294967296, "base_bytes": 2159996928, "wal_bytes": 0, "page_bytes": 4096, "required_free_after_input_bytes": 11403964416},
+  "local_qualification": {"kind": "targeted small-fixture and arithmetic intake tests, not actual DEV data or 2 GB allocation", "passed": 18, "failed": 0, "syntax_passed": 2},
+  "source_sql_calls_by_ms044": 0,
+  "source_writes_by_ms044": 0,
+  "cloud_resources_created_by_ms044": 0,
+  "new_paid_commitments_by_ms044": 0,
+  "real_seven_day_completeness": "NOT_RUN",
+  "real_index_comparison": "NOT_RUN",
+  "production": "RELEASE HOLD",
+  "activation_authorized": false
+}

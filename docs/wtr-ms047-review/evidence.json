@@ -1,0 +1,64 @@
+{
+  "activation_authorized": false,
+  "code_sha256": {
+    "seed_capacity.py": "f08bd40267332df78e1c32be6fc2533aa23e7c1e1aa54663afddf6504a4eb168",
+    "test_seed_capacity.py": "3b0ddda991f58e91ed4ea6fb710aca0d9138e0a9f537f6e59c406574745a493c"
+  },
+  "d1_account_plan": "UNVERIFIED_CLOUDFLARE_LOGIN_REQUIRED",
+  "d1_import": "NOT_RUN",
+  "dev": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "distinct_graph_fixture": {
+    "proof_groups": 2403,
+    "retained": 37,
+    "route_keys": 2408,
+    "selected": 7255,
+    "source": 7292
+  },
+  "fixture_initial": {
+    "image_bytes": 278528,
+    "retained": 37,
+    "selected": 56,
+    "source": 93
+  },
+  "fixture_jan1_initial": {
+    "image_bytes": 278528,
+    "retained": 40,
+    "selected": 53,
+    "source": 93
+  },
+  "fixture_jan1_rolling": {
+    "image_bytes": 278528,
+    "retained": 22,
+    "selected": 71,
+    "source": 93
+  },
+  "fixture_rolling": {
+    "image_bytes": 282624,
+    "retained": 20,
+    "selected": 73,
+    "source": 93
+  },
+  "large_fixture": {
+    "image_bytes": 19640320,
+    "local_sqlite_changes": 55068,
+    "prior_fixture_cap_rejected": true,
+    "retained": 27537,
+    "selected": 27556,
+    "source": 55093
+  },
+  "main": "39df260b214526c398e92e12444b5e144510812b",
+  "milestone": "MS047",
+  "new_paid_commitments": 0,
+  "parent": "45e2f3b0eb8f1295b7a15621e7d6e908bbe1d6e8",
+  "production": "RELEASE_HOLD",
+  "provider_calls_to_database": 0,
+  "scope": "REVIEW_ONLY_OFFLINE_SYNTHETIC_QUALIFICATION",
+  "source_current_export": "NOT_RECEIVED",
+  "source_writes": 0,
+  "tests": {
+    "failed": 0,
+    "passed": 18,
+    "syntax_passed": 2,
+    "wall_seconds_unit_suite": 5.674
+  }
+}

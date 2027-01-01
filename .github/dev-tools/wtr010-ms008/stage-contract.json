@@ -354,8 +354,8 @@
         "size": 6472
       },
       "index.js": {
-        "sha256": "af4540ef2c8edad3e52eaff23e07558c8abdbd1933d124b96c5c6645a39de161",
-        "size": 407969
+        "sha256": "b0f9164b5a482df92018c9b3e12830f7206ccc97483e1f3054bc2e52b2bebac1",
+        "size": 407966
       },
       "ms-history-pointer-v1.js": {
         "sha256": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8",
@@ -830,6 +830,11 @@
           "start": 24574,
           "before": "",
           "after": "  if (action === \"msCompletionReport\") {\n    const branch = pickBranch(actor, url.searchParams.get(\"branch\"));\n    return ok(await ms025ReadHistory(env, actor, branch, \"completion\", url.searchParams.get(\"start\"), url.searchParams.get(\"end\"), \"\", ctx));\n  }\n"
+        },
+        {
+          "start": 68015,
+          "before": "old?.schedule_tbr_arrival_at",
+          "after": "old?.scheduleTbrArrivalAt"
         },
         {
           "start": 76316,

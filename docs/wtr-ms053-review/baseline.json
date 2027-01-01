@@ -1,0 +1,66 @@
+{
+  "classification": "ACTUAL_PREDEPLOY_BASELINE_ONLY",
+  "date_bangkok": "2027-01-01",
+  "review_parent": "679c0b7598cadeebe525d66014edecf21558e259",
+  "candidate": "8b172437e5fe9be356c6f720be33a5db156f3869",
+  "dev": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "main": "39df260b214526c398e92e12444b5e144510812b",
+  "active_worker": {
+    "script": "waiting-trucks-report-api-dev",
+    "deployment_id": "dc1fba4b-cf53-4926-bfb0-bb2bd400a6c4",
+    "created_on": "2026-12-31T13:20:21.213519Z",
+    "version_id": "8419ff88-8a69-4940-8f34-c92486f04603",
+    "version_number": 674,
+    "traffic_percent": 100,
+    "version_metadata_read": "PASS",
+    "d1_binding_present": false,
+    "assets_and_refresh_coordinator_present": true
+  },
+  "worker_analytics": {
+    "from_utc": "2027-01-01T11:45:00Z",
+    "to_exclusive_utc": "2027-01-01T15:00:00Z",
+    "script_only_not_version_filtered": true,
+    "requests": 1520,
+    "subrequests": 4383,
+    "runtime_errors": 0,
+    "success_status": 1519,
+    "client_disconnected": 1,
+    "cpu_time_p50_microseconds": 6045,
+    "cpu_time_p99_microseconds": 26151
+  },
+  "turso_ui": {
+    "plan": "Developer",
+    "observed_time_range": "Last 30 days; top database and top query rankings Today UTC",
+    "read_display": "24.72M / 2.50B",
+    "write_display": "12.74K / 25M",
+    "sync_display": "2.16 GB / 10 GB",
+    "storage_display": "7.99 GB / 9 GB",
+    "existing_invoice_usd_display": 5.99,
+    "dev_database_today": {"query_avg_ms":74.2,"rows_read_avg":770.36,"rows_written_avg":0.40,"queries_display":"32.08K","inbound_display":"600.21 MB","outbound_display":"4.95 GB","storage_display":"2.16 GB"},
+    "top_query_families_today": [
+      {"family":"AUDIT_MAX","queries":3,"avg_ms":2570,"avg_rows_read_display":"195.82K","avg_rows_written":0},
+      {"family":"LATEST_FINISH_REPORT","queries":2,"avg_ms":1880,"avg_rows_read_display":"146.12K","avg_rows_written":0},
+      {"family":"P3_CANONICAL","queries":172,"avg_ms":11760,"avg_rows_read_display":"129.81K","avg_rows_written":0},
+      {"family":"MODERN_COMPLETION_PROOF","queries":4,"avg_ms":1070,"avg_rows_read_display":"12.48K","avg_rows_written":0},
+      {"family":"CURRENT_ROUTE_LATEST_PAYLOAD","queries":804,"avg_ms":62.9,"avg_rows_read_display":"1.93K","avg_rows_written":0},
+      {"family":"ACTIVE_CANCELLATION","queries":807,"avg_ms":1.17,"avg_rows_read_display":"46.94","avg_rows_written":0},
+      {"family":"OPTIONAL_ROUTE_FIELD_UPDATE","queries_display":"2.54K","avg_ms":0.230,"avg_rows_read":1,"avg_rows_written":1}
+    ]
+  },
+  "d1_inventory": {
+    "count":5,
+    "bytes_total":2474639360,
+    "sizes_bytes":[1782689792,310341632,310329344,66830336,4448256],
+    "plan_verified":false,
+    "num_tables_metadata_all_zero_not_empty_proof":true
+  },
+  "github_billing_ui": {"gross_usd_display":0.02,"discount_usd_display":0.02,"actions_billable_usd_display":0,"included_compute_usd_display":12,"storage_gb_display":0},
+  "hosted_previous": {"run_id":53147294097,"tests":1286,"pass":1286,"conclusion":"success"},
+  "actual_source_snapshot":"NOT_ADMITTED",
+  "dev_deployment":"NOT_RUN",
+  "new_provider_application_requests":0,
+  "upstream_refreshes":0,
+  "d1_turso_data_mutation":false,
+  "new_paid_commitment_usd":0,
+  "production":"HOLD"
+}

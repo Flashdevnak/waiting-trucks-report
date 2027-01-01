@@ -1,0 +1,98 @@
+{
+  "classification": "OFFLINE_IMPLEMENTATION_QUALIFICATION_NOT_PROVIDER",
+  "sqlite": "3.55.0",
+  "source_blobs": {
+    "0001_colorful_tattoo.sql": "a86530f19ce1b696a84db69ad2e93bbc3134410f",
+    "0006_d1_read_cache.sql": "b35afa052df2de1000a4260fca949d1e94dd7488",
+    "0007_ms_history_read_index.sql": "84c68acfb7237dff0c7a8532864e74aa58af58d5",
+    "0010_ms_daily_history_read_index.sql": "44f6d10f1fcbf5ad13e4a6362a06d207b3e8d661",
+    "0012_ms_route_latest_pointer.sql": "a548e2c9f9ed9cec7461bdbd26b66319c17b6c16",
+    "P3_RUNTIME": "c2cd26ba5e5aed86142758f616a39989403f5bb6"
+  },
+  "fixture_old_routes": 12000,
+  "fixture_recent_result_count": 104,
+  "initial_projection_rows": 12107,
+  "page_max": 25,
+  "cases_passed": 16,
+  "cases": [
+    "not-ready is not empty",
+    "build preserves all source rows and rowids",
+    "all 104 rows across 25-row pages, ties, BKK boundaries, earliest KIT/TBR, HUB/no-match parity",
+    "index seeks both first page and keyset continuation",
+    "200 inserts incl newer/older correction; exact source rows preserved and projection parity",
+    "equal snapshot timestamp rowid tie and cross-day correction",
+    "pointer delete and rollback keep page parity",
+    "legacy planned-day-only change causes zero projection writes",
+    "pointer rowid rekey and rollback preserve cursor parity",
+    "dangling direct pointer mutation invalidates inside statement",
+    "base pointer readiness interlock",
+    "history repair invalidates; rebuild checked against exact legacy query",
+    "history REPLACE invalidates with recursive_triggers OFF",
+    "history deletion + failed rebuild remain not-ready",
+    "failed rebuild does not roll readiness back to 1",
+    "SQLite integrity check"
+  ],
+  "legacy_first_page": {
+    "vm_steps_floor100": 306900,
+    "local_ms": 13.497,
+    "plan": [
+      "SEARCH l USING INDEX idx_ms_route_latest_hub_day (hub=?)",
+      "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "candidate_first_page": {
+    "vm_steps_floor100": 1600,
+    "local_ms": 0.082,
+    "plan": [
+      "MATERIALIZE readiness",
+      "SCAN CONSTANT ROW",
+      "SCALAR SUBQUERY 1",
+      "SEARCH ms_route_latest_meta USING INTEGER PRIMARY KEY (rowid=?)",
+      "SCALAR SUBQUERY 2",
+      "SEARCH wtr_ms042_p3_meta USING INTEGER PRIMARY KEY (rowid=?)",
+      "MATERIALIZE page",
+      "SEARCH p USING INDEX wtr_ms042_p3_seek (hub=? AND business_day>? AND business_day<?)",
+      "SCALAR SUBQUERY 4",
+      "SCAN readiness",
+      "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH l USING INTEGER PRIMARY KEY (rowid=?)",
+      "SCAN readiness",
+      "SCAN page LEFT-JOIN",
+      "SCALAR SUBQUERY 6",
+      "SCAN page",
+      "USE TEMP B-TREE FOR ORDER BY"
+    ]
+  },
+  "candidate_page2_plan": [
+    "MATERIALIZE readiness",
+    "SCAN CONSTANT ROW",
+    "SCALAR SUBQUERY 1",
+    "SEARCH ms_route_latest_meta USING INTEGER PRIMARY KEY (rowid=?)",
+    "SCALAR SUBQUERY 2",
+    "SEARCH wtr_ms042_p3_meta USING INTEGER PRIMARY KEY (rowid=?)",
+    "MATERIALIZE page",
+    "SEARCH p USING INDEX wtr_ms042_p3_seek (hub=? AND business_day>? AND business_day<?)",
+    "SCALAR SUBQUERY 4",
+    "SCAN readiness",
+    "SEARCH h USING INTEGER PRIMARY KEY (rowid=?)",
+    "SEARCH l USING INTEGER PRIMARY KEY (rowid=?)",
+    "SCAN readiness",
+    "SCAN page LEFT-JOIN",
+    "SCALAR SUBQUERY 6",
+    "SCAN page",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  "write_200": {
+    "legacy_vm_steps_floor100": 21000,
+    "candidate_vm_steps_floor100": 40200,
+    "legacy_ms": 2.878,
+    "candidate_ms": 3.76,
+    "legacy_sqlite_total_changes": 300,
+    "candidate_sqlite_total_changes": 400
+  },
+  "projection_page_bytes_after_mutations": 1200128,
+  "actual_source_qualification": "NOT_RUN",
+  "live_ddl": false,
+  "production": "RELEASE_HOLD"
+}

@@ -1,0 +1,19 @@
+{
+  "classification": "LOCAL_EXACT_SOURCE_FUNCTION_REVIEW_ONLY",
+  "node": "24.24.0",
+  "syntax_full_candidate": "PASS",
+  "test_count": 4,
+  "pass": 4,
+  "fail": 0,
+  "candidate_runtime_sha256": "ea879892ab6c4aa811f3f04f59d0adf082c176d23d0272dddaede9879bc13e75",
+  "review_ddl_sha256": "7d84aa9636e8f6f7298345efd34f4f95d65369c083939a54fdd35186b82071bd",
+  "default_legacy_path_unchanged": true,
+  "activation_mode_default": "OFF",
+  "opt_in_first_and_continuation_statements": 1,
+  "legacy_statements": 2,
+  "dirty_or_missing_readiness_no_heavy_fallback": true,
+  "true_zero_distinct_from_malformed_or_count_mismatch": true,
+  "actual_provider_calls": 0,
+  "actual_provider_qualification": "NOT_RUN",
+  "production": "RELEASE_HOLD"
+}

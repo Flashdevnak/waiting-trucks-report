@@ -1,0 +1,116 @@
+{
+  "format": "WTR_MS050_DEV_OBSERVABILITY_CAPTURE_REVIEW_V1",
+  "date_bangkok": "2027-01-01",
+  "prior": {
+    "review_commit": "5c8950e9ddfbb4d14d6c1986da696e7f4a6bc0c8",
+    "review_tree": "295429c55fdccd8635d6c67ed199732654f9ec93",
+    "comment": 8280179617,
+    "addendum": 8280191296,
+    "dev": "28d3c2259fb27325523dc4495194e02fb4715659",
+    "main": "39df260b214526c398e92e12444b5e144510812b"
+  },
+  "worker": {
+    "from_utc": "2027-01-01T00:00:00Z",
+    "to_exclusive_utc": "2027-01-01T11:45:00Z",
+    "active_deployment": {
+      "id": "dc1fba4b-cf53-4926-bfb0-bb2bd400a6c4",
+      "created_on": "2026-12-31T13:20:21.213519Z",
+      "versions": [
+        {
+          "version_id": "8419ff88-8a69-4940-8f34-c92486f04603",
+          "percentage": 100
+        }
+      ],
+      "strategy": "percentage"
+    },
+    "aggregate": {
+      "quantiles": {
+        "cpuTimeP50": 7525,
+        "cpuTimeP99": 23291
+      },
+      "sum": {
+        "errors": 0,
+        "requests": 3934,
+        "subrequests": 13859
+      }
+    },
+    "status_groups": [
+      {
+        "dimensions": {
+          "status": "success"
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 3919,
+          "subrequests": 13830
+        }
+      },
+      {
+        "dimensions": {
+          "status": "clientDisconnected"
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 12,
+          "subrequests": 23
+        }
+      },
+      {
+        "dimensions": {
+          "status": "responseStreamDisconnected"
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 3,
+          "subrequests": 6
+        }
+      }
+    ],
+    "scope": "DEV script only; after switch, not per-version filter; adaptive metrics subject to sampling/delay",
+    "management_gets": 1,
+    "graphql_read_queries": 1,
+    "application_requests": 0,
+    "upstream_requests": 0
+  },
+  "capture": {
+    "source_stage_sha256": "4a4306fb5b76f35589727dcdc1c43831272225ddd953b1b85dd81173237a8821",
+    "origin_manifest_transform_sha256": "d3c4c47ce364c6aa65a2b5482f48a8893e992b8e5eaa4d7ea4e145ba2bbf8d6c",
+    "current_width": 1800,
+    "current_max_dimension": 8192,
+    "current_max_pixel_count": 16000000,
+    "actual_live": "NOT_RUN_AUTO_REFRESH_AVOIDED",
+    "offline_chromium_stress": "BLOCKED_BROWSER_EXECUTABLE_NOT_FOUND_EXIT_127; no browser case ran; syntax check only",
+    "candidate": "OFFLINE_GEOMETRY_ONLY_NOT_INTEGRATED",
+    "node": "24.24.0",
+    "tests_pass": 16,
+    "tests_total": 16,
+    "fixtures": {
+      "rows": [
+        0,
+        2,
+        175,
+        727,
+        1579
+      ],
+      "pages": [
+        0,
+        1,
+        2,
+        6,
+        13
+      ],
+      "row_heights_px": [
+        42.5,
+        58,
+        91.2
+      ],
+      "header_height_px": 100
+    }
+  },
+  "current_source_export": "NOT_RECEIVED",
+  "live_index": "NOT_RUN",
+  "production": "HOLD",
+  "new_paid_commitment": false,
+  "cloudflare_plan": "UNVERIFIED",
+  "runtime_deployed": false
+}

@@ -1,0 +1,66 @@
+{
+  "classification": "LOCAL_REVIEW_ONLY_NOT_OWNER_APPROVAL",
+  "review_parent_tree": "ecd8d4232f90bef005626bfef2095d0040e48994",
+  "source_count": 517,
+  "review_files_excluded": 88,
+  "changed_source": {
+    ".github/dev-tools/wtr010-ms008/stage-contract.json": {
+      "before": {
+        "sha256": "d611ce217bdd81745e4e62ef9c877a06e3a7a5a3ddbf7b08b3293cd648467f93",
+        "size": 162251
+      },
+      "after": {
+        "sha256": "5318878ee170e223ca93c7dae551cf0e836fed7a6935d5d70be01946d864f21f",
+        "size": 162397
+      }
+    },
+    ".github/dev-tools/wtr010-ms009-dev-identity.json": {
+      "before": {
+        "sha256": "4841d20d54bae0f905b87894c9cee2d368b025fca18f5d380ee1aa5ca1cba80e",
+        "size": 94841
+      },
+      "after": {
+        "sha256": "107e8bfe4d63a43142be4b6a425bd540923f52b69e9a1c33cfb4c4839269941a",
+        "size": 94841
+      }
+    },
+    ".github/dev-tools/wtr010-ms009-dev-scope.json": {
+      "before": {
+        "sha256": "18a1019d47aad78d7153601332ed63de75ec744e74be68d8edd0686c804a9753",
+        "size": 2646
+      },
+      "after": {
+        "sha256": "09dc957479083820a7a2512b7043a0d42c058ec9ac2c365ce168472b3347bbc7",
+        "size": 2646
+      }
+    }
+  },
+  "changed_final_stage": [
+    ".dev-runtime/src/index.js"
+  ],
+  "stage_file_count": 58,
+  "old_runtime_tree": "28effe833e946dda82c7514a20c21d174a819ffb58e69f85c71789db41b621f1",
+  "new_runtime_tree": "c378ed9ef5bde68354f966d20aeedf0f9daa46ecf3aade4920b41f932aa41e8e",
+  "asset_tree_unchanged": true,
+  "served_ms_unchanged": true,
+  "source_index_correction_offset": 68015,
+  "new_final_index": {
+    "sha256": "b0f9164b5a482df92018c9b3e12830f7206ccc97483e1f3054bc2e52b2bebac1",
+    "size": 407966
+  },
+  "node": "v24.24.0",
+  "qualification": "PASS_LOCAL_ONLY",
+  "hosted": "NOT_RUN",
+  "browser": "NOT_RUN",
+  "dev_deployed": false,
+  "live_db_mutated": false,
+  "qualification_exit_code": 0,
+  "regressions": {
+    "tests": 1285,
+    "pass": 1285,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  }
+}

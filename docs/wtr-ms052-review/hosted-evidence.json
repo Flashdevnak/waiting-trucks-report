@@ -1,0 +1,33 @@
+{
+  "classification": "ACTUAL_HOSTED_OFFLINE_NO_DEPLOY",
+  "date_bangkok": "2027-01-01",
+  "candidate_commit": "8b172437e5fe9be356c6f720be33a5db156f3869",
+  "candidate_tree": "3e2602cefbccf3831122d0a93fc69e445aa56ddb",
+  "candidate_branch": "feature/wtr-010-ms009-dev-candidate",
+  "dev_parent": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "main": "39df260b214526c398e92e12444b5e144510812b",
+  "run_id": 53147294097,
+  "run_number": 27,
+  "job_id": 164578324428,
+  "conclusion": "success",
+  "node": "22.16.0",
+  "counts": {"tests":1286,"pass":1286,"fail":0,"cancelled":0,"skipped":0,"todo":0},
+  "local_counts": {"tests":1285,"pass":1285,"fail":0,"cancelled":0,"skipped":0,"todo":0},
+  "root_owned_readonly_publisher_snapshot": "PASS",
+  "unprivileged_publisher_write_denial": {"pass":5,"total":5},
+  "publish": "NOT_INVOKED",
+  "browser": [
+    {"viewport":"desktop","width":1440,"height":900,"xlsxBytes":6717,"pngBytes":88634,"pngWidth":1800,"pngHeight":731,"rows":2,"reportRequests":1},
+    {"viewport":"mobile","width":390,"height":844,"xlsxBytes":6717,"pngBytes":89018,"pngWidth":1800,"pngHeight":741,"rows":2,"reportRequests":1}
+  ],
+  "billable_usd_observed_pre":0,
+  "billable_usd_observed_post":0,
+  "metered_usd_observed_post":0.02,
+  "discount_usd_observed_post":0.02,
+  "included_compute_usd_display":12,
+  "new_paid_commitment_usd":0,
+  "dev_deployment":"NOT_RUN",
+  "live_migration":"NOT_RUN",
+  "actual_current_source":"NOT_ADMITTED",
+  "production":"HOLD"
+}

@@ -1,0 +1,32 @@
+{
+  "classification": "LOCAL_REVIEW_FINAL_STAGE_NOT_HOSTED_OR_AUTHORIZED",
+  "tree": "c220d8492ed12168a99546bacb13cfc9a85bd617",
+  "original_contract_sha256": "d611ce217bdd81745e4e62ef9c877a06e3a7a5a3ddbf7b08b3293cd648467f93",
+  "derived_review_contract_sha256": "5318878ee170e223ca93c7dae551cf0e836fed7a6935d5d70be01946d864f21f",
+  "single_review_hunk": {
+    "byte_offset": 68015,
+    "before": "old?.schedule_tbr_arrival_at",
+    "after": "old?.scheduleTbrArrivalAt"
+  },
+  "baseline_stage_sha256": "3aba6bdb995e67a9789ab4745ad16dd8d688e50d9d2477fbc39850760028a7b0",
+  "active_final_stage_sha256": "af4540ef2c8edad3e52eaff23e07558c8abdbd1933d124b96c5c6645a39de161",
+  "review_final_stage_sha256": "b0f9164b5a482df92018c9b3e12830f7206ccc97483e1f3054bc2e52b2bebac1",
+  "review_final_size": 407966,
+  "final_file_count": 58,
+  "changed_final_files": [
+    ".dev-runtime/src/index.js"
+  ],
+  "owner_identity_and_scope_unchanged": true,
+  "candidate_owner_identity": "NOT_ISSUED",
+  "stage_regressions": {
+    "tests": 126,
+    "pass": 126,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "browser": "NOT_RUN",
+  "hosted": "NOT_RUN",
+  "deployed": false
+}

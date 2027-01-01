@@ -1,0 +1,267 @@
+{
+  "classification": "SYNTHETIC_SQLITE_NOT_PROVIDER",
+  "sqlite": "3.55.0",
+  "source_sha256": "af4540ef2c8edad3e52eaff23e07558c8abdbd1933d124b96c5c6645a39de161",
+  "schema_sha256": "afe2009dd9cb6e20efcf6c7d1878be64b7c7c356d4581b5c04a48954f169e984",
+  "existing_index_sha256": "734b8931e22a46a9f286f302d748b18afe8d8ae61f77a78494c89dba1df3a53f",
+  "directed_checks": 11,
+  "random_scope_comparisons": 150,
+  "benchmarks": [
+    {
+      "mode": "mixed",
+      "depth": 24,
+      "source_rows": 14400,
+      "selected": 500,
+      "matched": 469,
+      "legacy": {
+        "ms": 30.432,
+        "vm_steps_floor_100": 1017900
+      },
+      "seek_no_new_index": {
+        "ms": 22.785,
+        "vm_steps_floor_100": 692800
+      },
+      "seek_partial_index": {
+        "ms": 17.684,
+        "vm_steps_floor_100": 483200
+      },
+      "index_build": {
+        "ms": 18.114,
+        "vm_steps_floor_100": 665400
+      },
+      "base_bytes": 2998272,
+      "candidate_bytes": 3272704,
+      "additional_allocated_bytes": 274432,
+      "write_602_calls_baseline": {
+        "vm_steps_floor_100": 21600,
+        "ms": 2.011
+      },
+      "write_602_calls_indexed": {
+        "vm_steps_floor_100": 52100,
+        "ms": 5.304
+      },
+      "plan_no_index": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "plan_indexed": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_history_modern_completion_witness_review (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "typed_source_digest_parity_after_build_and_writes": true,
+      "rollback_parity": true
+    },
+    {
+      "mode": "mixed",
+      "depth": 128,
+      "source_rows": 76800,
+      "selected": 500,
+      "matched": 469,
+      "legacy": {
+        "ms": 177.292,
+        "vm_steps_floor_100": 5201900
+      },
+      "seek_no_new_index": {
+        "ms": 172.157,
+        "vm_steps_floor_100": 3549100
+      },
+      "seek_partial_index": {
+        "ms": 98.028,
+        "vm_steps_floor_100": 2475100
+      },
+      "index_build": {
+        "ms": 97.389,
+        "vm_steps_floor_100": 3450000
+      },
+      "base_bytes": 16039936,
+      "candidate_bytes": 17473536,
+      "additional_allocated_bytes": 1433600,
+      "write_602_calls_baseline": {
+        "vm_steps_floor_100": 21600,
+        "ms": 4.303
+      },
+      "write_602_calls_indexed": {
+        "vm_steps_floor_100": 52100,
+        "ms": 6.404
+      },
+      "plan_no_index": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "plan_indexed": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_history_modern_completion_witness_review (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "typed_source_digest_parity_after_build_and_writes": true,
+      "rollback_parity": true
+    },
+    {
+      "mode": "no_witness",
+      "depth": 128,
+      "source_rows": 76800,
+      "selected": 500,
+      "matched": 0,
+      "legacy": {
+        "ms": 160.554,
+        "vm_steps_floor_100": 5483000
+      },
+      "seek_no_new_index": {
+        "ms": 311.301,
+        "vm_steps_floor_100": 9079000
+      },
+      "seek_partial_index": {
+        "ms": 353.965,
+        "vm_steps_floor_100": 6645000
+      },
+      "index_build": {
+        "ms": 130.698,
+        "vm_steps_floor_100": 3734400
+      },
+      "base_bytes": 16949248,
+      "candidate_bytes": 19996672,
+      "additional_allocated_bytes": 3047424,
+      "write_602_calls_baseline": {
+        "vm_steps_floor_100": 21600,
+        "ms": 5.35
+      },
+      "write_602_calls_indexed": {
+        "vm_steps_floor_100": 52100,
+        "ms": 8.482
+      },
+      "plan_no_index": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "plan_indexed": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_history_modern_completion_witness_review (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "typed_source_digest_parity_after_build_and_writes": true,
+      "rollback_parity": true
+    },
+    {
+      "mode": "dense_schedule",
+      "depth": 128,
+      "source_rows": 76800,
+      "selected": 500,
+      "matched": 500,
+      "legacy": {
+        "ms": 240.229,
+        "vm_steps_floor_100": 5422500
+      },
+      "seek_no_new_index": {
+        "ms": 3.648,
+        "vm_steps_floor_100": 35000
+      },
+      "seek_partial_index": {
+        "ms": 2.731,
+        "vm_steps_floor_100": 15000
+      },
+      "index_build": {
+        "ms": 355.083,
+        "vm_steps_floor_100": 3808800
+      },
+      "base_bytes": 18132992,
+      "candidate_bytes": 21180416,
+      "additional_allocated_bytes": 3047424,
+      "write_602_calls_baseline": {
+        "vm_steps_floor_100": 21600,
+        "ms": 13.155
+      },
+      "write_602_calls_indexed": {
+        "vm_steps_floor_100": 52100,
+        "ms": 25.373
+      },
+      "plan_no_index": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "plan_indexed": [
+        "CO-ROUTINE chosen",
+        "MATERIALIZE a",
+        "SCAN CONSTANT ROW",
+        "SCAN a",
+        "SCAN json_each VIRTUAL TABLE INDEX 1:",
+        "USE TEMP B-TREE FOR DISTINCT",
+        "SCAN c",
+        "SCAN a",
+        "SEARCH h EXISTS USING INDEX idx_ms_history_modern_completion_witness_review (hub=? AND route_id=?)",
+        "CORRELATED SCALAR SUBQUERY 3",
+        "SEARCH p USING INDEX idx_ms_route_history_hub_route_snapshot (hub=? AND route_id=? AND snapshot_at<?)",
+        "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+      ],
+      "typed_source_digest_parity_after_build_and_writes": true,
+      "rollback_parity": true
+    }
+  ]
+}

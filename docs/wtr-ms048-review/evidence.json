@@ -1,0 +1,159 @@
+{
+  "activation_authorized": false,
+  "actual_D1_import": "NOT_RUN",
+  "actual_report": {
+    "billing_per_report_verified": false,
+    "dates_bkk": [
+      "2026-12-25",
+      "2026-12-31"
+    ],
+    "filter_restore": [
+      1579,
+      727,
+      1579
+    ],
+    "first": {
+      "adapter_elapsed_ms": 5671,
+      "adapter_read_units": 171200,
+      "adapter_write_units": null,
+      "ambiguous_write_zeros": 4,
+      "browser_role": "NETWORK",
+      "elapsed_ms": 6399,
+      "origin_statements": 4,
+      "query_families": {
+        "COMPLETION_PROOF": {
+          "elapsed_ms": 3013,
+          "read_units": 24961,
+          "statements": 2
+        },
+        "HISTORY_LOOKUP": {
+          "elapsed_ms": 2552,
+          "read_units": 146169,
+          "statements": 1
+        },
+        "READINESS_INDEX": {
+          "elapsed_ms": 106,
+          "read_units": 70,
+          "statements": 1
+        }
+      },
+      "read_ms": 6302,
+      "requests": 1,
+      "worker_cache": "MISS",
+      "worker_origin_role": "OWNER"
+    },
+    "hub": "NE1",
+    "repeat": {
+      "browser_role": "CACHE",
+      "elapsed_ms": 84,
+      "origin_statements": 0,
+      "read_ms": 8,
+      "requests": 0,
+      "source_metrics_inherited": true
+    },
+    "seven_day_source_parity": false
+  },
+  "actual_xlsx": {
+    "activation_authorized": false,
+    "all": {
+      "all_hourly_cells_match_details": true,
+      "bytes": 1213906,
+      "day_counts": {
+        "2026-12-25": 246,
+        "2026-12-26": 250,
+        "2026-12-27": 226,
+        "2026-12-28": 216,
+        "2026-12-29": 239,
+        "2026-12-30": 227,
+        "2026-12-31": 175
+      },
+      "day_counts_match": true,
+      "detail_rows": 1579,
+      "distinct_barcodes": 1579,
+      "formulas_macros_external_links_detected": false,
+      "hour_cells_checked": 2376,
+      "summary_groups": 99,
+      "summary_total": 1579,
+      "visible_grid_exact_aggregate_parity": true,
+      "worksheets": 2,
+      "zip_crc_pass": true
+    },
+    "excluded_rows": 852,
+    "file_contents_disclosed": false,
+    "filtered": {
+      "all_hourly_cells_match_details": true,
+      "bytes": 571752,
+      "day_counts": {
+        "2026-12-25": 115,
+        "2026-12-26": 120,
+        "2026-12-27": 99,
+        "2026-12-28": 103,
+        "2026-12-29": 112,
+        "2026-12-30": 101,
+        "2026-12-31": 77
+      },
+      "day_counts_match": true,
+      "detail_rows": 727,
+      "distinct_barcodes": 727,
+      "formulas_macros_external_links_detected": false,
+      "hour_cells_checked": 1416,
+      "summary_groups": 59,
+      "summary_total": 727,
+      "visible_grid_exact_aggregate_parity": true,
+      "worksheets": 2,
+      "zip_crc_pass": true
+    },
+    "filtered_exact_typed_subset": true,
+    "source_db_parity_proven": false,
+    "status": "LOCAL_ACTUAL_XLSX_PARITY_PASS"
+  },
+  "application_writes_requested": 0,
+  "as_of_local_date": "2027-01-01",
+  "before_turso_dashboard": {
+    "overages_last_verified": "OFF_MS045_NOT_NEW",
+    "plan_label": "Developer",
+    "query_families": {
+      "P3_like": {
+        "avg_ms": 10980,
+        "avg_read_rounded": 128570,
+        "calls": 106
+      },
+      "audit_max": {
+        "avg_ms": 2570,
+        "avg_read_rounded": 195820,
+        "calls": 3
+      },
+      "completion": {
+        "avg_ms": 996,
+        "avg_read_rounded": 12480,
+        "calls": 2
+      },
+      "live_cache": {
+        "avg_ms": 0.318,
+        "avg_read": 1,
+        "calls_display": "1.40K"
+      },
+      "report_history": {
+        "avg_ms": 1940,
+        "avg_read_rounded": 146080,
+        "calls": 1
+      }
+    },
+    "read_display": "14.71M / 2.50B",
+    "storage_display": "7.98 GB / 9 GB",
+    "sync_display": "2.16 GB / 10 GB",
+    "write_display": "5.04K / 25M"
+  },
+  "current_D1_plan": "UNVERIFIED",
+  "dev": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "main": "39df260b214526c398e92e12444b5e144510812b",
+  "milestone": "MS048",
+  "new_paid_commitments": 0,
+  "parent": "24d250feb6220699ea238552bc5831089f3c9d73",
+  "production": "RELEASE_HOLD",
+  "scope": "ACTUAL_DEV_UI_AND_LOCAL_XLSX_READONLY",
+  "source_export": "NOT_RECEIVED",
+  "syntax_passed": 1,
+  "unit_negative_rejections_actual_input": 4,
+  "verify_excel_source_sha256": "98d3979b3082c4923b69b054df39d433b649482253f7bdb25d8493c9f9e9686f"
+}

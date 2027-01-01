@@ -1,0 +1,22 @@
+{
+  "milestone":"MS045",
+  "date_asia_bangkok":"2027-01-01",
+  "review_parent":"f57c3b90cc468b9e6a62c06e2324373e856bfecb",
+  "dev_head":"28d3c2259fb27325523dc4495194e02fb4715659",
+  "main_head":"39df260b214526c398e92e12444b5e144510812b",
+  "account_dashboard_before_report":{"scope":"authenticated current account UI; observations rounded and asynchronously sampled","plan":"Developer monthly","cycle":"2027-01-01 to 2027-02-01","existing_spend_usd_display":5.99,"next_invoice_usd_display":5.99,"overages":"OFF","rows_read":"6.96M / 2.50B","rows_written":"2.56K / 25M","sync":"2.16 GB / 10 GB","storage":"7.98 GB / 9 GB"},
+  "top_queries_today_utc":[{"family":"canonical P3-like prefix","calls":52,"average_ms":10820,"average_reads_display":"126.75K","average_writes_display":0},{"family":"audit max timestamp","calls":2,"average_ms":2580,"average_reads_display":"195.80K","average_writes_display":0},{"family":"route/latest history","calls":81,"average_ms":54.4,"average_reads_display":"1.93K","average_writes_display":0},{"family":"live cache","calls":948,"average_ms":2.48,"average_reads_display":1,"average_writes_display":0}],
+  "actual_dev_report":{"scope":"NE1 completed trips, MS030 diagnostic and actual UI, not independent full source coverage or provider billing","start_bkk":"2026-12-25T00:00","end_bkk":"2026-12-31T23:59","day_counts":{"2026-12-25":246,"2026-12-26":250,"2026-12-27":226,"2026-12-28":216,"2026-12-29":239,"2026-12-30":227,"2026-12-31":175},"total":1579,"sections":7,"browser_role":"NETWORK","browser_requests_started":1,"worker_cache":"MISS","worker_origin_role":"OWNER","read_plan":"LEGACY_LATEST_POINTER","read_ms":6379,"elapsed_ms":6476,"adapter_elapsed_ms":5530,"origin_statements":4,"adapter_rows_read_reported":171108,"adapter_write_meta_count":0,"adapter_ambiguous_write_zeros":4,"actual_billed_report_writes":"UNKNOWN","families":{"readiness":{"statements":1,"elapsed_ms":116,"reported_reads":70},"history":{"statements":1,"elapsed_ms":3062,"reported_reads":146077},"completion_proof":{"statements":2,"elapsed_ms":2352,"reported_reads":24961}},"filter_check":{"unchecked":"origin attendance","visible_total":727,"restored_total":1579,"sections_after_restore":7,"original_read_evidence_unchanged":true,"second_search_initiated":false},"export_control_enabled":true,"actual_excel_file_and_png":"NOT_RUN","warm_repeat":"NOT_RUN"},
+  "export":{"verified_completed_file":false,"prior_outcome_unresolved":true,"download_manager":"BROWSER_URL_POLICY_BLOCKED","retry_initiated":false,"provider_provenance_verified":false},
+  "local_runner":{"qualification_fixture_only_pass":9,"failed":0,"syntax_pass":2,"fixture_rows":58,"real_source_copy_run":"NOT_RUN_MISSING_INPUT"},
+  "new_report_searches":1,
+  "direct_provider_app_sql_calls":0,
+  "live_source_ddl":0,
+  "application_writes_requested":0,
+  "new_paid_commitments":0,
+  "new_cloud_resources":0,
+  "actual_all_hub_source_completeness":"NOT_VERIFIED",
+  "actual_provider_candidate_cost_or_latency":"NOT_RUN",
+  "production":"RELEASE HOLD",
+  "activation_authorized":false
+}

@@ -1,0 +1,355 @@
+{
+  "format": "WTR_MS040_REAL_ADMISSION_EVIDENCE_V1",
+  "date_bangkok": "2027-01-01",
+  "prior": {
+    "review_commit": "7be2895f4e2d4603f55d83c432ee60fc1984c443",
+    "review_tree": "0a6ee035997f7f04188e5b87ab842a1113469746",
+    "comment": 8270285701,
+    "dev": "28d3c2259fb27325523dc4495194e02fb4715659",
+    "main": "39df260b214526c398e92e12444b5e144510812b"
+  },
+  "github_action": {
+    "plan": "GitHub Free",
+    "period": "2027-01-01 through 2027-01-31",
+    "before_billable_usd": 0,
+    "before_included_compute_used_usd": 0,
+    "before_included_compute_usd": 12,
+    "before_storage_used_gb": 0,
+    "before_included_storage_gb": 0.5,
+    "workflow": "Turso Live State Readonly",
+    "branch": "evidence/wtr-ms027-turso-usage-readonly",
+    "sha": "127a558805c719ce22e3f8999df8c72201ff5c3b",
+    "workflow_blob": "139c74cb658f29ef4b8967cfeb85ae34658eb4c1",
+    "timeout_min": 2,
+    "dispatches": 1,
+    "run_number": 13,
+    "run_id": 53079565391,
+    "job_id": 164365810034,
+    "conclusion": "success",
+    "run_verified_via_connector": true,
+    "observed_job_step_seconds": 1,
+    "post_run_billing": "NOT_REMEASURED"
+  },
+  "turso": {
+    "started_at": "2027-01-01T03:02:43.745Z",
+    "finished_at": "2027-01-01T03:02:44.161Z",
+    "http": 200,
+    "scope": "DEV_DATABASE_ONLY",
+    "database_counter_paths": [
+      {
+        "path": "$.database.instances[0].usage",
+        "rows_read": 3453306,
+        "rows_written": 2027
+      },
+      {
+        "path": "$.database.usage",
+        "rows_read": 3453306,
+        "rows_written": 2027
+      },
+      {
+        "path": "$.instances.<other>",
+        "rows_read": 3453306,
+        "rows_written": 2027
+      },
+      {
+        "path": "$.total",
+        "rows_read": 3453306,
+        "rows_written": 2027
+      }
+    ],
+    "rows_read": 3453306,
+    "rows_written": 2027,
+    "instance_count": 1,
+    "provider_gets": 1,
+    "application_sql": 0,
+    "db_writes": 0,
+    "upstream_calls": 0,
+    "token_mint": 0,
+    "production_touched": false,
+    "period": "CURRENT_CALENDAR_MONTH_DEFAULT (per official API documentation); response no explicit timestamp boundaries",
+    "period_doc": "https://docs.turso.tech/api-reference/databases/usage",
+    "prior_ms029": {
+      "checkpoint": 8254810791,
+      "observed_at": "2026-12-31T13:04:45.296Z",
+      "rows_read": 1329755014,
+      "rows_written": 1657085,
+      "run": 52969718263
+    },
+    "prior_plan": "developer reported in MS027 (Dec 31 org metadata; not current)",
+    "account_plan_current": "NOT_VERIFIED",
+    "account_usage_current": "NOT_VERIFIED",
+    "storage_bytes_current": "NOT_RETURNED_BY_WHITELIST",
+    "dashboard": "SIGN_IN_REQUIRED",
+    "copy": "NOT_AVAILABLE"
+  },
+  "cloudflare": {
+    "active_dev": {
+      "id": "dc1fba4b-cf53-4926-bfb0-bb2bd400a6c4",
+      "created_on": "2026-12-31T13:20:21.213519Z",
+      "strategy": "percentage",
+      "versions": [
+        {
+          "version_id": "8419ff88-8a69-4940-8f34-c92486f04603",
+          "percentage": 100
+        }
+      ]
+    },
+    "workers": {
+      "full_day_utc": {
+        "from": "2026-12-31T00:00:00Z",
+        "to": "2026-12-31T23:59:59Z",
+        "aggregate": {
+          "quantiles": {
+            "cpuTimeP50": 7117,
+            "cpuTimeP99": 30185
+          },
+          "sum": {
+            "errors": 4,
+            "requests": 9186,
+            "subrequests": 30920
+          }
+        },
+        "status_groups": [
+          {
+            "dimensions": {
+              "status": "scriptThrewException"
+            },
+            "sum": {
+              "errors": 4,
+              "requests": 4,
+              "subrequests": 13
+            }
+          },
+          {
+            "dimensions": {
+              "status": "success"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 9133,
+              "subrequests": 30816
+            }
+          },
+          {
+            "dimensions": {
+              "status": "clientDisconnected"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 42,
+              "subrequests": 77
+            }
+          },
+          {
+            "dimensions": {
+              "status": "responseStreamDisconnected"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 7,
+              "subrequests": 14
+            }
+          }
+        ]
+      },
+      "after_ms030_switch_utc": {
+        "from": "2026-12-31T13:21:00Z",
+        "to": "2026-12-31T23:59:59Z",
+        "aggregate": {
+          "quantiles": {
+            "cpuTimeP50": 7526,
+            "cpuTimeP99": 30060
+          },
+          "sum": {
+            "errors": 1,
+            "requests": 3674,
+            "subrequests": 12904
+          }
+        },
+        "status_groups": [
+          {
+            "dimensions": {
+              "status": "scriptThrewException"
+            },
+            "sum": {
+              "errors": 1,
+              "requests": 1,
+              "subrequests": 2
+            }
+          },
+          {
+            "dimensions": {
+              "status": "success"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 3655,
+              "subrequests": 12868
+            }
+          },
+          {
+            "dimensions": {
+              "status": "clientDisconnected"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 16,
+              "subrequests": 30
+            }
+          },
+          {
+            "dimensions": {
+              "status": "responseStreamDisconnected"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 2,
+              "subrequests": 4
+            }
+          }
+        ]
+      },
+      "attribution": "script-level adaptive metrics; second window after active deployment switch, no version dimension; invocation status not HTTP or database latency"
+    },
+    "d1_inventory": {
+      "count": 5,
+      "total_bytes": 2474639360,
+      "databases": [
+        {
+          "name": "wtr-dev-7day-restore-20261201",
+          "bytes": 310341632,
+          "provider_num_tables": 0,
+          "created_at": "2026-12-01T20:43:55.430Z"
+        },
+        {
+          "name": "wtr-dev-7day-qual-20261201",
+          "bytes": 310329344,
+          "provider_num_tables": 0,
+          "created_at": "2026-12-01T20:43:54.752Z"
+        },
+        {
+          "name": "wtr-d1-hybrid-pilot-20261124",
+          "bytes": 1782689792,
+          "provider_num_tables": 0,
+          "created_at": "2026-11-23T19:18:26.945Z"
+        },
+        {
+          "name": "waiting-trucks-report-dev-db",
+          "bytes": 66830336,
+          "provider_num_tables": 0,
+          "created_at": "2026-08-31T21:04:54.227Z"
+        },
+        {
+          "name": "other-account-d1",
+          "bytes": 4448256,
+          "provider_num_tables": 0,
+          "created_at": "2026-08-08T07:09:56.477Z"
+        }
+      ],
+      "scope": "account metadata; names for unrelated resource withheld; no D1 SQL",
+      "num_tables": "provider list returned 0 for all; not proof empty"
+    },
+    "d1_day_analytics": {
+      "from": "2026-12-31",
+      "to": "2027-01-01",
+      "groups": [
+        {
+          "date": "2026-12-31",
+          "database": "other-account-d1",
+          "readQueries": 12,
+          "rowsRead": 5694,
+          "rowsWritten": 0,
+          "writeQueries": 0
+        }
+      ],
+      "missing_day_groups": "unknown, not zero; other-account D1 only; not Turso"
+    },
+    "r2": {
+      "project_bucket": {
+        "name": "wtr-dev-7day-archive-20261201",
+        "creation_date": "2026-12-01T20:43:57.062Z"
+      },
+      "account_bucket_count": 2,
+      "storage": {
+        "dimensions": {
+          "datetime": "2026-12-31T23:50:00Z"
+        },
+        "max": {
+          "metadataSize": 2494,
+          "objectCount": 58,
+          "payloadSize": 182899921,
+          "uploadCount": 0
+        }
+      },
+      "operations": [
+        {
+          "dimensions": {
+            "actionType": "ListObjects"
+          },
+          "sum": {
+            "requests": 3
+          }
+        },
+        {
+          "dimensions": {
+            "actionType": "GetObject"
+          },
+          "sum": {
+            "requests": 6
+          }
+        }
+      ],
+      "scope": "project bucket only; historical aggregate; no object listing/read; not backup integrity or account spend"
+    },
+    "billing": {
+      "http": 403,
+      "permission": "billing:read not granted",
+      "plan": "NOT_VERIFIED",
+      "remaining": "NOT_VERIFIED"
+    }
+  },
+  "prior_actual_report": {
+    "checkpoint": 8255191618,
+    "scope": "NE1 Dec24–30 2026 (BKK), one cold and one warm, not repeated in MS040",
+    "trips": 1653,
+    "day_counts": [
+      249,
+      246,
+      250,
+      226,
+      216,
+      239,
+      227
+    ],
+    "cold_ms": 16661,
+    "warm_ms": 87,
+    "source_adapter_reads": 172002,
+    "history_lookup_reads": 145665,
+    "history_lookup_ms": 13110,
+    "not_billed_provider_attribution": true
+  },
+  "decisions": {
+    "public_free_reference": {
+      "turso_monthly_rows_read": 500000000,
+      "turso_monthly_rows_written": 10000000,
+      "turso_storage_gb": 5,
+      "source": "https://turso.tech/pricing",
+      "d1_per_db_mb": 500,
+      "d1_aggregate_gb": 5,
+      "d1_read_daily": 5000000,
+      "d1_write_daily": 100000,
+      "source_cf_limits": "https://developers.cloudflare.com/d1/platform/limits/",
+      "source_cf_pricing": "https://developers.cloudflare.com/d1/platform/pricing/"
+    },
+    "provider_plan_admission": "BLOCKED",
+    "current_copy": "BLOCKED",
+    "real_data_parity": "NOT_RUN",
+    "index": "HOLD",
+    "migration": "HOLD",
+    "dev_release": "UNCHANGED",
+    "production": "RELEASE_HOLD",
+    "ea2": "OWNER_SKIP",
+    "no_new_paid_service": true,
+    "source_poll_changes": 0
+  }
+}

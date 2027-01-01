@@ -1,0 +1,60 @@
+{
+  "format": "WTR_MS041_AUTHENTICATED_DASHBOARD_EVIDENCE_V1",
+  "date_bangkok": "2027-01-01",
+  "review_parent": "637b45f6b33d90a1ced8a4841f4aacff34e7ebed",
+  "review_parent_tree": "77ec9514aa2238c6bd4c6d4ff172fac827d46c88",
+  "prior_comment": 8271752974,
+  "dev_head": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "main_head": "39df260b214526c398e92e12444b5e144510812b",
+  "dashboard": {
+    "classification": "AUTHENTICATED_ACTUAL_PROVIDER_UI_OBSERVATION",
+    "timestamps": "distinct observations on Bangkok date; not synchronized",
+    "database_list": {"rows_read": 4537286, "rows_written": 2097, "storage_display": "2.16 GB", "sync_display": "0 B"},
+    "database_overview": {"rows_read": 4682883, "rows_written": 2100, "storage_display": "2.16 GB", "embedded_syncs": 0},
+    "account": {
+      "plan": "Developer monthly",
+      "overages": "OFF",
+      "billing_cycle_display": "Dec 10 2026-Jan 1 2027",
+      "current_spend_usd": 5.99,
+      "next_invoice_display_usd": 5.99,
+      "rows_read_display": "4.54M/2.50B",
+      "rows_written_display": "2.10K/25M",
+      "sync_display": "0 B/10 GB",
+      "storage_display": "7.98 GB/9 GB",
+      "rounded_storage_headroom_gb": 1.02
+    },
+    "top_databases_today_utc": {
+      "queries_display": "5.43K", "avg_query_ms": 77.9,
+      "avg_read": 835.90, "avg_write": 0.39,
+      "inbound_display": "33.63 MB", "outbound_display": "536.21 MB",
+      "sync_display": "0 B", "storage_display": "2.16 GB"
+    },
+    "top_queries_today_utc": [
+      {"family": "WITH canonical AS (latest pointer prefix)", "calls": 34, "avg_seconds": 12.53, "avg_reads_display": "124.69K", "total_reads_display": "4.24M", "total_time_display": "7.1 min", "writes": 0, "source_match": "readP3Candidates prefix; complete fingerprint unavailable"},
+      {"family": "MAX(timestamp) audit_log SYNC_MS_ROUTES", "calls": 2, "avg_seconds": 2.58, "avg_reads_display": "195.80K", "total_reads_display": "391.60K", "total_time_display": "5.15 s", "writes": 0},
+      {"family": "ms_routes LEFT JOIN latest/history", "calls": 45, "avg_seconds": 0.0562, "avg_reads_display": "1.92K", "total_reads_display": "86.57K", "total_time_display": "2.53 s"},
+      {"family": "HUB UNION", "calls": 8, "avg_seconds": 0.0228, "avg_reads_display": "1.63K", "total_reads_display": "13.03K"}
+    ]
+  },
+  "export": {
+    "method": "DEV overview Download SQLite File",
+    "attempts": 1, "result": "DOWNLOAD_ATTEMPT_TIMEOUT_NO_VERIFIED_BYTES",
+    "browser_timeout_ms": 30000,
+    "provider_initiation_or_completion": "UNKNOWN",
+    "post_attempt_ui": "button present, no captured progress/result",
+    "verified_file": false, "verified_consistent_provenance": false,
+    "post_attempt_usage_invoice": "NOT_MEASURED",
+    "ms034_input_bound_bytes": 2147483648
+  },
+  "source_attribution": {
+    "p3_runtime_blob": "c2cd26ba5e5aed86142758f616a39989403f5bb6",
+    "audit_query_source_blob": "cff377eb07d7465ec3674118f62dd4bf60bd799c",
+    "audit_schema_blob": "dfd2c0e35416e07ac302579c785a2d14061e97a5",
+    "p3_projection": "DESIGN_ONLY",
+    "audit_partial_index": "LOCAL_SCHEMA_PLAN_ONLY",
+    "actual_copy_qualification": "NOT_RUN"
+  },
+  "gates": {"real_7_day_parity": "NOT_RUN", "real_index_gain": "NOT_RUN", "cloudflare_account_plan": "UNVERIFIED", "migration": "BLOCKED", "prod": "RELEASE_HOLD", "ea2": "SKIPPED_OWNER"},
+  "side_effects": {"app_sql_initiated": 0, "live_ddl_initiated": 0, "token_creation": 0, "cloud_resource_creation": 0, "subscription_changes": 0, "new_paid_commitments": 0, "deploys": 0},
+  "migration_plan": {"initial_dates_bkk": ["2026-12-31", "2027-01-01", "2027-01-02"], "plus_older_linked_open_cross_day": true, "seven_prior_dates_bkk": ["2026-12-25","2026-12-26","2026-12-27","2026-12-28","2026-12-29","2026-12-30","2026-12-31"], "day_one_hybrid_fallback": true, "rolling_days": 7, "archive": true}
+}

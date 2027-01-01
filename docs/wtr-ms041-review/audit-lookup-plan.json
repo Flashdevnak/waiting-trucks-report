@@ -1,0 +1,17 @@
+{
+  "classification": "LOCAL_SCHEMA_QUERY_PLAN_ONLY_NOT_PROVIDER",
+  "sqlite": "3.55.0",
+  "candidate_ddl_review_only": "CREATE INDEX idx_audit_sync_ms_routes_record_timestamp ON audit_log(record_id,timestamp) WHERE action='SYNC_MS_ROUTES'",
+  "query": "SELECT MAX(timestamp) AS synced_at FROM audit_log WHERE action='SYNC_MS_ROUTES' AND record_id=?",
+  "before_plan": [
+    "SEARCH audit_log"
+  ],
+  "after_plan": [
+    "SEARCH audit_log USING COVERING INDEX idx_audit_sync_ms_routes_record_timestamp (record_id=?)"
+  ],
+  "scope_parity_cases": 7,
+  "source_row_parity": 10,
+  "drop_rollback_parity": true,
+  "integrity_check": "ok",
+  "actual_provider_schema_cost_latency": "NOT_RUN"
+}

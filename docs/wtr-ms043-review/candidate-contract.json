@@ -1,0 +1,20 @@
+{
+  "inputs": {
+    "src/turso-d1.js": "e39db82feebde5eef7298aa809dc99fb38b3c798eba0a8a176bf44e531206768",
+    "src/ms-operational-truth-v1.js": "f618e894916b052fe132203ccf9e463d7a7a13c04c87988875bb5d5777bd4a72",
+    "src/ms-history-pointer-v1.js": "f4178868c89e73d7d4bc57a5803f51db621bdc6246290b5d402078ad7a681cca",
+    "src/index.js": "5908829a61a8dad42d1d1a6936e7080f9afbda95e019cd86ff9a93c9599d8a76",
+    "assets/ms.js": "7e2d039d4fd9c80b8d14025e9f23d80d6741a8a08cb1f0a9a00ce0dab542c605"
+  },
+  "outputs": {
+    "src/ms-history-pointer-v1.js": "31102c9271a37848c3055a68ff7166a854ef5e5e7c7e0e671e903dff6f219829",
+    "src/index.js": "27e6bd7304e9a7160f4554081d4c7995100f354b399c2a7e41fed35cdacf4b26",
+    "src/turso-d1.js": "d907d38b4315e9afff97cc93816b46185ea2b598de21690d8991800a420467ec",
+    "assets/ms.js": "6f2695f034fdab92344617fb15dcd2b144ecf4012160a721897939b304c0910f",
+    "src/ms043-archive-snapshot.mjs": "fdcee913bca25524577e70914420b76dd541906e200caced028d56fb8719ffd6",
+    "src/ms043-transport.mjs": "3f335f3ada8cc27457459a70290a0e5f40dcdfe502eeb915c8a0b76e75c52ccc",
+    "src/ms043-completion-query.mjs": "a1d2280dc1e7ab7606195d5c1914ebac21edf6764be2e0805a874c5a5f7140da"
+  },
+  "format": "WTR_MS043_LOCAL_STAGE_CANDIDATE_V1",
+  "activation_authorized": false
+}

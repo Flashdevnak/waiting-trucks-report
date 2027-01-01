@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "assets/ms.js": "b0351e0a2d6eb1d5392fd019ba445b65ad1aca88a5b1bf8b130818f8592faae0",
+    "src/index.js": "3aba6bdb995e67a9789ab4745ad16dd8d688e50d9d2477fbc39850760028a7b0",
+    "src/ms-history-pointer-v1.js": "215d19b32a80b3fd1224116b95635d656edb14751563a5a56efaca6bff3f9eb8"
+  },
+  "outputs": {
+    "assets/ms.js": "7e2d039d4fd9c80b8d14025e9f23d80d6741a8a08cb1f0a9a00ce0dab542c605",
+    "src/index.js": "5908829a61a8dad42d1d1a6936e7080f9afbda95e019cd86ff9a93c9599d8a76",
+    "src/ms-history-pointer-v1.js": "f4178868c89e73d7d4bc57a5803f51db621bdc6246290b5d402078ad7a681cca"
+  },
+  "format": "WTR_MS039_EXACT_STAGE_REVIEW_V1",
+  "dev_head": "28d3c2259fb27325523dc4495194e02fb4715659",
+  "review_parent": "026603570f7f642a1764de92bdeb41da023a150c",
+  "scope": "LOCAL_STAGED_REVIEW_ONLY",
+  "activation_authorized": false
+}

@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {seedDates,historyCoverage as h} from "./coverage.mjs";
+const base={moveDay:"2027-01-02",today:"2027-01-02",requestedDay:"2027-01-02"};
+test("three Bangkok dates across year boundary",()=>assert.deepEqual(seedDates("2027-01-01"),["2026-12-31","2027-01-01","2027-01-02"]));
+test("before seed never falsely complete",()=>assert.equal(h({...base,requestedDay:"2026-12-31",certifiedD1Days:["2026-12-31"]}),"NOT_MIGRATED"));
+test("tomorrow planned, not historic",()=>assert.equal(h({...base,requestedDay:"2027-01-03",certifiedD1Days:["2027-01-03"]}),"PLANNED_NOT_HISTORY"));
+test("no certificate no completion",()=>assert.equal(h(base),"COVERAGE_UNVERIFIED"));
+test("previous day only certified if seed complete",()=>{assert.equal(h({...base,requestedDay:"2027-01-01"}),"SEED_NOT_CERTIFIED_OR_EXPIRED");assert.equal(h({...base,requestedDay:"2027-01-01",certifiedD1Days:["2027-01-01"]}),"D1_CERTIFIED")});
+test("rolling 7 completed days plus today",()=>assert.equal(h({...base,today:"2027-01-09",certifiedD1Days:["2027-01-02"]}),"D1_CERTIFIED"));
+test("archival only after move and certified",()=>{assert.equal(h({...base,today:"2027-01-10",certifiedR2Days:["2027-01-02"]}),"R2_CERTIFIED");assert.equal(h({...base,today:"2027-01-10"}),"COVERAGE_UNVERIFIED")});
+test("no pre-move archive promise",()=>assert.equal(h({...base,today:"2027-01-12",requestedDay:"2027-01-01",certifiedR2Days:["2027-01-01"]}),"SEED_NOT_CERTIFIED_OR_EXPIRED"));
+test("invalid Bangkok date rejected",()=>assert.throws(()=>seedDates("2027-02-30"),/INVALID/));

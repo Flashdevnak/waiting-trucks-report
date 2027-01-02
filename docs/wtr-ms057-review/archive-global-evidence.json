@@ -1,0 +1,101 @@
+{
+  "classification": "ACTUAL_HISTORICAL_ARCHIVE_GLOBAL_KEY_SCAN_NOT_DATABASE_RESTORE",
+  "parent": "a0f7f227c97c09a78b550d091dcf38dbab963317",
+  "manifestPinReverified": true,
+  "parts": 57,
+  "rows": 842484,
+  "platformOperations": {
+    "list": 3,
+    "getManifest": 3,
+    "getParts": 57,
+    "mutations": 0
+  },
+  "scans": [
+    {
+      "status": "PASS_EIGHT_TABLES",
+      "partsDone": 18,
+      "gets": 19,
+      "table": {
+        "ms_proof_events": {
+          "parts": 3,
+          "rows": 46233,
+          "uniqueRowids": 46233,
+          "uniquePrimaryKeys": 46233
+        },
+        "ms_proof_print_log": {
+          "parts": 1,
+          "rows": 16,
+          "uniqueRowids": 16,
+          "uniquePrimaryKeys": 16
+        },
+        "ms_proof_acknowledgements_v2": {
+          "parts": 1,
+          "rows": 3,
+          "uniqueRowids": 3,
+          "uniquePrimaryKeys": 3
+        },
+        "ms_proof_details_v2": {
+          "parts": 3,
+          "rows": 3938,
+          "uniqueRowids": 3938,
+          "uniquePrimaryKeys": 3938
+        },
+        "ms_proof_route_meta_v15": {
+          "parts": 3,
+          "rows": 2147,
+          "uniqueRowids": 2147,
+          "uniquePrimaryKeys": 2147
+        },
+        "ms_proof_seen_v2": {
+          "parts": 3,
+          "rows": 4828,
+          "uniqueRowids": 4828,
+          "uniquePrimaryKeys": 4828
+        },
+        "ms_proof_snapshots": {
+          "parts": 3,
+          "rows": 129,
+          "uniqueRowids": 129,
+          "uniquePrimaryKeys": 129
+        },
+        "truck_history": {
+          "parts": 1,
+          "rows": 4,
+          "uniqueRowids": 4,
+          "uniquePrimaryKeys": 4
+        }
+      },
+      "rows": 57298,
+      "noRawData": true
+    },
+    {
+      "status": "PASS_ROUTE_TABLE",
+      "partsDone": 39,
+      "gets": 40,
+      "table": {
+        "ms_route_history": {
+          "parts": 39,
+          "rows": 785186,
+          "uniqueRowids": 785186,
+          "uniquePrimaryKeys": 785186
+        }
+      },
+      "rows": 785186,
+      "noRawData": true
+    }
+  ],
+  "actualGlobalPerTableKeysUnique": true,
+  "actualDatabaseRestore": false,
+  "sourceLinkClosure": false,
+  "currentSourceVerified": false,
+  "rawDataPublished": false,
+  "productionChanged": false,
+  "localNewGateTests": {
+    "passed": 18,
+    "failed": 0,
+    "pythonSyntaxPassed": 2,
+    "javascriptSyntaxPassed": 2,
+    "sqliteVersion": "3.55.0",
+    "fixtureOnly": true
+  }
+}

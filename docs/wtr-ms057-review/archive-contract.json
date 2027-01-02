@@ -1,0 +1,214 @@
+{
+  "classification": "MS056_HISTORICAL_ARCHIVE_NOT_CURRENT_SOURCE",
+  "manifest_sha256": "57ada191f09613a9ae4ba7c625cb15b8468e37cea8b6618fdd7f2ad514fc52b1",
+  "manifest_bytes": 16477,
+  "source_sha256": "a452e7c4e23e0adbc1d8798a9ea758ffcbb0f3fd3ec8452b7fca15bb35b0b70b",
+  "schema_version": 1,
+  "parts": 57,
+  "raw_bytes": 1281851348,
+  "compressed_bytes": 182883444,
+  "rows": 842484,
+  "tables": {
+    "ms_proof_acknowledgements_v2": {
+      "columns": [
+        "rowid",
+        "hub",
+        "business_day",
+        "line_id",
+        "alert_key",
+        "acknowledged_at",
+        "acknowledged_by"
+      ],
+      "pk": [
+        "hub",
+        "business_day",
+        "line_id",
+        "alert_key"
+      ],
+      "parts": 1,
+      "source": 3,
+      "hot": 0,
+      "archived": 3
+    },
+    "ms_proof_details_v2": {
+      "columns": [
+        "rowid",
+        "hub",
+        "business_day",
+        "line_id",
+        "plan_signature",
+        "standby_time",
+        "departure_time",
+        "destination_code",
+        "destination_name",
+        "time_tables_json",
+        "checked_at"
+      ],
+      "pk": [
+        "hub",
+        "business_day",
+        "line_id"
+      ],
+      "parts": 3,
+      "source": 4516,
+      "hot": 578,
+      "archived": 3938
+    },
+    "ms_proof_events": {
+      "columns": [
+        "rowid",
+        "id",
+        "hub",
+        "business_day",
+        "line_id",
+        "proof_id",
+        "old_state",
+        "new_state",
+        "old_state_text",
+        "new_state_text",
+        "changed_at",
+        "snapshot_json"
+      ],
+      "pk": [
+        "id"
+      ],
+      "parts": 3,
+      "source": 51269,
+      "hot": 5036,
+      "archived": 46233
+    },
+    "ms_proof_print_log": {
+      "columns": [
+        "rowid",
+        "id",
+        "hub",
+        "business_day",
+        "line_id",
+        "proof_id",
+        "route_name",
+        "printed_at",
+        "ms_operator_name",
+        "ms_operator_id",
+        "web_operator"
+      ],
+      "pk": [
+        "id"
+      ],
+      "parts": 1,
+      "source": 16,
+      "hot": 0,
+      "archived": 16
+    },
+    "ms_proof_route_meta_v15": {
+      "columns": [
+        "rowid",
+        "hub",
+        "business_day",
+        "line_id",
+        "fleet_id",
+        "fleet_name",
+        "checked_at"
+      ],
+      "pk": [
+        "hub",
+        "business_day",
+        "line_id"
+      ],
+      "parts": 3,
+      "source": 2564,
+      "hot": 417,
+      "archived": 2147
+    },
+    "ms_proof_seen_v2": {
+      "columns": [
+        "rowid",
+        "hub",
+        "business_day",
+        "line_id",
+        "first_seen_at"
+      ],
+      "pk": [
+        "hub",
+        "business_day",
+        "line_id"
+      ],
+      "parts": 3,
+      "source": 5458,
+      "hot": 630,
+      "archived": 4828
+    },
+    "ms_proof_snapshots": {
+      "columns": [
+        "rowid",
+        "hub",
+        "business_day",
+        "source_hash",
+        "total_count",
+        "rows_json",
+        "checked_at",
+        "changed_at"
+      ],
+      "pk": [
+        "hub",
+        "business_day"
+      ],
+      "parts": 3,
+      "source": 145,
+      "hot": 16,
+      "archived": 129
+    },
+    "ms_route_history": {
+      "columns": [
+        "rowid",
+        "history_id",
+        "route_id",
+        "hub",
+        "event_type",
+        "snapshot_at",
+        "payload_json",
+        "synced_by"
+      ],
+      "pk": [
+        "history_id"
+      ],
+      "parts": 39,
+      "source": 872509,
+      "hot": 87323,
+      "archived": 785186
+    },
+    "truck_history": {
+      "columns": [
+        "rowid",
+        "history_id",
+        "id",
+        "barcode",
+        "previous_station",
+        "route_name",
+        "driver_name",
+        "driver_phone",
+        "vehicle_type",
+        "plate",
+        "parcels",
+        "arrival_at",
+        "hub",
+        "supplier",
+        "imported_at",
+        "source_file",
+        "work_status",
+        "started_at",
+        "started_by",
+        "status",
+        "action_at",
+        "note",
+        "operator"
+      ],
+      "pk": [
+        "history_id"
+      ],
+      "parts": 1,
+      "source": 7,
+      "hot": 3,
+      "archived": 4
+    }
+  }
+}

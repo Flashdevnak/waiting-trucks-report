@@ -1,0 +1,52 @@
+name: WTR MS064 isolated source and empty D1 preparation
+# One-time owner-scoped branch; no push on main/DEV, no PR, no schedule.
+on:
+  push:
+    branches: [review/wtr-ms064-source-target-20270102]
+    paths: ['.github/workflows/wtr-ms064-source-target.yml']
+permissions:
+  contents: read
+concurrency:
+  group: wtr-ms064-isolated-once
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.repository == 'Flashdevnak/waiting-trucks-report' && github.event.before == 'f698714b3ea7592d30026a07159e1b091ecfe586'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: |
+          python3 docs/wtr-ms064-review/test_provider_prepare.py
+          python3 docs/wtr-ms063-review/test_scoped_seed.py
+          node --test docs/wtr-ms063-review/test-*.mjs
+  source:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Read exact DEV source via expiring read-only token
+        env:
+          TURSO_PLATFORM_API_TOKEN: ${{ secrets.TURSO_PLATFORM_API_TOKEN }}
+        run: python3 docs/wtr-ms064-review/provider_prepare.py source
+  target:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Prepare isolated empty D1, never bind or deploy Worker
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python3 docs/wtr-ms064-review/provider_prepare.py target

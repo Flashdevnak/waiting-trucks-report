@@ -1,0 +1,2043 @@
+{
+  "classification": "ACTUAL_HISTORICAL_R2_TYPED_SCAN_NOT_RESTORE_OR_CURRENT_SOURCE",
+  "parts": 57,
+  "uniqueParts": 57,
+  "rows": 842484,
+  "rawBytes": 1281851348,
+  "compressedBytes": 182883444,
+  "typedCells": 6920092,
+  "types": {
+    "integer_decimal": 929381,
+    "text": 5977133,
+    "null_explicit": 13578
+  },
+  "shape": {
+    "routeObjects": 785186,
+    "routeScopeMismatch": 0,
+    "routeNonObject": 0,
+    "proofEventObjects": 46233,
+    "proofLineMismatch": 0,
+    "proofNonObject": 0,
+    "snapshotArrays": 129,
+    "snapshotCountMismatch": 0,
+    "snapshotOther": 0
+  },
+  "table": {
+    "ms_proof_events": {
+      "parts": 3,
+      "rows": 46233,
+      "rawBytes": 48191663,
+      "compressedBytes": 6825628,
+      "types": {
+        "integer_decimal": 125121,
+        "text": 416097,
+        "null_explicit": 13578
+      },
+      "jsonFields": {
+        "snapshot_json": {
+          "valid": 46233,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 46233,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "ms_proof_details_v2": {
+      "parts": 3,
+      "rows": 3938,
+      "rawBytes": 5796554,
+      "compressedBytes": 479401,
+      "types": {
+        "integer_decimal": 11814,
+        "text": 31504
+      },
+      "jsonFields": {
+        "time_tables_json": {
+          "valid": 3938,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "truck_history": {
+      "parts": 1,
+      "rows": 4,
+      "rawBytes": 3085,
+      "compressedBytes": 1117,
+      "types": {
+        "integer_decimal": 8,
+        "text": 84
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "ms_route_history": {
+      "parts": 39,
+      "rows": 785186,
+      "rawBytes": 1218068907,
+      "compressedBytes": 174234638,
+      "types": {
+        "integer_decimal": 785186,
+        "text": 5496302
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 785186,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 785186,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "ms_proof_acknowledgements_v2": {
+      "parts": 1,
+      "rows": 3,
+      "rawBytes": 520,
+      "compressedBytes": 215,
+      "types": {
+        "integer_decimal": 3,
+        "text": 18
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "ms_proof_print_log": {
+      "parts": 1,
+      "rows": 16,
+      "rawBytes": 5429,
+      "compressedBytes": 1385,
+      "types": {
+        "integer_decimal": 16,
+        "text": 160
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "ms_proof_route_meta_v15": {
+      "parts": 3,
+      "rows": 2147,
+      "rawBytes": 390016,
+      "compressedBytes": 44042,
+      "types": {
+        "integer_decimal": 2147,
+        "text": 12882
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "ms_proof_seen_v2": {
+      "parts": 3,
+      "rows": 4828,
+      "rawBytes": 555621,
+      "compressedBytes": 54911,
+      "types": {
+        "integer_decimal": 4828,
+        "text": 19312
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    "ms_proof_snapshots": {
+      "parts": 3,
+      "rows": 129,
+      "rawBytes": 8839553,
+      "compressedBytes": 1242107,
+      "types": {
+        "integer_decimal": 258,
+        "text": 774
+      },
+      "jsonFields": {
+        "rows_json": {
+          "valid": 129,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 129,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    }
+  },
+  "manifestCountAndCellParity": true,
+  "failures": [],
+  "uniqueRowidAndPKWithinEachPart": true,
+  "crossPartUniquenessVerified": false,
+  "localDatabaseRestorePerformed": false,
+  "currentSourceVerified": false,
+  "rawDataPublished": false,
+  "embeddedJsonFieldsVerified": 835486,
+  "partReceipts": [
+    {
+      "scanOrdinal": 1,
+      "table": "ms_proof_events",
+      "rows": 14420,
+      "compressedBytes": 2100316,
+      "rawBytes": 15028208,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 38902,
+        "text": 129780,
+        "null_explicit": 4358
+      },
+      "jsonFields": {
+        "snapshot_json": {
+          "valid": 14420,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 14420,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 2,
+      "table": "ms_proof_details_v2",
+      "rows": 2143,
+      "compressedBytes": 252112,
+      "rawBytes": 3137216,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 6429,
+        "text": 17144
+      },
+      "jsonFields": {
+        "time_tables_json": {
+          "valid": 2143,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 3,
+      "table": "truck_history",
+      "rows": 4,
+      "compressedBytes": 1117,
+      "rawBytes": 3085,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 8,
+        "text": 84
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 4,
+      "table": "ms_route_history",
+      "rows": 26119,
+      "compressedBytes": 4813175,
+      "rawBytes": 33553076,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 26119,
+        "text": 182833
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 26119,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 26119,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 5,
+      "table": "ms_route_history",
+      "rows": 1347,
+      "compressedBytes": 190877,
+      "rawBytes": 1823590,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 1347,
+        "text": 9429
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 1347,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 1347,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 6,
+      "table": "ms_proof_acknowledgements_v2",
+      "rows": 3,
+      "compressedBytes": 215,
+      "rawBytes": 520,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 3,
+        "text": 18
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 7,
+      "table": "ms_proof_print_log",
+      "rows": 16,
+      "compressedBytes": 1385,
+      "rawBytes": 5429,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 16,
+        "text": 160
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 8,
+      "table": "ms_proof_route_meta_v15",
+      "rows": 976,
+      "compressedBytes": 20691,
+      "rawBytes": 176732,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 976,
+        "text": 5856
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 9,
+      "table": "ms_proof_seen_v2",
+      "rows": 2570,
+      "compressedBytes": 29526,
+      "rawBytes": 296505,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 2570,
+        "text": 10280
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 10,
+      "table": "ms_proof_snapshots",
+      "rows": 38,
+      "compressedBytes": 385634,
+      "rawBytes": 2769894,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 76,
+        "text": 228
+      },
+      "jsonFields": {
+        "rows_json": {
+          "valid": 38,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 38,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 11,
+      "table": "ms_route_history",
+      "rows": 24850,
+      "compressedBytes": 4767103,
+      "rawBytes": 33553171,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 24850,
+        "text": 173950
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 24850,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 24850,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 12,
+      "table": "ms_route_history",
+      "rows": 24708,
+      "compressedBytes": 4864745,
+      "rawBytes": 33553868,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 24708,
+        "text": 172956
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 24708,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 24708,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 13,
+      "table": "ms_route_history",
+      "rows": 24862,
+      "compressedBytes": 4963009,
+      "rawBytes": 33553796,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 24862,
+        "text": 174034
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 24862,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 24862,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 14,
+      "table": "ms_route_history",
+      "rows": 24630,
+      "compressedBytes": 5132945,
+      "rawBytes": 33554347,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 24630,
+        "text": 172410
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 24630,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 24630,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 15,
+      "table": "ms_route_history",
+      "rows": 22496,
+      "compressedBytes": 4366219,
+      "rawBytes": 33553638,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 22496,
+        "text": 157472
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 22496,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 22496,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 16,
+      "table": "ms_route_history",
+      "rows": 21986,
+      "compressedBytes": 4647023,
+      "rawBytes": 33553979,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21986,
+        "text": 153902
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21986,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21986,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 17,
+      "table": "ms_route_history",
+      "rows": 22224,
+      "compressedBytes": 5080915,
+      "rawBytes": 33553027,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 22224,
+        "text": 155568
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 22224,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 22224,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 18,
+      "table": "ms_route_history",
+      "rows": 22472,
+      "compressedBytes": 5104367,
+      "rawBytes": 33553451,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 22472,
+        "text": 157304
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 22472,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 22472,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 19,
+      "table": "ms_route_history",
+      "rows": 22388,
+      "compressedBytes": 5066970,
+      "rawBytes": 33554068,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 22388,
+        "text": 156716
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 22388,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 22388,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 20,
+      "table": "ms_route_history",
+      "rows": 21649,
+      "compressedBytes": 4687220,
+      "rawBytes": 33554070,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21649,
+        "text": 151543
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21649,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21649,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 21,
+      "table": "ms_route_history",
+      "rows": 20537,
+      "compressedBytes": 5027574,
+      "rawBytes": 33553800,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20537,
+        "text": 143759
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20537,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20537,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 22,
+      "table": "ms_route_history",
+      "rows": 20682,
+      "compressedBytes": 4423470,
+      "rawBytes": 33554353,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20682,
+        "text": 144774
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20682,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20682,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 23,
+      "table": "ms_route_history",
+      "rows": 20982,
+      "compressedBytes": 4402254,
+      "rawBytes": 33554311,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20982,
+        "text": 146874
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20982,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20982,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 24,
+      "table": "ms_route_history",
+      "rows": 21289,
+      "compressedBytes": 4687714,
+      "rawBytes": 33553932,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21289,
+        "text": 149023
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21289,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21289,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 25,
+      "table": "ms_route_history",
+      "rows": 20894,
+      "compressedBytes": 4507826,
+      "rawBytes": 33554133,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20894,
+        "text": 146258
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20894,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20894,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 26,
+      "table": "ms_route_history",
+      "rows": 20776,
+      "compressedBytes": 5013486,
+      "rawBytes": 33553938,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20776,
+        "text": 145432
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20776,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20776,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 27,
+      "table": "ms_route_history",
+      "rows": 20484,
+      "compressedBytes": 5120553,
+      "rawBytes": 33553313,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20484,
+        "text": 143388
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20484,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20484,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 28,
+      "table": "ms_route_history",
+      "rows": 20608,
+      "compressedBytes": 4861779,
+      "rawBytes": 33554351,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20608,
+        "text": 144256
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20608,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20608,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 29,
+      "table": "ms_route_history",
+      "rows": 20401,
+      "compressedBytes": 4824775,
+      "rawBytes": 33553401,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20401,
+        "text": 142807
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20401,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20401,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 30,
+      "table": "ms_route_history",
+      "rows": 20299,
+      "compressedBytes": 5223555,
+      "rawBytes": 33553982,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20299,
+        "text": 142093
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20299,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20299,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 31,
+      "table": "ms_route_history",
+      "rows": 20151,
+      "compressedBytes": 5060701,
+      "rawBytes": 33554153,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20151,
+        "text": 141057
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20151,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20151,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 32,
+      "table": "ms_route_history",
+      "rows": 20257,
+      "compressedBytes": 5230596,
+      "rawBytes": 33554377,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20257,
+        "text": 141799
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20257,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20257,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 33,
+      "table": "ms_route_history",
+      "rows": 20487,
+      "compressedBytes": 4900606,
+      "rawBytes": 33553185,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20487,
+        "text": 143409
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20487,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20487,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 34,
+      "table": "ms_route_history",
+      "rows": 20995,
+      "compressedBytes": 4896535,
+      "rawBytes": 33552869,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20995,
+        "text": 146965
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20995,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20995,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 35,
+      "table": "ms_route_history",
+      "rows": 20738,
+      "compressedBytes": 5037380,
+      "rawBytes": 33553703,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20738,
+        "text": 145166
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20738,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20738,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 36,
+      "table": "ms_route_history",
+      "rows": 20990,
+      "compressedBytes": 4337060,
+      "rawBytes": 33552839,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20990,
+        "text": 146930
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20990,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20990,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 37,
+      "table": "ms_route_history",
+      "rows": 21107,
+      "compressedBytes": 4409837,
+      "rawBytes": 33553011,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21107,
+        "text": 147749
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21107,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21107,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 38,
+      "table": "ms_route_history",
+      "rows": 7098,
+      "compressedBytes": 1779620,
+      "rawBytes": 11385582,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 7098,
+        "text": 49686
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 7098,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 7098,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 39,
+      "table": "ms_proof_details_v2",
+      "rows": 1204,
+      "compressedBytes": 148589,
+      "rawBytes": 1753645,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 3612,
+        "text": 9632
+      },
+      "jsonFields": {
+        "time_tables_json": {
+          "valid": 1204,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 40,
+      "table": "ms_proof_events",
+      "rows": 20334,
+      "compressedBytes": 3013141,
+      "rawBytes": 21193204,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 55015,
+        "text": 183006,
+        "null_explicit": 5987
+      },
+      "jsonFields": {
+        "snapshot_json": {
+          "valid": 20334,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 20334,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 41,
+      "table": "ms_proof_route_meta_v15",
+      "rows": 793,
+      "compressedBytes": 15822,
+      "rawBytes": 143977,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 793,
+        "text": 4758
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 42,
+      "table": "ms_proof_seen_v2",
+      "rows": 1576,
+      "compressedBytes": 17545,
+      "rawBytes": 180168,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 1576,
+        "text": 6304
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 43,
+      "table": "ms_proof_snapshots",
+      "rows": 61,
+      "compressedBytes": 554963,
+      "rawBytes": 3915017,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 122,
+        "text": 366
+      },
+      "jsonFields": {
+        "rows_json": {
+          "valid": 61,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 61,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 44,
+      "table": "ms_route_history",
+      "rows": 21034,
+      "compressedBytes": 4760750,
+      "rawBytes": 33553455,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21034,
+        "text": 147238
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21034,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21034,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 45,
+      "table": "ms_route_history",
+      "rows": 20989,
+      "compressedBytes": 4982568,
+      "rawBytes": 33553407,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20989,
+        "text": 146923
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20989,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20989,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 46,
+      "table": "ms_route_history",
+      "rows": 20744,
+      "compressedBytes": 5016535,
+      "rawBytes": 33552913,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20744,
+        "text": 145208
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20744,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20744,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 47,
+      "table": "ms_route_history",
+      "rows": 21574,
+      "compressedBytes": 4549287,
+      "rawBytes": 33553673,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21574,
+        "text": 151018
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21574,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21574,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 48,
+      "table": "ms_route_history",
+      "rows": 21264,
+      "compressedBytes": 4439645,
+      "rawBytes": 33552853,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21264,
+        "text": 148848
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21264,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21264,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 49,
+      "table": "ms_route_history",
+      "rows": 21064,
+      "compressedBytes": 4446591,
+      "rawBytes": 33552892,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 21064,
+        "text": 147448
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 21064,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 21064,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 50,
+      "table": "ms_route_history",
+      "rows": 383,
+      "compressedBytes": 83190,
+      "rawBytes": 620809,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 383,
+        "text": 2681
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 383,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 383,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 51,
+      "table": "ms_proof_details_v2",
+      "rows": 591,
+      "compressedBytes": 78700,
+      "rawBytes": 905693,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 1773,
+        "text": 4728
+      },
+      "jsonFields": {
+        "time_tables_json": {
+          "valid": 591,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 52,
+      "table": "ms_proof_events",
+      "rows": 11479,
+      "compressedBytes": 1712171,
+      "rawBytes": 11970251,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 31204,
+        "text": 103311,
+        "null_explicit": 3233
+      },
+      "jsonFields": {
+        "snapshot_json": {
+          "valid": 11479,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 11479,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 53,
+      "table": "ms_proof_route_meta_v15",
+      "rows": 378,
+      "compressedBytes": 7529,
+      "rawBytes": 69307,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 378,
+        "text": 2268
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 54,
+      "table": "ms_proof_seen_v2",
+      "rows": 682,
+      "compressedBytes": 7840,
+      "rawBytes": 78948,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 682,
+        "text": 2728
+      },
+      "jsonFields": {},
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 55,
+      "table": "ms_proof_snapshots",
+      "rows": 30,
+      "compressedBytes": 301510,
+      "rawBytes": 2154642,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 60,
+        "text": 180
+      },
+      "jsonFields": {
+        "rows_json": {
+          "valid": 30,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 0,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 30,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 56,
+      "table": "ms_route_history",
+      "rows": 20678,
+      "compressedBytes": 4551230,
+      "rawBytes": 33553326,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 20678,
+        "text": 144746
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 20678,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 20678,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    },
+    {
+      "scanOrdinal": 57,
+      "table": "ms_route_history",
+      "rows": 18950,
+      "compressedBytes": 3974953,
+      "rawBytes": 29862265,
+      "hashesMatch": true,
+      "typedShapeValid": true,
+      "uniqueRowidWithinPart": true,
+      "uniquePrimaryKeyWithinPart": true,
+      "types": {
+        "integer_decimal": 18950,
+        "text": 132650
+      },
+      "jsonFields": {
+        "payload_json": {
+          "valid": 18950,
+          "invalid": 0
+        }
+      },
+      "shape": {
+        "routeObjects": 18950,
+        "routeScopeMismatch": 0,
+        "routeNonObject": 0,
+        "proofEventObjects": 0,
+        "proofLineMismatch": 0,
+        "proofNonObject": 0,
+        "snapshotArrays": 0,
+        "snapshotCountMismatch": 0,
+        "snapshotOther": 0
+      }
+    }
+  ],
+  "archiveSource": "Existing historical R2 manifest, exact pin verified privately; not a current-source receipt.",
+  "manifestObjectBytes": 16477,
+  "objectCount": 58,
+  "manifestAndPartsBytes": 182899921,
+  "rawRowsOrIdentifiersPublished": false
+}

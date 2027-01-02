@@ -1,0 +1,223 @@
+{
+  "milestone": "MS056",
+  "dateBangkok": "2027-01-02",
+  "previous": "MS055",
+  "parent": "be8f638e08bacca08c3f1736b9362241e96f17ca",
+  "expectedBaseTree": "09fd52cf2b68b30da2696043d9641c9ec3fea150",
+  "refsBefore": {
+    "dev": "8b172437e5fe9be356c6f720be33a5db156f3869",
+    "validation": "8b172437e5fe9be356c6f720be33a5db156f3869",
+    "main": "39df260b214526c398e92e12444b5e144510812b"
+  },
+  "cloudflare": {
+    "observedAt": "2027-01-02T00:06:04.379Z",
+    "deployment": [
+      {
+        "id": "f1260162-3ac4-4750-87ca-cf7cafcf2d9f",
+        "created_on": "2027-01-01T16:30:13.787457Z",
+        "versions": [
+          {
+            "version_id": "db4ef095-c9c6-48b6-a040-a016884b5e59",
+            "percentage": 100
+          }
+        ]
+      }
+    ],
+    "d1": {
+      "accountDatabaseCount": 5,
+      "accountTotalBytes": 2474639360,
+      "projectDatabaseSizesBytes": [
+        310341632,
+        310329344,
+        1782689792,
+        66830336
+      ],
+      "unchangedFromPrior": true,
+      "planNotIndependentlyVerified": true
+    },
+    "workersScriptTelemetry": {
+      "beforeUtc": [
+        "2027-01-01T10:30:00Z",
+        "2027-01-01T16:30:00Z"
+      ],
+      "afterUtc": [
+        "2027-01-01T16:31:00Z",
+        "2027-01-01T22:31:00Z"
+      ],
+      "scope": "script aggregate adaptive telemetry, heterogeneous traffic, not version-attributed or report latency",
+      "data": {
+        "after": [
+          {
+            "quantiles": {
+              "cpuTimeP50": 7937,
+              "cpuTimeP99": 28683
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 2008,
+              "subrequests": 7327
+            }
+          }
+        ],
+        "afterStatus": [
+          {
+            "dimensions": {
+              "status": "success"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 2006
+            }
+          },
+          {
+            "dimensions": {
+              "status": "clientDisconnected"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 2
+            }
+          }
+        ],
+        "before": [
+          {
+            "quantiles": {
+              "cpuTimeP50": 6542,
+              "cpuTimeP99": 26990
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 2522,
+              "subrequests": 7742
+            }
+          }
+        ],
+        "beforeStatus": [
+          {
+            "dimensions": {
+              "status": "success"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 2519
+            }
+          },
+          {
+            "dimensions": {
+              "status": "clientDisconnected"
+            },
+            "sum": {
+              "errors": 0,
+              "requests": 3
+            }
+          }
+        ]
+      }
+    },
+    "r2": {
+      "accountOperationsJan1Utc": [
+        {
+          "dimensions": {
+            "actionType": "HeadBucket"
+          },
+          "sum": {
+            "requests": 1
+          }
+        },
+        {
+          "dimensions": {
+            "actionType": "ListBuckets"
+          },
+          "sum": {
+            "requests": 1
+          }
+        },
+        {
+          "dimensions": {
+            "actionType": "ListObjects"
+          },
+          "sum": {
+            "requests": 721
+          }
+        },
+        {
+          "dimensions": {
+            "actionType": "GetBucketLifecycleConfiguration"
+          },
+          "sum": {
+            "requests": 1
+          }
+        },
+        {
+          "dimensions": {
+            "actionType": "GetObject"
+          },
+          "sum": {
+            "requests": 60
+          }
+        }
+      ],
+      "newBoundedCalls": {
+        "GetObject": 59,
+        "ListObjects": 1
+      },
+      "storageClass": "Standard",
+      "existingObjects": 58,
+      "existingBytes": 182899921,
+      "storageAddedBytes": 0,
+      "freeAllowanceAdmission": "Observed volume compatible with Standard free request allowances; final invoice not independently verified."
+    }
+  },
+  "turso": {
+    "source": "signed-in account Analytics, read-only visible UI",
+    "observedDateBangkok": "2027-01-02",
+    "usageDisplayRange": "Last 30 days UI, plan gauges separately displayed; exact billing-cycle boundaries not verified",
+    "rowsRead": "39.19M / 2.50B",
+    "rowsWritten": "21.37K / 25M",
+    "sync": "2.16 GB / 10 GB",
+    "storage": "7.99 GB / 9 GB",
+    "pastDueInvoiceBanner": true,
+    "existingNextInvoiceDisplayedUsd": 5.99,
+    "devDbTodayUtc": {
+      "queryTimeAvgMs": 184,
+      "rowsReadAvg": "1.20K",
+      "rowsWrittenAvg": 0.14,
+      "queries": 292,
+      "storage": "2.16 GB"
+    },
+    "topQueryTodayUtc": {
+      "queryFamily": "P3 canonical historical query",
+      "queryTimeAvgSeconds": 17.63,
+      "rowsReadAvg": "115.91K",
+      "rowsWrittenAvg": 0,
+      "queries": 3
+    },
+    "note": "Rounded, UTC partial day and mixed account traffic; not controlled before/after or attributable impact. No new live report query or plan change."
+  },
+  "previousEvidenceOnly": {
+    "hosted": "1286/1286",
+    "devDeployment814": "1150/1150",
+    "ms054FirstSearchMs": 9143,
+    "ms054WarmMs": 605,
+    "ms054AdapterHistoryRead": 146301,
+    "ms054AdapterReadTotal": 171332,
+    "ms055ArtificialTests": "20/20"
+  },
+  "gates": {
+    "currentSourceIndependentAuthority": false,
+    "actualFiveStageQualification": false,
+    "crossPartUniqueness": false,
+    "actualArchiveDbRestore": false,
+    "actualAllHubReportParity": false,
+    "liveLatencyImprovement": false,
+    "providerSavingsProven": false,
+    "actualSustained4sVerified": false,
+    "liveIndexOrSeedAuthorized": false,
+    "production": "RELEASE HOLD",
+    "ea2": "OWNER_SKIP_401_HAR",
+    "newHostedRun": false,
+    "newDevDeploy": false,
+    "newPaidCommitment": false,
+    "accountInvoiceVerified": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "milestone": "WTR-MS059",
+  "date_ict": "2027-01-02",
+  "parent": "6e7aa1d0331e52b7a022f3586b8bbd372a8f16cd",
+  "pr": 132,
+  "prior_checkpoint_comment": 8296835254,
+  "source": {
+    "service": "Cloudflare GraphQL Analytics API",
+    "dataset": "d1AnalyticsAdaptiveGroups",
+    "query_scope": "account aggregate, not WTR isolated",
+    "start_utc_date": "2026-12-30",
+    "end_utc_date": "2027-01-01",
+    "limit": 10,
+    "query": "query D1Daily($accountTag: string!, $start: Date!, $end: Date!) { viewer { accounts(filter: {accountTag: $accountTag}) { d1AnalyticsAdaptiveGroups(limit: 10, filter: {date_geq: $start, date_leq: $end}, orderBy: [date_ASC]) { dimensions { date } sum { rowsRead rowsWritten readQueries writeQueries } } } } }",
+    "graphql_errors": null,
+    "account_results": 1,
+    "missing_dates_are_unknown": true
+  },
+  "actual_daily": [
+    {
+      "date": "2026-12-30",
+      "readQueries": 228,
+      "rowsRead": 74304,
+      "rowsWritten": 32,
+      "writeQueries": 8
+    },
+    {
+      "date": "2026-12-31",
+      "readQueries": 12,
+      "rowsRead": 5694,
+      "rowsWritten": 0,
+      "writeQueries": 0
+    },
+    {
+      "date": "2027-01-01",
+      "status": "NO_GROUP_RETURNED",
+      "readQueries": null,
+      "rowsRead": null,
+      "rowsWritten": null,
+      "writeQueries": null
+    }
+  ],
+  "conditional_free_reference": {
+    "daily_read": 5000000,
+    "daily_write": 100000,
+    "account_bytes_decimal": 5000000000,
+    "database_bytes_decimal": 500000000,
+    "databases": 10,
+    "reset_utc": "00:00",
+    "reset_bangkok": "07:00",
+    "source_urls": [
+      "https://developers.cloudflare.com/d1/platform/pricing/",
+      "https://developers.cloudflare.com/d1/platform/limits/",
+      "https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/"
+    ],
+    "not_verified_account_entitlement": true
+  },
+  "conditional_observed_headroom": [
+    {
+      "date": "2026-12-30",
+      "reads": 4925696,
+      "writes": 99968
+    },
+    {
+      "date": "2026-12-31",
+      "reads": 4994306,
+      "writes": 100000
+    }
+  ],
+  "carried_inventory_not_requeried": {
+    "source": "MS056",
+    "databases": 5,
+    "bytes": 2474639360,
+    "conditional_account_bytes_remaining_decimal": 2525360640
+  },
+  "decision": {
+    "account_plan": "NOT_VERIFIED",
+    "private_current_source": "NOT_RECEIVED",
+    "actual_seed_and_rolling_capacity": "NOT_RUN",
+    "import_billed_read_write": "NOT_MEASURED",
+    "provider_compatibility": "NOT_RUN",
+    "quota_admission": "BLOCKED",
+    "production": "RELEASE HOLD",
+    "dev_head": "8b172437e5fe9be356c6f720be33a5db156f3869",
+    "main_head": "39df260b214526c398e92e12444b5e144510812b"
+  },
+  "execution": {
+    "analytics_queries": 1,
+    "live_d1_sql": 0,
+    "source_sql": 0,
+    "r2_object_reads": 0,
+    "provider_mutations": 0,
+    "new_paid_commitment": false,
+    "new_tests": 0,
+    "new_ci_dispatch": 0
+  }
+}
